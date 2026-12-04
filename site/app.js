@@ -2788,7 +2788,7 @@
   // itself after 15 s (welcome aside), and an inline script in index.html does the same if this file never runs.
   var intro = { on: true, welcome: false, after: null, t0: Date.now(), slide: null };
   // y = where the riders sit in each photo (%), so they stay in view when the photo area is wider than the photo
-  var INTRO_SLIDES = [{ src: 'assets/intro.jpg', y: 10 }, { src: 'assets/intro-s2s.jpg', y: 72 }, { src: 'assets/intro-gravel.jpg', y: 86 }, { src: 'assets/intro-mtb.jpg', y: 24 }];
+  var INTRO_SLIDES = [{ src: 'assets/intro.jpg', y: 55 }, { src: 'assets/intro-s2s.jpg', y: 72 }, { src: 'assets/intro-gravel.jpg', y: 50 }, { src: 'assets/intro-mtb.jpg', y: 40 }];
   function introFocus(im, y) { im.style.objectPosition = '50% ' + y + '%'; im.style.transformOrigin = '50% ' + y + '%'; }
   // the photo fills the screen above the welcome text, with only a short fade into it, so riders are never behind the words
   function introFit() {

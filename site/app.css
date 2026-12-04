@@ -465,7 +465,7 @@ body.view-check #check-panel{display:block;position:fixed;left:0;right:0;bottom:
 @keyframes intro-kb4{from{transform:scale(1.12) translateY(3%)}to{transform:scale(1.12) translateY(-2%)}}
 .intro-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,24,36,.45) 0%,rgba(6,24,36,0) 28%,rgba(6,24,36,0) 50%,rgba(6,24,36,.55) 75%,rgba(11,42,58,1) 100%)}
 .intro.welcome .intro-shade{background:linear-gradient(180deg,rgba(6,24,36,.3) 0,rgba(6,24,36,0) 64px,rgba(11,42,58,0) calc(100% - 96px),rgba(11,42,58,.75) calc(100% - 40px),rgba(11,42,58,1) 100%)}
-.intro-mark{position:absolute;left:0;right:0;top:calc(18% + var(--safe-top));text-align:center;transition:opacity .6s ease,transform .6s ease}
+.intro-mark{position:absolute;left:0;right:0;top:calc(7% + var(--safe-top));text-align:center;transition:opacity .6s ease,transform .6s ease}
 .intro.welcome .intro-mark{opacity:0;transform:translateY(-12px)}
 .intro-wm{font-weight:900;font-size:44px;line-height:.92;letter-spacing:.02em;text-shadow:0 2px 18px rgba(0,0,0,.25)}
 .intro-wm span{display:block}
