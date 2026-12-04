@@ -444,3 +444,55 @@ body.view-check #check-panel{display:block;position:fixed;left:0;right:0;bottom:
 .code-box .copy-code{flex:none;min-width:84px}
 .cb-how{margin:6px 2px 0;font-size:12px;color:var(--muted);line-height:1.4}
 .btn.trip-ideas{background:color-mix(in srgb,var(--primary) 14%,#fff);border:2px solid var(--primary);color:var(--primary)}
+
+/* ---------- opening screen and first-time welcome (Ben, 4/12/2026) ---------- */
+/* A Noosa photo shows at once while the route loads; the video (a short cut of the By Earth and Ocean homepage video)
+   fades in over it on a first visit with good signal. Sits above everything, including sheets. */
+.intro{position:fixed;inset:0;z-index:9000;background:#0b2a3a;color:#fff;overflow:hidden;opacity:1;transition:opacity .45s ease}
+.intro.out{opacity:0;pointer-events:none}
+.intro-photo,.intro-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.intro-photo{animation:intro-drift 14s ease-out forwards}
+.intro-video{opacity:0;transition:opacity 1s ease}
+.intro-video.on{opacity:1}
+@keyframes intro-drift{from{transform:scale(1.02)}to{transform:scale(1.12)}}
+.intro-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,24,36,.45) 0%,rgba(6,24,36,0) 28%,rgba(6,24,36,0) 45%,rgba(6,24,36,.6) 62%,rgba(6,24,36,.92) 100%)}
+.intro-mark{position:absolute;left:0;right:0;top:calc(18% + var(--safe-top));text-align:center;transition:opacity .6s ease,transform .6s ease}
+.intro.welcome .intro-mark{opacity:0;transform:translateY(-12px)}
+.intro-wm{font-weight:900;font-size:44px;line-height:.92;letter-spacing:.02em;text-shadow:0 2px 18px rgba(0,0,0,.25)}
+.intro-wm span{display:block}
+.intro-wm span+span{color:#F5CA3A}
+.intro-tag{margin-top:12px;font-weight:700;font-size:17px;text-shadow:0 1px 10px rgba(0,0,0,.35)}
+.intro-load{width:120px;height:3px;margin:22px auto 0;border-radius:2px;background:rgba(255,255,255,.28);overflow:hidden}
+.intro-load i{display:block;height:100%;width:40%;background:#fff;border-radius:2px;animation:intro-load 1.3s ease-in-out infinite}
+@keyframes intro-load{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+.intro-skip{position:absolute;top:calc(14px + var(--safe-top));right:14px;font:inherit;font-size:14px;font-weight:700;color:#fff;background:rgba(0,0,0,.3);border:0;border-radius:999px;padding:8px 16px;min-height:40px}
+.intro-welcome{position:absolute;left:0;right:0;bottom:0;padding:0 22px calc(22px + var(--safe-bot));max-width:520px;margin:0 auto}
+.intro-kick{font-weight:800;font-size:14px;color:#F5CA3A;margin-bottom:6px}
+.intro-title{font-size:30px;line-height:1.08;letter-spacing:-.02em;font-weight:800;margin:0 0 16px;text-shadow:0 2px 14px rgba(0,0,0,.3)}
+.intro-feat{list-style:none;margin:0 0 20px;padding:0;display:flex;flex-direction:column;gap:10px}
+.intro-feat li{display:flex;align-items:center;gap:12px;font-weight:600;font-size:15px;line-height:1.3;opacity:0;transform:translateY(10px);animation:intro-in .5s ease forwards}
+.intro-feat li:nth-child(1){animation-delay:.5s}.intro-feat li:nth-child(2){animation-delay:1.2s}.intro-feat li:nth-child(3){animation-delay:1.9s}
+.intro-feat li:nth-child(4){animation-delay:2.6s}.intro-feat li:nth-child(5){animation-delay:3.3s}
+.intro-feat svg{flex:none;width:34px;height:34px;padding:7px;border-radius:50%;background:rgba(255,255,255,.18);fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@keyframes intro-in{to{opacity:1;transform:none}}
+.intro-go{display:block;width:100%;height:56px;border:0;border-radius:28px;background:#fff;color:#0C3B5E;font:inherit;font-size:18px;font-weight:800;box-shadow:0 10px 24px -12px rgba(0,0,0,.6)}
+.intro-go:active{transform:scale(.97)}
+@media (max-height:640px){.intro-title{font-size:25px;margin-bottom:10px}.intro-feat{gap:7px;margin-bottom:14px}.intro-feat li{font-size:14px}.intro-feat svg{width:30px;height:30px;padding:6px}}
+@media (prefers-reduced-motion:reduce){.intro-photo,.intro-load i{animation:none}.intro-feat li{animation:none;opacity:1;transform:none}}
+
+/* ---------- ride page polish (4/12/2026): name and numbers on one card, softer pills, rounder Start ---------- */
+.route-card{background:var(--surface);border-radius:20px;padding:14px 16px 12px;margin-bottom:12px;box-shadow:0 10px 28px -18px rgba(10,40,70,.45)}
+.route-card .eyebrow{color:#0E7C86;letter-spacing:0;text-transform:none;font-size:13px;font-weight:700}
+.route-card h1{margin:2px 0 10px}
+.route-card .stats{gap:0;margin:0;border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent);padding-top:10px}
+.route-card .stat{background:none;border-radius:0;padding:0 6px;text-align:center}
+.route-card .stat+.stat{border-left:1px solid color-mix(in srgb,var(--ink) 9%,transparent)}
+.route-body .pill{border-radius:16px;border:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+.route-actions .btn.big{border-radius:29px;box-shadow:0 10px 22px -12px color-mix(in srgb,var(--primary) 85%,transparent)}
+
+/* ---------- Before you start: 15 second button (Ben, 4/12/2026) ---------- */
+.sheet-body p.notice-why{font-size:14px;line-height:1.45;font-weight:600;color:#3B3F45;background:#F2F4F6;border-radius:14px;padding:10px 14px;margin:12px 0 0}
+.btn.notice-ok{position:relative;overflow:hidden}
+.btn.notice-ok.waiting{background:#E6E9ED;color:#3B4148;cursor:default}
+.btn.notice-ok .nw-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:#CDD5DE;transition:width .25s linear}
+.btn.notice-ok .nw-label{position:relative}

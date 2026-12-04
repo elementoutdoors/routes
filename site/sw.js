@@ -4,7 +4,7 @@ var SHELL = 'rg-shell-' + BUILD;
 var MAP = 'rg-map-v1';
 var DATA = 'rg-data-v1';
 var SHELL_FILES = ['./', 'index.html', 'app.js?v=' + BUILD, 'app.css?v=' + BUILD, 'ui.json?v=' + BUILD,
-  'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-512.png', 'assets/logo-beo.png', 'assets/logo-bikeon.png', 'assets/ding.mp3',
+  'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-512.png', 'assets/logo-beo.png', 'assets/logo-bikeon.png', 'assets/ding.mp3', 'assets/intro.jpg',
   'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js', 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'];
 
 self.addEventListener('install', function (e) {
@@ -52,6 +52,7 @@ self.addEventListener('fetch', function (e) {
     if (/\/r\/[^/]+\.json$/.test(url.pathname) || /health\.json$/.test(url.pathname)) { e.respondWith(networkFirst(req, DATA)); return; }
     if (/(ui|voice|ideas)\.json$/.test(url.pathname)) { e.respondWith(networkFirst(req, SHELL)); return; }
     if (/\/v\/[0-9a-f]+\/[0-9a-f]+\.mp3$/.test(url.pathname)) { e.respondWith(caches.match(req).then(function (hit) { return hit || cacheFirst(req, DATA); })); return; }   // natural voice recordings
+    if (/\.mp4$/.test(url.pathname)) return;   // the opening video: straight from the network (phones ask for it in pieces), never cached
     if (/\/assets\//.test(url.pathname)) { e.respondWith(staleWhileRevalidate(req, DATA)); return; }   // logos: shown at once from the phone, refreshed in the background so a new logo arrives
     e.respondWith(caches.match(req).then(function (hit) { return hit || fetch(req); }));
     return;

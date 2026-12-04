@@ -1881,5 +1881,19 @@
  "adult": "成人",
  "per person": "每人",
  "per person, min 2": "每人，至少 2 人",
- "{n}% off with code {code}": "使用优惠码 {code} 可享 {n}% 折扣"
+ "{n}% off with code {code}": "使用优惠码 {code} 可享 {n}% 折扣",
+ "Explore Noosa": "探索努沙",
+ "Skip": "跳过",
+ "Welcome to the Ride Guide": "欢迎使用 Ride Guide",
+ "Explore Noosa by bike, at your own pace": "骑行探索努沙，按自己的节奏",
+ "Turn by turn directions, spoken and on screen": "逐向导航，语音播报并在屏幕上显示",
+ "Spoken stories about the places you pass": "途经地点的语音故事",
+ "Discounts on coffee and drinks along the way": "沿途咖啡和饮品优惠",
+ "Savings on more Noosa adventures after your ride": "骑行后更多努沙探险项目的优惠",
+ "Works with no phone signal once it's saved": "保存后无手机信号也能使用",
+ "Let's ride": "出发",
+ "This button will be ready in 1 second": "此按钮将在 1 秒后可用",
+ "This button will be ready in {n} seconds": "此按钮将在 {n} 秒后可用",
+ "We hold this button back for 15 seconds so you have time to read the instructions above. They're what make sure you have a good ride. If you're unsure how to use the app or have any questions, please ask us before you set off.": "我们会将此按钮锁定 15 秒，让您有时间阅读上面的说明。这些说明能确保您骑行顺利。如果您不确定如何使用本应用或有任何疑问，请在出发前询问我们。",
+ "If you're unsure how to use the app or have any questions, please ask us before you set off.": "如果您不确定如何使用本应用或有任何疑问，请在出发前询问我们。"
 }

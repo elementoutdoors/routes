@@ -20,6 +20,34 @@
 </head>
 <body class="view-loading">
 
+<!-- Opening screen and first-time welcome (Ben, 4/12/2026). Covers the app while the route loads; never waits for the
+     video. app.js takes it away (introClose); the inline script at the end of the page takes it away after 15 s if
+     app.js never runs, so it can never leave a rider stuck. -->
+<div id="intro" class="intro" aria-live="polite">
+  <img class="intro-photo" src="assets/intro.jpg" alt="" fetchpriority="high">
+  <video class="intro-video" id="intro-video" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>
+  <div class="intro-shade"></div>
+  <div class="intro-mark" id="intro-mark">
+    <div class="intro-wm"><span>RIDE</span><span>GUIDE</span></div>
+    <div class="intro-tag" data-t="Explore Noosa">Explore Noosa</div>
+    <div class="intro-load" aria-hidden="true"><i></i></div>
+  </div>
+  <button type="button" class="intro-skip" id="intro-skip" data-t="Skip" hidden>Skip</button>
+  <div class="intro-welcome" id="intro-welcome" hidden>
+    <div class="intro-kick" data-t="Welcome to the Ride Guide">Welcome to the Ride Guide</div>
+    <h1 class="intro-title" data-t="Explore Noosa by bike, at your own pace">Explore Noosa by bike, at your own pace</h1>
+    <ul class="intro-feat">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg><span data-t="Turn by turn directions, spoken and on screen">Turn by turn directions, spoken and on screen</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg><span data-t="Spoken stories about the places you pass">Spoken stories about the places you pass</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/></svg><span data-t="Discounts on coffee and drinks along the way">Discounts on coffee and drinks along the way</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 5.3L20 9l-4.4 3.8L17 18.5 12 15.6 7 18.5l1.4-5.7L4 9l5.8-.7z"/></svg><span data-t="Savings on more Noosa adventures after your ride">Savings on more Noosa adventures after your ride</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0M12 19h.01"/></svg><span data-t="Works with no phone signal once it's saved">Works with no phone signal once it's saved</span></li>
+    </ul>
+    <button type="button" class="intro-go" id="intro-go" data-t="Let's ride">Let's ride</button>
+  </div>
+</div>
+<script>setTimeout(function () { var i = document.getElementById('intro'); if (i && !/\b(first|welcome)\b/.test(i.className)) i.hidden = true; }, 15000);</script>
+
 <div id="map" aria-label="Route map"></div>
 
 <!-- Loading -->
@@ -70,12 +98,14 @@
   <div class="map-spacer" aria-hidden="true"></div>
   <div class="route-body">
     <button class="routes-link" id="route-library" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg><span id="route-library-label"></span></button>
-    <div class="eyebrow" data-t="Self guided ride">Self guided ride</div>
-    <h1 id="route-name"></h1>
-    <div class="stats">
-      <div class="stat"><div class="stat-v" id="st-dist"></div><div class="stat-l" data-t="Distance">Distance</div></div>
-      <div class="stat"><div class="stat-v" id="st-gain"></div><div class="stat-l" data-t="Climbing">Climbing</div></div>
-      <div class="stat"><div class="stat-v" id="st-time"></div><div class="stat-l" data-t="Riding time">Riding time</div></div>
+    <div class="route-card">
+      <div class="eyebrow" data-t="Self guided ride">Self guided ride</div>
+      <h1 id="route-name"></h1>
+      <div class="stats">
+        <div class="stat"><div class="stat-v" id="st-dist"></div><div class="stat-l" data-t="Distance">Distance</div></div>
+        <div class="stat"><div class="stat-v" id="st-gain"></div><div class="stat-l" data-t="Climbing">Climbing</div></div>
+        <div class="stat"><div class="stat-v" id="st-time"></div><div class="stat-l" data-t="Riding time">Riding time</div></div>
+      </div>
     </div>
     <div class="offline-note" id="offline-note"><span class="spin" aria-hidden="true"></span><span id="offline-text" data-t="Saving the route to your phone">Saving the route to your phone</span></div>
     <div id="route-offers"></div>

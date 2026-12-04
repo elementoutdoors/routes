@@ -1881,5 +1881,19 @@
  "adult": "大人",
  "per person": "1人あたり",
  "per person, min 2": "1人あたり、2名から",
- "{n}% off with code {code}": "コード {code} で {n}% オフ"
+ "{n}% off with code {code}": "コード {code} で {n}% オフ",
+ "Explore Noosa": "ヌーサを探検しよう",
+ "Skip": "スキップ",
+ "Welcome to the Ride Guide": "Ride Guide へようこそ",
+ "Explore Noosa by bike, at your own pace": "自分のペースで、自転車でヌーサを探検",
+ "Turn by turn directions, spoken and on screen": "音声と画面でのターンバイターン案内",
+ "Spoken stories about the places you pass": "通りかかる場所についての音声ストーリー",
+ "Discounts on coffee and drinks along the way": "道中のコーヒーやドリンクの割引",
+ "Savings on more Noosa adventures after your ride": "ライド後のヌーサのアクティビティ割引",
+ "Works with no phone signal once it's saved": "保存すれば電波がなくても使えます",
+ "Let's ride": "出発しよう",
+ "This button will be ready in 1 second": "このボタンはあと 1 秒で押せるようになります",
+ "This button will be ready in {n} seconds": "このボタンはあと {n} 秒で押せるようになります",
+ "We hold this button back for 15 seconds so you have time to read the instructions above. They're what make sure you have a good ride. If you're unsure how to use the app or have any questions, please ask us before you set off.": "上の説明を読む時間をとっていただくため、このボタンは 15 秒間押せないようにしています。説明に従えば、快適にライドを楽しめます。アプリの使い方がわからない場合やご質問がある場合は、出発前にスタッフにお尋ねください。",
+ "If you're unsure how to use the app or have any questions, please ask us before you set off.": "アプリの使い方がわからない場合やご質問がある場合は、出発前にスタッフにお尋ねください。"
 }

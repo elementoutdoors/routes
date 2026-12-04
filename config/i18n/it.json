@@ -1881,5 +1881,19 @@
  "adult": "adulto",
  "per person": "a persona",
  "per person, min 2": "a persona, minimo 2",
- "{n}% off with code {code}": "{n}% di sconto con il codice {code}"
+ "{n}% off with code {code}": "{n}% di sconto con il codice {code}",
+ "Explore Noosa": "Scopri Noosa",
+ "Skip": "Salta",
+ "Welcome to the Ride Guide": "Benvenuto nella Ride Guide",
+ "Explore Noosa by bike, at your own pace": "Scopri Noosa in bici, con i tuoi tempi",
+ "Turn by turn directions, spoken and on screen": "Indicazioni passo passo, a voce e sullo schermo",
+ "Spoken stories about the places you pass": "Storie raccontate sui luoghi che attraversi",
+ "Discounts on coffee and drinks along the way": "Sconti su caffè e bevande lungo il percorso",
+ "Savings on more Noosa adventures after your ride": "Sconti su altre avventure a Noosa dopo il giro",
+ "Works with no phone signal once it's saved": "Funziona senza segnale una volta salvato",
+ "Let's ride": "Partiamo",
+ "This button will be ready in 1 second": "Questo pulsante sarà pronto tra 1 secondo",
+ "This button will be ready in {n} seconds": "Questo pulsante sarà pronto tra {n} secondi",
+ "We hold this button back for 15 seconds so you have time to read the instructions above. They're what make sure you have a good ride. If you're unsure how to use the app or have any questions, please ask us before you set off.": "Teniamo bloccato questo pulsante per 15 secondi così hai il tempo di leggere le istruzioni qui sopra. Sono quelle che ti assicurano un bel giro. Se non sai bene come usare l'app o hai domande, chiedici prima di partire.",
+ "If you're unsure how to use the app or have any questions, please ask us before you set off.": "Se non sai bene come usare l'app o hai domande, chiedici prima di partire."
 }
