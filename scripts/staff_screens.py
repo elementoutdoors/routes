@@ -139,24 +139,31 @@ def app_screens(p):
           (3, '#home-settings', 'Settings: language and units.', 'tl')])
 
     page.goto(f'{base}#{key}')
+    # the first time a phone opens a ride, a short welcome plays over the opening photo and video (Ben, 4/12/2026)
+    if wait_visible(page, '#intro-welcome', 8):
+        time.sleep(4.5)
+        shot(page, '01a-welcome.jpg', 'setup', 'Welcome',
+             'Comes up the first time a phone opens a ride in a browser tab, over photos of our bike rides. Shown once per phone; not from a home screen icon or a staff check link.',
+             [(1, '.intro-title', 'What the Ride Guide is.', 'tl'),
+              (2, '.intro-feat', 'What it does, one line at a time.', 'tl'),
+              (3, '#intro-go', "Let's ride (or Skip at the top) opens the ride.", 'tl')])
+        page.click('#intro-go'); time.sleep(1)
     page.wait_for_selector('body.view-route', timeout=20000); time.sleep(7)
     route = page.evaluate(f"fetch('r/{key}.json').then(r=>r.json())")
-    # the red Before you start notice comes up first in a browser tab (Ben, 11/11/2026)
+    # the red Before you start notice comes up first in a browser tab (Ben, 11/11/2026). Its button waits 15 seconds the
+    # first time on a phone (Ben, 4/12/2026), so the shot shows the countdown.
     if wait_visible(page, '.notice-ok', 4):
         shot(page, '01b-before-you-start.jpg', 'setup', 'Before you start',
-             'Comes up first when a ride opens in a browser tab, until the rider taps the red button. Not shown from a home screen icon.',
+             'Comes up first when a ride opens in a browser tab, until the rider taps the red button. Not shown from a home screen icon. The first time on a phone the button is grey for 15 seconds, counting down, so the rider reads it.',
              [(1, '#sheet-title', "Don't lose your map: the things to check before leaving the shop.", 'tl'),
               (2, '.notice-list li:nth-child(1)', 'A normal browser tab, not private or incognito.', 'tl'),
               (3, '.notice-list li:nth-child(2)', 'Save the ride to the home screen (How? shows the steps).', 'tl'),
               (4, '.notice-list li:nth-child(3)', 'Location must be on for the browser.', 'tl'),
-              (5, '.notice-list li:nth-child(4)', 'Charge the phone.', 'tl')])
+              (5, '.notice-list li:nth-child(4)', 'Charge the phone.', 'tl'),
+              (6, '.notice-ok', 'Ready in 15 seconds, counting down. After that it is live, and on later rides on this phone it is live straight away.', 'tl')])
+        try: page.wait_for_selector('.notice-ok:not([disabled])', timeout=20000)
+        except Exception: pass
         page.click('.notice-ok'); time.sleep(0.8)
-        if wait_visible(page, '.notice-yes', 3):
-            shot(page, '01c-quick-check.jpg', 'setup', 'Quick check',
-                 'Comes up if the rider taps the button sooner than the notice could be read (5 seconds per point still to do, 1 per green tick, 10 to 25 seconds). Shown once.',
-                 [(1, '.notice-ok', 'Busted: back to the notice to set the phone up.', 'tl'),
-                  (2, '.notice-yes', 'Yes: the rider confirms the phone is set up. The ride page opens.', 'tl')])
-            page.click('.notice-yes'); time.sleep(0.8)
     shot(page, '02-route.jpg', 'setup', 'Ride page',
          "The ride's own page, opened from its QR code, link or route code.",
          [(1, '#route-wordmark', "The ride's brand: Bike On or By Earth and Ocean.", 'tl'),
@@ -469,7 +476,7 @@ def gpx_screens(p):
         b.close(); return
     slug, k = pick
     # the Before you start notice and the Before you ride card belong to the pictures above: mark them seen for this ride
-    page.evaluate("(s) => { const m = {}; m[s] = 1; localStorage.setItem('rg.notice', JSON.stringify(m)); localStorage.setItem('rg.risk', JSON.stringify(m)); }", slug)
+    page.evaluate("(s) => { const m = {}; m[s] = 1; localStorage.setItem('rg.notice', JSON.stringify(m)); localStorage.setItem('rg.risk', JSON.stringify(m)); localStorage.setItem('rg.welcomed', '1'); localStorage.setItem('rg.noticeWaited', '1'); }", slug)
     page.goto(base + '#' + k)
     page.wait_for_selector('body.view-route', timeout=20000); time.sleep(5)
     if not page.is_visible('#route-gpx'):

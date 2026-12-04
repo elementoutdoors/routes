@@ -12,6 +12,7 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, ignore_https_errors=True,
                         geolocation={'latitude': -27.47, 'longitude': 153.02, 'accuracy': 10}, permissions=['geolocation'])
     ctx.add_init_script(STUB)
+    ctx.add_init_script("try{localStorage.setItem('rg.welcomed','1');localStorage.setItem('rg.noticeWaited','1')}catch(e){}")   # skip the first-time welcome and the 15 second wait (4/12/2026)
     pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     # 1. route code on the home page
@@ -22,7 +23,6 @@ with sync_playwright() as p:
     pg.wait_for_selector('body.view-route', timeout=20000); print('code opened route:', pg.inner_text('#route-name'))
     time.sleep(1.5)
     if pg.is_visible('.notice-ok'): pg.click('.notice-ok'); time.sleep(0.5)   # Before you start notice (11/11/2026)
-    if pg.is_visible('.notice-yes'): pg.click('.notice-yes'); time.sleep(0.5)   # Did you really read it? (12/11/2026)
     # wait for offline save
     for _ in range(60):
         if 'done' in (pg.get_attribute('#offline-note', 'class') or ''): break

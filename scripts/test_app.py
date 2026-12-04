@@ -25,6 +25,7 @@ with sync_playwright() as p:
                         geolocation={'latitude': -26.4078, 'longitude': 153.0434, 'accuracy': 10}, permissions=['geolocation'],
                         locale='en-AU', ignore_https_errors=True)
     ctx.add_init_script(SPEECH_STUB)
+    ctx.add_init_script("try{localStorage.setItem('rg.welcomed','1');localStorage.setItem('rg.noticeWaited','1')}catch(e){}")   # skip the first-time welcome and the 15 second wait (4/12/2026)
     lang = os.environ.get('TEST_LANG')
     if lang: ctx.add_init_script("try{localStorage.setItem('rg.settings', JSON.stringify({lang:'%s'}))}catch(e){}" % lang)
     page = ctx.new_page()
@@ -35,7 +36,6 @@ with sync_playwright() as p:
     page.wait_for_selector('body.view-route', timeout=20000)
     time.sleep(1.5)
     if page.is_visible('.notice-ok'): page.click('.notice-ok'); time.sleep(0.5)   # Before you start notice (11/11/2026)
-    if page.is_visible('.notice-yes'): page.click('.notice-yes'); time.sleep(0.5)   # Did you really read it? (12/11/2026)
     time.sleep(6)
     print('URL after load:', page.url)
     page.screenshot(path=f'{out}/1-route.png')

@@ -1881,5 +1881,19 @@
  "adult": "성인",
  "per person": "1인당",
  "per person, min 2": "1인당, 최소 2인",
- "{n}% off with code {code}": "코드 {code} 사용 시 {n}% 할인"
+ "{n}% off with code {code}": "코드 {code} 사용 시 {n}% 할인",
+ "Explore Noosa": "누사 탐험",
+ "Skip": "건너뛰기",
+ "Welcome to the Ride Guide": "Ride Guide에 오신 것을 환영합니다",
+ "Explore Noosa by bike, at your own pace": "내 속도대로 자전거로 누사를 탐험하세요",
+ "Turn by turn directions, spoken and on screen": "음성과 화면으로 안내하는 턴바이턴 길 안내",
+ "Spoken stories about the places you pass": "지나가는 장소에 대한 음성 이야기",
+ "Discounts on coffee and drinks along the way": "가는 길의 커피와 음료 할인",
+ "Savings on more Noosa adventures after your ride": "라이딩 후 다른 누사 액티비티 할인",
+ "Works with no phone signal once it's saved": "저장하면 신호가 없어도 작동",
+ "Let's ride": "출발",
+ "This button will be ready in 1 second": "이 버튼은 1초 후에 활성화됩니다",
+ "This button will be ready in {n} seconds": "이 버튼은 {n}초 후에 활성화됩니다",
+ "We hold this button back for 15 seconds so you have time to read the instructions above. They're what make sure you have a good ride. If you're unsure how to use the app or have any questions, please ask us before you set off.": "위의 안내를 읽을 시간을 드리기 위해 이 버튼을 15초 동안 잠가 둡니다. 이 안내를 따르면 즐거운 라이딩이 됩니다. 앱 사용법을 잘 모르시거나 궁금한 점이 있으면 출발 전에 저희에게 물어보세요.",
+ "If you're unsure how to use the app or have any questions, please ask us before you set off.": "앱 사용법을 잘 모르시거나 궁금한 점이 있으면 출발 전에 저희에게 물어보세요."
 }

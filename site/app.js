@@ -340,6 +340,7 @@
   function show(view) {
     var was = document.body.className;
     document.body.className = 'view-' + view;
+    if (view !== 'loading') { try { introReady(); } catch (e) {} }
     // The route page scrolls as a normal page, so iPhone Safari shrinks its address bar as the rider scrolls (Ben, 10/11/2026).
     document.documentElement.classList.toggle('page-scroll', view === 'route');
     if (view === 'route' && was !== 'view-route') window.scrollTo(0, 0);
@@ -2203,7 +2204,9 @@
     show('route');
     renderRoute();
     if (map) { fitRoute(); }
-    if (needNotice() && !ride.active) setTimeout(function () { if (R && !ride.active && !sheetOpen() && needNotice()) openNotice(); }, 300);
+    // the Before you start notice comes up once the opening screen or welcome has gone (4/12/2026)
+    var notice = function () { if (R && !ride.active && !sheetOpen() && needNotice()) openNotice(); };
+    if (needNotice() && !ride.active) { if (introOpen()) intro.after = notice; else setTimeout(notice, 300); }
   }
   function useRoute(key, data) {
     R = data; R.key = key;
@@ -2291,29 +2294,57 @@
   // screen icon, staff check links and Test drive skip it. The fourth point shows on loops only.
   function noticeSeen() { var m = lsGet('rg.notice', {}); return !!m[riskKey()]; }
   function needNotice() { return !CHECK && !isStandalone() && !noticeSeen(); }
-  // A tap on the button sooner than the notice could have been read brings up a "did you really read it?" check
-  // (Ben, 12/11/2026). Reading time depends on what is showing: 5 s per point still to do, 1 s per green tick,
-  // 10 s at least, 25 s at most. Seen once, it does not come up again; going back and tapping again is accepted.
-  var noticeStart = 0, noticeReadMs = 20000, noticeDoubleChecked = false;
+  // The button waits 15 seconds (Ben, 4/12/2026; it replaced the "did you really read it?" check of 12/11/2026). The
+  // 15 s run from when the notice first came up on this phone and are worked out from the clock, so time spent away
+  // (a notification, Settings to turn location on), a reload or closing the notice with X all count. Once a phone has
+  // waited, the button is live straight away on every later ride. It can never stay greyed out longer than 15 s: the
+  // wait is the smaller of the clock and the page's own timer, a clock that has gone backwards counts as waited, and if
+  // the phone won't keep anything (some private tabs) the worst case is another 15 s. Change the wording only with Ben.
+  var NOTICE_WAIT = 15000, noticeT0 = 0, noticePerf0 = 0, noticeTick = null;
+  function noticeWaited() { return !!lsGet('rg.noticeWaited', 0) || noticeT0 === -1; }
+  function noticeStartWait() {
+    if (noticeWaited() || noticeT0) return;
+    var t = lsGet('rg.noticeT0', 0);
+    noticeT0 = t && t <= Date.now() ? t : Date.now();
+    if (!t) lsSet('rg.noticeT0', noticeT0);
+    noticePerf0 = window.performance && performance.now ? performance.now() : 0;
+  }
+  function noticeLeft() {
+    if (noticeWaited()) return 0;
+    if (!noticeT0) noticeStartWait();
+    var byClock = Date.now() - noticeT0;
+    if (byClock < 0) byClock = NOTICE_WAIT;                       // clock moved backwards: don't hold the rider
+    var byPage = noticePerf0 && window.performance ? performance.now() - noticePerf0 : byClock;
+    var left = NOTICE_WAIT - Math.max(byClock, byPage);
+    if (left <= 0) { noticeT0 = -1; lsSet('rg.noticeWaited', Date.now()); return 0; }
+    return Math.min(left, NOTICE_WAIT);
+  }
+  function noticeWaitText(left) {
+    var n = Math.ceil(left / 1000);
+    return n === 1 ? tu('This button will be ready in 1 second') : fmt(tu('This button will be ready in {n} seconds'), { n: n });
+  }
+  // updates whichever notice button is showing (the notice is redrawn when the location answer arrives)
+  function noticeUpdate() {
+    var ok = document.querySelector('#sheet .notice-ok');
+    if (!ok || !isNoticeOpen()) { if (noticeTick) { clearInterval(noticeTick); noticeTick = null; } return; }
+    var left = noticeLeft(), lbl = ok.querySelector('.nw-label'), fill = ok.querySelector('.nw-fill');
+    if (left > 0) {
+      ok.classList.add('waiting'); ok.disabled = true; ok.setAttribute('aria-disabled', 'true');
+      if (lbl) lbl.textContent = noticeWaitText(left);
+      if (fill) fill.style.width = Math.round((1 - left / NOTICE_WAIT) * 100) + '%';
+    } else if (ok.classList.contains('waiting') || ok.disabled) {
+      ok.classList.remove('waiting'); ok.disabled = false; ok.removeAttribute('aria-disabled');
+      if (lbl) lbl.textContent = tu('I\'ve read this. I\'ve done it, or chosen not to.');
+      if (fill) fill.remove();
+    }
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) noticeUpdate(); });
+  window.addEventListener('focus', noticeUpdate);
+  window.addEventListener('pageshow', noticeUpdate);
   function acceptNotice() {
     var m = lsGet('rg.notice', {}); m[riskKey()] = Date.now(); lsSet('rg.notice', m);
+    if (noticeTick) { clearInterval(noticeTick); noticeTick = null; }
     closeSheet();
-  }
-  function openNoticeCheck() {
-    noticeDoubleChecked = true;
-    openSheet(function (b) {
-      b.appendChild(el('div', { class: 'kicker notice-kicker', text: tu('Quick check') }));
-      b.appendChild(el('h2', { id: 'sheet-title', class: 'notice-title', text: tu('That was quick! Did you really read it?') }));
-      b.appendChild(el('p', { class: 'notice-check-text', text: tu('We\'re not trying to nag, we just want your ride to go smoothly. Nearly every navigation problem or lost map on a self-guided ride comes from a phone that wasn\'t set up first.') }));
-      b.appendChild(el('p', { class: 'notice-check-text strong', text: tu('Two minutes now saves a lot of hassle out on the ride.') }));
-      var acts = el('div', { class: 'sheet-actions notice-check-acts' });
-      var back = el('button', { class: 'btn full notice-ok', type: 'button', text: tu('Busted! I\'ll read it now and set my phone up.') });
-      back.addEventListener('click', function () { openNotice(); });
-      var yes = el('button', { class: 'btn full notice-yes', type: 'button', text: tu('Yes, I read it. My phone is set up and the map is also saved on my home screen.') });
-      yes.addEventListener('click', acceptNotice);
-      acts.appendChild(back); acts.appendChild(yes); b.appendChild(acts);
-    }, 'notice');
-    ride.keepOpen = true;
   }
   // What the phone can tell us (12/11/2026): private tab, location permission, battery. Each is true/false/null
   // (null = can't tell, so the point is shown in full). Private tab detection follows the detectIncognito library's
@@ -2395,7 +2426,7 @@
     });
   }
   function openNotice() {
-    if (!noticeStart) noticeStart = Date.now();
+    noticeStartWait();
     try { history.replaceState(null, '', location.pathname + '#' + R.key); } catch (e) {}   // so Add to Home Screen opens this route
     if (!noticeState) { noticeChecks(function (st) { noticeState = st; if (st.perm) st.perm.onchange = function () { st.loc = st.perm.state; if (isNoticeOpen()) openNotice(); }; openNotice(); }); return; }
     var st = noticeState;
@@ -2459,17 +2490,21 @@
         doneList.forEach(function (t) { dw.appendChild(el('div', { class: 'nd-row', text: t })); });
         b.appendChild(dw);
       }
-      noticeReadMs = Math.max(10, Math.min(25, ol.children.length * 5 + doneList.length)) * 1000;
       b.appendChild(el('p', { class: 'notice-foot', text: tu('If you choose not to do these things and lose the map, you will need to find your own way back.') }));
+      var waiting = noticeLeft() > 0;
+      b.appendChild(el('p', { class: 'notice-why', text: waiting
+        ? tu('We hold this button back for 15 seconds so you have time to read the instructions above. They\'re what make sure you have a good ride. If you\'re unsure how to use the app or have any questions, please ask us before you set off.')
+        : tu('If you\'re unsure how to use the app or have any questions, please ask us before you set off.') }));
       var acts = el('div', { class: 'sheet-actions' });
-      var ok = el('button', { class: 'btn full notice-ok', type: 'button', text: tu('I\'ve read this. I\'ve done it, or chosen not to.') });
-      ok.addEventListener('click', function () {
-        if (!noticeDoubleChecked && Date.now() - noticeStart < noticeReadMs) openNoticeCheck();
-        else acceptNotice();
-      });
+      var ok = el('button', { class: 'btn full notice-ok', type: 'button' });
+      if (waiting) ok.appendChild(el('span', { class: 'nw-fill', 'aria-hidden': 'true' }));
+      ok.appendChild(el('span', { class: 'nw-label', text: tu('I\'ve read this. I\'ve done it, or chosen not to.') }));
+      ok.addEventListener('click', function () { if (noticeLeft() > 0) { noticeUpdate(); return; } acceptNotice(); });
       acts.appendChild(ok); b.appendChild(acts);
     }, 'notice');
     ride.keepOpen = true;
+    noticeUpdate();
+    if (!noticeTick && noticeLeft() > 0) noticeTick = setInterval(noticeUpdate, 250);
   }
   function isNoticeOpen() { return !$('sheet').hidden && !!document.querySelector('#sheet .notice-list'); }
   // ---------- do not lock your screen (Ben, 13/11/2026) ----------
@@ -2742,6 +2777,94 @@
     $('code-form').addEventListener('submit', function (e) { e.preventDefault(); openCode($('code-input').value); });
   }
 
+
+  // ---------- opening screen and first-time welcome (Ben, 4/12/2026) ----------
+  // #intro covers the app while it loads: a beach ride photo at once (it drifts slowly), the Ride Guide name and
+  // "Explore Noosa". It goes as soon as a view is ready (show()). The first time a phone opens a ride in a browser tab it
+  // stays as a short welcome instead (what the app does, Let's ride / Skip), and the photo moves up and fades through
+  // four bike rides with a slow zoom or pan: beach, summit to sea, gravel, mountain bike (By Earth and Ocean tour photos,
+  // Ben: bike rides only, riders big). The other three load only then, and not with Data Saver. Staff check links skip
+  // it. The Before you start notice waits until it is gone. Safety: a tap on the plain loading screen closes it, it closes
+  // itself after 15 s (welcome aside), and an inline script in index.html does the same if this file never runs.
+  var intro = { on: true, welcome: false, after: null, t0: Date.now(), slide: null };
+  // y = where the riders sit in each photo (%), so they stay in view when the photo area is wider than the photo
+  var INTRO_SLIDES = [{ src: 'assets/intro.jpg', y: 55 }, { src: 'assets/intro-s2s.jpg', y: 72 }, { src: 'assets/intro-gravel.jpg', y: 50 }, { src: 'assets/intro-mtb.jpg', y: 40 }];
+  function introFocus(im, y) { im.style.objectPosition = '50% ' + y + '%'; im.style.transformOrigin = '50% ' + y + '%'; }
+  // the photo fills the screen above the welcome text, with only a short fade into it, so riders are never behind the words
+  function introFit() {
+    var w = $('intro-welcome'), box = $('intro-slides'), i = introEl();
+    if (!w || !box || !i || w.hidden || !/\bwelcome\b/.test(i.className)) return;
+    var h = w.offsetHeight; if (h > 0) box.style.bottom = Math.max(0, h - 56) + 'px';
+  }
+  function introEl() { return document.getElementById('intro'); }
+  function introOpen() { var i = introEl(); return !!(i && intro.on && !i.hidden); }
+  function wantWelcome(key) { return !!key && !CHECK && !isStandalone() && !lsGet('rg.welcomed', 0); }
+  function introSlidesOk() {
+    try { var c = navigator.connection; if (c && c.saveData) return false; } catch (e) {}
+    return true;
+  }
+  // fades to the next photo every 4 s; a photo not loaded yet is skipped
+  function introSlides() {
+    var box = $('intro-slides'); if (!box || !introSlidesOk()) return;
+    var shade = box.querySelector('.intro-shade'), imgs = [box.querySelector('.intro-photo')];
+    introFocus(imgs[0], INTRO_SLIDES[0].y);
+    INTRO_SLIDES.slice(1).forEach(function (sl, n) {
+      var im = el('img', { class: 'intro-photo kb' + (n + 2), alt: '' });
+      im.addEventListener('load', function () { im.dataset.ok = '1'; });
+      introFocus(im, sl.y);
+      im.src = sl.src; box.insertBefore(im, shade); imgs.push(im);
+    });
+    imgs[0].dataset.ok = '1';
+    var cur = 0;
+    intro.slide = setInterval(function () {
+      if (!intro.on) { clearInterval(intro.slide); return; }
+      var next = cur;
+      for (var k = 1; k <= imgs.length; k++) { var j = (cur + k) % imgs.length; if (imgs[j].dataset.ok) { next = j; break; } }
+      if (next === cur) return;
+      imgs[next].classList.remove('on'); void imgs[next].offsetWidth;   // restart its zoom
+      imgs[next].classList.add('on'); imgs[cur].classList.add('leaving');
+      var was = imgs[cur]; setTimeout(function () { was.classList.remove('on', 'leaving'); }, 1300);
+      cur = next;
+    }, 4000);
+  }
+  function introStart(key) {
+    var i = introEl();
+    if (!i) { intro.on = false; return; }
+    if (CHECK) { i.hidden = true; intro.on = false; return; }
+    i.addEventListener('click', function (e) { if (!intro.welcome && e.target.closest && !e.target.closest('button')) introClose(); });
+    if (!wantWelcome(key)) { setTimeout(function () { if (!intro.welcome) introClose(); }, 15000); return; }
+    intro.welcome = true;
+    i.classList.add('first');
+    // the name shows for a moment, then the welcome builds over the photo
+    setTimeout(function () {
+      if (!intro.on) return;
+      i.classList.add('welcome');
+      $('intro-welcome').hidden = false; $('intro-skip').hidden = false;
+      try { introFit(); window.addEventListener('resize', introFit); } catch (e) {}
+      try { introSlides(); } catch (e) {}
+    }, 1100);
+    function done() { lsSet('rg.welcomed', Date.now()); intro.welcome = false; introClose(); }
+    $('intro-go').addEventListener('click', done);
+    $('intro-skip').addEventListener('click', done);
+  }
+  // called by show(): a view is ready, so the plain loading screen can go (the welcome stays until it is tapped)
+  function introReady() {
+    if (!intro.on || intro.welcome) return;
+    var wait = Math.max(0, 600 - (Date.now() - intro.t0));   // no flash of the photo on a fast open
+    setTimeout(function () { if (!intro.welcome) introClose(); }, wait);
+  }
+  function introClose() {
+    var i = introEl();
+    if (!intro.on) return;
+    intro.on = false;
+    if (i) {
+      i.classList.add('out');
+      if (intro.slide) clearInterval(intro.slide);
+      setTimeout(function () { i.hidden = true; }, 470);
+    }
+    var fn = intro.after; intro.after = null;
+    if (fn) setTimeout(fn, 350);
+  }
   function boot() {
     wire();
     setTimeout(sendCounts, 3000);
@@ -2749,6 +2872,7 @@
     var key = keyFromUrl();
     if (key) scrubUrl();
     if (!key) { try { var again = sessionStorage.getItem('rg.reopen'); sessionStorage.removeItem('rg.reopen'); if (again && routeIndex[again]) key = again; } catch (e) {} }
+    try { introStart(key); } catch (e) { var ie = introEl(); if (ie) ie.hidden = true; intro.on = false; }
     loadUi().then(function () {
       applyStaticText();
       if (key) return openKey(key);
