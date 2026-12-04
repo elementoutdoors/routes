@@ -353,7 +353,7 @@ body.view-check #check-panel{display:block;position:fixed;left:0;right:0;bottom:
 .risk-note{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 2px 2px;padding:4px 0;background:none;border:0;font-size:12.5px;line-height:1.3;font-weight:700;color:var(--muted);text-decoration:underline;text-underline-offset:2px;width:100%}
 .risk-note svg{flex:none;width:16px;height:16px}
 /* Before you start: don't lose your map (Ben, 11/11/2026) */
-.sheet-body.notice{border-top:8px solid #C62828;border-radius:22px 22px 0 0}
+.sheet-body.notice{border-top:8px solid #C62828;border-radius:22px 22px 0 0;max-width:none;box-shadow:none}   /* not the small .notice card's 400px cap: fill the sheet (Ben, 4/12/2026) */
 .notice-kicker{color:#C62828}
 .notice-title{color:#B71C1C}
 .notice-list{list-style:none;counter-reset:ni;margin:14px 0 6px;padding:0;display:flex;flex-direction:column;gap:10px}
