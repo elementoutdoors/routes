@@ -2779,24 +2779,43 @@
 
 
   // ---------- opening screen and first-time welcome (Ben, 4/12/2026) ----------
-  // #intro covers the app while it loads: a Noosa photo at once, the Ride Guide name and "Explore Noosa". It goes as soon
-  // as a view is ready (show()), never waiting for the video. The first time a phone opens a ride in a browser tab, it
-  // stays as a short welcome instead (what the app does, Let's ride / Skip), and only then does a short, silent cut of
-  // the By Earth and Ocean homepage video (assets/intro.mp4, about 1 MB) fade in over the photo: never with reduced
-  // motion, Data Saver or a slow connection. Staff check links skip it. The Before you start notice waits until it is
-  // gone. Safety: a tap on the plain loading screen closes it, it closes itself after 15 s (welcome aside), and an inline
-  // script in index.html does the same if this file never runs.
-  var intro = { on: true, welcome: false, after: null, t0: Date.now() };
+  // #intro covers the app while it loads: a beach ride photo at once (it drifts slowly), the Ride Guide name and
+  // "Explore Noosa". It goes as soon as a view is ready (show()). The first time a phone opens a ride in a browser tab it
+  // stays as a short welcome instead (what the app does, Let's ride / Skip), and the photo moves up and fades through
+  // four bike rides with a slow zoom or pan: beach, summit to sea, gravel, mountain bike (By Earth and Ocean tour photos,
+  // Ben: bike rides only, riders big). The other three load only then, and not with Data Saver. Staff check links skip
+  // it. The Before you start notice waits until it is gone. Safety: a tap on the plain loading screen closes it, it closes
+  // itself after 15 s (welcome aside), and an inline script in index.html does the same if this file never runs.
+  var intro = { on: true, welcome: false, after: null, t0: Date.now(), slide: null };
+  var INTRO_SLIDES = ['assets/intro.jpg', 'assets/intro-s2s.jpg', 'assets/intro-gravel.jpg', 'assets/intro-mtb.jpg'];
   function introEl() { return document.getElementById('intro'); }
   function introOpen() { var i = introEl(); return !!(i && intro.on && !i.hidden); }
   function wantWelcome(key) { return !!key && !CHECK && !isStandalone() && !lsGet('rg.welcomed', 0); }
-  function introVideoOk() {
-    try {
-      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-      var c = navigator.connection;
-      if (c && (c.saveData || /(^|-)2g$|^3g$/.test(c.effectiveType || ''))) return false;
-    } catch (e) {}
+  function introSlidesOk() {
+    try { var c = navigator.connection; if (c && c.saveData) return false; } catch (e) {}
     return true;
+  }
+  // fades to the next photo every 4 s; a photo not loaded yet is skipped
+  function introSlides() {
+    var box = $('intro-slides'); if (!box || !introSlidesOk()) return;
+    var shade = box.querySelector('.intro-shade'), imgs = [box.querySelector('.intro-photo')];
+    INTRO_SLIDES.slice(1).forEach(function (src, n) {
+      var im = el('img', { class: 'intro-photo kb' + (n + 2), alt: '' });
+      im.addEventListener('load', function () { im.dataset.ok = '1'; });
+      im.src = src; box.insertBefore(im, shade); imgs.push(im);
+    });
+    imgs[0].dataset.ok = '1';
+    var cur = 0;
+    intro.slide = setInterval(function () {
+      if (!intro.on) { clearInterval(intro.slide); return; }
+      var next = cur;
+      for (var k = 1; k <= imgs.length; k++) { var j = (cur + k) % imgs.length; if (imgs[j].dataset.ok) { next = j; break; } }
+      if (next === cur) return;
+      imgs[next].classList.remove('on'); void imgs[next].offsetWidth;   // restart its zoom
+      imgs[next].classList.add('on'); imgs[cur].classList.add('leaving');
+      var was = imgs[cur]; setTimeout(function () { was.classList.remove('on', 'leaving'); }, 1300);
+      cur = next;
+    }, 4000);
   }
   function introStart(key) {
     var i = introEl();
@@ -2811,15 +2830,7 @@
       if (!intro.on) return;
       i.classList.add('welcome');
       $('intro-welcome').hidden = false; $('intro-skip').hidden = false;
-      var v = $('intro-video');
-      if (v && introVideoOk()) {
-        try {
-          v.muted = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-          v.addEventListener('playing', function () { v.classList.add('on'); }, { once: true });
-          v.src = 'assets/intro.mp4';
-          var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
-        } catch (e) {}
-      }
+      try { introSlides(); } catch (e) {}
     }, 1100);
     function done() { lsSet('rg.welcomed', Date.now()); intro.welcome = false; introClose(); }
     $('intro-go').addEventListener('click', done);
@@ -2837,11 +2848,8 @@
     intro.on = false;
     if (i) {
       i.classList.add('out');
-      setTimeout(function () {
-        i.hidden = true;
-        var v = $('intro-video');
-        if (v) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} }
-      }, 470);
+      if (intro.slide) clearInterval(intro.slide);
+      setTimeout(function () { i.hidden = true; }, 470);
     }
     var fn = intro.after; intro.after = null;
     if (fn) setTimeout(fn, 350);

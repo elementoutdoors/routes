@@ -143,7 +143,7 @@ def app_screens(p):
     if wait_visible(page, '#intro-welcome', 8):
         time.sleep(4.5)
         shot(page, '01a-welcome.jpg', 'setup', 'Welcome',
-             'Comes up the first time a phone opens a ride in a browser tab, over a Noosa photo and a short video. Shown once per phone; not from a home screen icon or a staff check link.',
+             'Comes up the first time a phone opens a ride in a browser tab, over photos of our bike rides. Shown once per phone; not from a home screen icon or a staff check link.',
              [(1, '.intro-title', 'What the Ride Guide is.', 'tl'),
               (2, '.intro-feat', 'What it does, one line at a time.', 'tl'),
               (3, '#intro-go', "Let's ride (or Skip at the top) opens the ride.", 'tl')])

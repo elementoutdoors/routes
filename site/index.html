@@ -21,12 +21,13 @@
 <body class="view-loading">
 
 <!-- Opening screen and first-time welcome (Ben, 4/12/2026). Covers the app while the route loads; never waits for the
-     video. app.js takes it away (introClose); the inline script at the end of the page takes it away after 15 s if
+     photos. app.js takes it away (introClose); the inline script at the end of the page takes it away after 15 s if
      app.js never runs, so it can never leave a rider stuck. -->
 <div id="intro" class="intro" aria-live="polite">
-  <img class="intro-photo" src="assets/intro.jpg" alt="" fetchpriority="high">
-  <video class="intro-video" id="intro-video" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>
-  <div class="intro-shade"></div>
+  <div class="intro-slides" id="intro-slides">
+    <img class="intro-photo kb1 on" src="assets/intro.jpg" alt="" fetchpriority="high">
+    <div class="intro-shade"></div>
+  </div>
   <div class="intro-mark" id="intro-mark">
     <div class="intro-wm"><span>RIDE</span><span>GUIDE</span></div>
     <div class="intro-tag" data-t="Explore Noosa">Explore Noosa</div>

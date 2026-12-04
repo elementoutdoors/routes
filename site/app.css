@@ -446,16 +446,25 @@ body.view-check #check-panel{display:block;position:fixed;left:0;right:0;bottom:
 .btn.trip-ideas{background:color-mix(in srgb,var(--primary) 14%,#fff);border:2px solid var(--primary);color:var(--primary)}
 
 /* ---------- opening screen and first-time welcome (Ben, 4/12/2026) ---------- */
-/* A Noosa photo shows at once while the route loads; the video (a short cut of the By Earth and Ocean homepage video)
-   fades in over it on a first visit with good signal. Sits above everything, including sheets. */
+/* A beach ride photo shows at once while the route loads. On a first visit the photos move up to the top of the screen
+   (riders clear of the welcome text) and fade through four bike rides, each with a slow zoom or pan. Above everything. */
 .intro{position:fixed;inset:0;z-index:9000;background:#0b2a3a;color:#fff;overflow:hidden;opacity:1;transition:opacity .45s ease}
 .intro.out{opacity:0;pointer-events:none}
-.intro-photo,.intro-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.intro-photo{animation:intro-drift 14s ease-out forwards}
-.intro-video{opacity:0;transition:opacity 1s ease}
-.intro-video.on{opacity:1}
-@keyframes intro-drift{from{transform:scale(1.02)}to{transform:scale(1.12)}}
-.intro-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,24,36,.45) 0%,rgba(6,24,36,0) 28%,rgba(6,24,36,0) 45%,rgba(6,24,36,.6) 62%,rgba(6,24,36,.92) 100%)}
+.intro-slides{position:absolute;left:0;right:0;top:0;bottom:0;overflow:hidden;transition:bottom .9s cubic-bezier(.2,.8,.2,1)}
+.intro.welcome .intro-slides{bottom:40%}
+.intro-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
+.intro-photo.on{opacity:1}
+.intro-photo.leaving{opacity:0}
+.intro-photo.kb1.on{animation:intro-kb1 9s ease-out forwards}
+.intro-photo.kb2.on{animation:intro-kb2 6s linear forwards}
+.intro-photo.kb3.on{animation:intro-kb3 6s linear forwards}
+.intro-photo.kb4.on{animation:intro-kb4 6s linear forwards}
+@keyframes intro-kb1{from{transform:scale(1.02)}to{transform:scale(1.14)}}
+@keyframes intro-kb2{from{transform:scale(1.12) translateX(3%)}to{transform:scale(1.12) translateX(-3%)}}
+@keyframes intro-kb3{from{transform:scale(1.16)}to{transform:scale(1.03)}}
+@keyframes intro-kb4{from{transform:scale(1.12) translateY(3%)}to{transform:scale(1.12) translateY(-2%)}}
+.intro-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,24,36,.45) 0%,rgba(6,24,36,0) 28%,rgba(6,24,36,0) 50%,rgba(6,24,36,.55) 75%,rgba(11,42,58,1) 100%)}
+.intro.welcome .intro-shade{background:linear-gradient(180deg,rgba(6,24,36,.35) 0%,rgba(6,24,36,0) 22%,rgba(6,24,36,0) 78%,rgba(11,42,58,1) 100%)}
 .intro-mark{position:absolute;left:0;right:0;top:calc(18% + var(--safe-top));text-align:center;transition:opacity .6s ease,transform .6s ease}
 .intro.welcome .intro-mark{opacity:0;transform:translateY(-12px)}
 .intro-wm{font-weight:900;font-size:44px;line-height:.92;letter-spacing:.02em;text-shadow:0 2px 18px rgba(0,0,0,.25)}
@@ -478,7 +487,7 @@ body.view-check #check-panel{display:block;position:fixed;left:0;right:0;bottom:
 .intro-go{display:block;width:100%;height:56px;border:0;border-radius:28px;background:#fff;color:#0C3B5E;font:inherit;font-size:18px;font-weight:800;box-shadow:0 10px 24px -12px rgba(0,0,0,.6)}
 .intro-go:active{transform:scale(.97)}
 @media (max-height:640px){.intro-title{font-size:25px;margin-bottom:10px}.intro-feat{gap:7px;margin-bottom:14px}.intro-feat li{font-size:14px}.intro-feat svg{width:30px;height:30px;padding:6px}}
-@media (prefers-reduced-motion:reduce){.intro-photo,.intro-load i{animation:none}.intro-feat li{animation:none;opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.intro-photo.on,.intro-load i{animation:none}.intro-slides{transition:none}.intro-feat li{animation:none;opacity:1;transform:none}}
 
 /* ---------- ride page polish (4/12/2026): name and numbers on one card, softer pills, rounder Start ---------- */
 .route-card{background:var(--surface);border-radius:20px;padding:14px 16px 12px;margin-bottom:12px;box-shadow:0 10px 28px -18px rgba(10,40,70,.45)}
