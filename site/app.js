@@ -352,6 +352,12 @@
   // Staff check mode: opened from a check link (...?check#KEY). Lets staff step through every direction and stop on the map.
   // Lasts until the page is closed; riders never see it.
   var CHECK = /[?&]check\b/.test(location.search);
+  // ?fresh shows the app the way a first time customer sees it: the welcome, the Before you start wait and the risk card
+  // come back. Saved routes and settings stay. (Ben, 4/12/2026)
+  if (/[?&]fresh\b/.test(location.search)) {
+    try { Object.keys(localStorage).forEach(function (k) { if (/^rg\.(welcomed|notice|risk)/.test(k)) localStorage.removeItem(k); }); } catch (e) {}
+    try { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]fresh\b[^&]*/, '').replace(/^&/, '?') + location.hash); } catch (e) {}
+  }
   function keyFromUrl() {
     var h = (location.hash || '').replace(/^#\/?/, '');
     var q = (location.search.match(/[?&]r=([A-Za-z0-9_-]{8,})/) || [])[1];
@@ -2798,7 +2804,8 @@
   }
   function introEl() { return document.getElementById('intro'); }
   function introOpen() { var i = introEl(); return !!(i && intro.on && !i.hidden); }
-  function wantWelcome(key) { return !!key && !CHECK && !isStandalone() && !lsGet('rg.welcomed', 0); }
+  // every phone's first open shows the welcome, however it was opened (Ben, 4/12/2026: link, QR code or home screen icon)
+  function wantWelcome() { return !CHECK && !lsGet('rg.welcomed', 0); }
   function introSlidesOk() {
     try { var c = navigator.connection; if (c && c.saveData) return false; } catch (e) {}
     return true;
