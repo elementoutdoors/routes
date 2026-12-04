@@ -12,7 +12,7 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, ignore_https_errors=True,
                         geolocation={'latitude': -27.47, 'longitude': 153.02, 'accuracy': 10}, permissions=['geolocation'])
     ctx.add_init_script(STUB)
-    ctx.add_init_script("try{localStorage.setItem('rg.welcomed','1');localStorage.setItem('rg.noticeWaited','1')}catch(e){}")   # skip the first-time welcome and the 15 second wait (4/12/2026)
+    ctx.add_init_script("try{localStorage.setItem('rg.welcomed','1');localStorage.setItem('rg.noticeWaited','1')}catch(e){}")   # skip the first-time welcome and the 20 second wait (4/12/2026)
     pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     # 1. route code on the home page

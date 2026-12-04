@@ -150,18 +150,18 @@ def app_screens(p):
         page.click('#intro-go'); time.sleep(1)
     page.wait_for_selector('body.view-route', timeout=20000); time.sleep(7)
     route = page.evaluate(f"fetch('r/{key}.json').then(r=>r.json())")
-    # the red Before you start notice comes up first in a browser tab (Ben, 11/11/2026). Its button waits 15 seconds the
+    # the red Before you start notice comes up first in a browser tab (Ben, 11/11/2026). Its button waits 20 seconds the
     # first time on a phone (Ben, 4/12/2026), so the shot shows the countdown.
     if wait_visible(page, '.notice-ok', 4):
         shot(page, '01b-before-you-start.jpg', 'setup', 'Before you start',
-             'Comes up first when a ride opens in a browser tab, until the rider taps the red button. Not shown from a home screen icon. The first time on a phone the button is grey for 15 seconds, counting down, so the rider reads it.',
+             'Comes up first when a ride opens in a browser tab, until the rider taps the red button. Not shown from a home screen icon. The first time on a phone the button is grey for 20 seconds, counting down, so the rider reads it.',
              [(1, '#sheet-title', "Don't lose your map: the things to check before leaving the shop.", 'tl'),
               (2, '.notice-list li:nth-child(1)', 'A normal browser tab, not private or incognito.', 'tl'),
               (3, '.notice-list li:nth-child(2)', 'Save the ride to the home screen (How? shows the steps).', 'tl'),
               (4, '.notice-list li:nth-child(3)', 'Location must be on for the browser.', 'tl'),
               (5, '.notice-list li:nth-child(4)', 'Charge the phone.', 'tl'),
-              (6, '.notice-ok', 'Ready in 15 seconds, counting down. After that it is live, and on later rides on this phone it is live straight away.', 'tl')])
-        try: page.wait_for_selector('.notice-ok:not([disabled])', timeout=20000)
+              (6, '.notice-ok', 'Ready in 20 seconds, counting down. After that it is live, and on later rides on this phone it is live straight away.', 'tl')])
+        try: page.wait_for_selector('.notice-ok:not(.waiting)', timeout=20000)
         except Exception: pass
         page.click('.notice-ok'); time.sleep(0.8)
     shot(page, '02-route.jpg', 'setup', 'Ride page',

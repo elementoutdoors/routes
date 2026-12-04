@@ -2303,13 +2303,13 @@
   // a home screen app skips it (the rider saw it in the browser first), except on a ?fresh open, which Android hands to
   // the installed app (Ben, 4/12/2026)
   function needNotice() { return !CHECK && (FRESH || !isStandalone()) && !noticeSeen(); }
-  // The button waits 15 seconds (Ben, 4/12/2026; it replaced the "did you really read it?" check of 12/11/2026). The
-  // 15 s run from when the notice first came up on this phone and are worked out from the clock, so time spent away
+  // The button waits 20 seconds (Ben, 4/12/2026, first 15, then 20; it replaced the "did you really read it?" check of 12/11/2026). The
+  // 20 s run from when the notice first came up on this phone and are worked out from the clock, so time spent away
   // (a notification, Settings to turn location on), a reload or closing the notice with X all count. Once a phone has
-  // waited, the button is live straight away on every later ride. It can never stay greyed out longer than 15 s: the
+  // waited, the button is live straight away on every later ride. It can never stay greyed out longer than 20 s: the
   // wait is the smaller of the clock and the page's own timer, a clock that has gone backwards counts as waited, and if
-  // the phone won't keep anything (some private tabs) the worst case is another 15 s. Change the wording only with Ben.
-  var NOTICE_WAIT = 15000, noticeT0 = 0, noticePerf0 = 0, noticeTick = null;
+  // the phone won't keep anything (some private tabs) the worst case is another 20 s. Change the wording only with Ben.
+  var NOTICE_WAIT = 20000, noticeT0 = 0, noticePerf0 = 0, noticeTick = null;
   function noticeWaited() { return !!lsGet('rg.noticeWaited', 0) || noticeT0 === -1; }
   function noticeStartWait() {
     if (noticeWaited() || noticeT0) return;
@@ -2328,7 +2328,9 @@
     if (left <= 0) { noticeT0 = -1; lsSet('rg.noticeWaited', Date.now()); return 0; }
     return Math.min(left, NOTICE_WAIT);
   }
+  var noticeNudge = 0;   // when an early tap's "Please read all the notes first" stops showing
   function noticeWaitText(left) {
+    if (Date.now() < noticeNudge) return tu('Please read all the notes first');
     var n = Math.ceil(left / 1000);
     return n === 1 ? tu('This button will be ready in 1 second') : fmt(tu('This button will be ready in {n} seconds'), { n: n });
   }
@@ -2338,11 +2340,11 @@
     if (!ok || !isNoticeOpen()) { if (noticeTick) { clearInterval(noticeTick); noticeTick = null; } return; }
     var left = noticeLeft(), lbl = ok.querySelector('.nw-label'), fill = ok.querySelector('.nw-fill');
     if (left > 0) {
-      ok.classList.add('waiting'); ok.disabled = true; ok.setAttribute('aria-disabled', 'true');
+      ok.classList.add('waiting'); ok.setAttribute('aria-disabled', 'true');   // not disabled, so an early tap can be answered
       if (lbl) lbl.textContent = noticeWaitText(left);
       if (fill) fill.style.width = Math.round((1 - left / NOTICE_WAIT) * 100) + '%';
-    } else if (ok.classList.contains('waiting') || ok.disabled) {
-      ok.classList.remove('waiting'); ok.disabled = false; ok.removeAttribute('aria-disabled');
+    } else if (ok.classList.contains('waiting')) {
+      ok.classList.remove('waiting'); ok.removeAttribute('aria-disabled');
       if (lbl) lbl.textContent = tu('I\'ve read this. I\'ve done it, or chosen not to.');
       if (fill) fill.remove();
     }
@@ -2501,14 +2503,13 @@
       }
       b.appendChild(el('p', { class: 'notice-foot', text: tu('If you choose not to do these things and lose the map, you will need to find your own way back.') }));
       var waiting = noticeLeft() > 0;
-      b.appendChild(el('p', { class: 'notice-why', text: waiting
-        ? tu('We hold this button back for 15 seconds so you have time to read the instructions above. They\'re what make sure you have a good ride. If you\'re unsure how to use the app or have any questions, please ask us before you set off.')
-        : tu('If you\'re unsure how to use the app or have any questions, please ask us before you set off.') }));
+      // no explanation of the wait (Ben, 4/12/2026): an early tap just says "Please read all the notes first"
+      b.appendChild(el('p', { class: 'notice-why', text: tu('If you\'re unsure how to use the app or have any questions, please ask us before you set off.') }));
       var acts = el('div', { class: 'sheet-actions' });
       var ok = el('button', { class: 'btn full notice-ok', type: 'button' });
       if (waiting) ok.appendChild(el('span', { class: 'nw-fill', 'aria-hidden': 'true' }));
       ok.appendChild(el('span', { class: 'nw-label', text: tu('I\'ve read this. I\'ve done it, or chosen not to.') }));
-      ok.addEventListener('click', function () { if (noticeLeft() > 0) { noticeUpdate(); return; } acceptNotice(); });
+      ok.addEventListener('click', function () { if (noticeLeft() > 0) { noticeNudge = Date.now() + 2500; noticeUpdate(); return; } acceptNotice(); });
       acts.appendChild(ok); b.appendChild(acts);
     }, 'notice');
     ride.keepOpen = true;
