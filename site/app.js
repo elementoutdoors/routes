@@ -354,7 +354,8 @@
   var CHECK = /[?&]check\b/.test(location.search);
   // ?fresh shows the app the way a first time customer sees it: the welcome, the Before you start wait and the risk card
   // come back. Saved routes and settings stay. (Ben, 4/12/2026)
-  if (/[?&]fresh\b/.test(location.search)) {
+  var FRESH = /[?&]fresh\b/.test(location.search);
+  if (FRESH) {
     try { Object.keys(localStorage).forEach(function (k) { if (/^rg\.(welcomed|notice|risk)/.test(k)) localStorage.removeItem(k); }); } catch (e) {}
     try { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]fresh\b[^&]*/, '').replace(/^&/, '?') + location.hash); } catch (e) {}
   }
@@ -2299,7 +2300,9 @@
   // first when a route opens in a browser tab, until the rider taps the button for that route on that phone. A home
   // screen icon, staff check links and Test drive skip it. The fourth point shows on loops only.
   function noticeSeen() { var m = lsGet('rg.notice', {}); return !!m[riskKey()]; }
-  function needNotice() { return !CHECK && !isStandalone() && !noticeSeen(); }
+  // a home screen app skips it (the rider saw it in the browser first), except on a ?fresh open, which Android hands to
+  // the installed app (Ben, 4/12/2026)
+  function needNotice() { return !CHECK && (FRESH || !isStandalone()) && !noticeSeen(); }
   // The button waits 15 seconds (Ben, 4/12/2026; it replaced the "did you really read it?" check of 12/11/2026). The
   // 15 s run from when the notice first came up on this phone and are worked out from the clock, so time spent away
   // (a notification, Settings to turn location on), a reload or closing the notice with X all count. Once a phone has
