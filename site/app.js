@@ -2787,7 +2787,15 @@
   // it. The Before you start notice waits until it is gone. Safety: a tap on the plain loading screen closes it, it closes
   // itself after 15 s (welcome aside), and an inline script in index.html does the same if this file never runs.
   var intro = { on: true, welcome: false, after: null, t0: Date.now(), slide: null };
-  var INTRO_SLIDES = ['assets/intro.jpg', 'assets/intro-s2s.jpg', 'assets/intro-gravel.jpg', 'assets/intro-mtb.jpg'];
+  // y = where the riders sit in each photo (%), so they stay in view when the photo area is wider than the photo
+  var INTRO_SLIDES = [{ src: 'assets/intro.jpg', y: 10 }, { src: 'assets/intro-s2s.jpg', y: 72 }, { src: 'assets/intro-gravel.jpg', y: 86 }, { src: 'assets/intro-mtb.jpg', y: 24 }];
+  function introFocus(im, y) { im.style.objectPosition = '50% ' + y + '%'; im.style.transformOrigin = '50% ' + y + '%'; }
+  // the photo fills the screen above the welcome text, with only a short fade into it, so riders are never behind the words
+  function introFit() {
+    var w = $('intro-welcome'), box = $('intro-slides'), i = introEl();
+    if (!w || !box || !i || w.hidden || !/\bwelcome\b/.test(i.className)) return;
+    var h = w.offsetHeight; if (h > 0) box.style.bottom = Math.max(0, h - 56) + 'px';
+  }
   function introEl() { return document.getElementById('intro'); }
   function introOpen() { var i = introEl(); return !!(i && intro.on && !i.hidden); }
   function wantWelcome(key) { return !!key && !CHECK && !isStandalone() && !lsGet('rg.welcomed', 0); }
@@ -2799,10 +2807,12 @@
   function introSlides() {
     var box = $('intro-slides'); if (!box || !introSlidesOk()) return;
     var shade = box.querySelector('.intro-shade'), imgs = [box.querySelector('.intro-photo')];
-    INTRO_SLIDES.slice(1).forEach(function (src, n) {
+    introFocus(imgs[0], INTRO_SLIDES[0].y);
+    INTRO_SLIDES.slice(1).forEach(function (sl, n) {
       var im = el('img', { class: 'intro-photo kb' + (n + 2), alt: '' });
       im.addEventListener('load', function () { im.dataset.ok = '1'; });
-      im.src = src; box.insertBefore(im, shade); imgs.push(im);
+      introFocus(im, sl.y);
+      im.src = sl.src; box.insertBefore(im, shade); imgs.push(im);
     });
     imgs[0].dataset.ok = '1';
     var cur = 0;
@@ -2830,6 +2840,7 @@
       if (!intro.on) return;
       i.classList.add('welcome');
       $('intro-welcome').hidden = false; $('intro-skip').hidden = false;
+      try { introFit(); window.addEventListener('resize', introFit); } catch (e) {}
       try { introSlides(); } catch (e) {}
     }, 1100);
     function done() { lsSet('rg.welcomed', Date.now()); intro.welcome = false; introClose(); }

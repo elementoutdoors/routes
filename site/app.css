@@ -464,7 +464,7 @@ body.view-check #check-panel{display:block;position:fixed;left:0;right:0;bottom:
 @keyframes intro-kb3{from{transform:scale(1.16)}to{transform:scale(1.03)}}
 @keyframes intro-kb4{from{transform:scale(1.12) translateY(3%)}to{transform:scale(1.12) translateY(-2%)}}
 .intro-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,24,36,.45) 0%,rgba(6,24,36,0) 28%,rgba(6,24,36,0) 50%,rgba(6,24,36,.55) 75%,rgba(11,42,58,1) 100%)}
-.intro.welcome .intro-shade{background:linear-gradient(180deg,rgba(6,24,36,.35) 0%,rgba(6,24,36,0) 22%,rgba(6,24,36,0) 78%,rgba(11,42,58,1) 100%)}
+.intro.welcome .intro-shade{background:linear-gradient(180deg,rgba(6,24,36,.3) 0,rgba(6,24,36,0) 64px,rgba(11,42,58,0) calc(100% - 96px),rgba(11,42,58,.75) calc(100% - 40px),rgba(11,42,58,1) 100%)}
 .intro-mark{position:absolute;left:0;right:0;top:calc(18% + var(--safe-top));text-align:center;transition:opacity .6s ease,transform .6s ease}
 .intro.welcome .intro-mark{opacity:0;transform:translateY(-12px)}
 .intro-wm{font-weight:900;font-size:44px;line-height:.92;letter-spacing:.02em;text-shadow:0 2px 18px rgba(0,0,0,.25)}
@@ -486,7 +486,7 @@ body.view-check #check-panel{display:block;position:fixed;left:0;right:0;bottom:
 @keyframes intro-in{to{opacity:1;transform:none}}
 .intro-go{display:block;width:100%;height:56px;border:0;border-radius:28px;background:#fff;color:#0C3B5E;font:inherit;font-size:18px;font-weight:800;box-shadow:0 10px 24px -12px rgba(0,0,0,.6)}
 .intro-go:active{transform:scale(.97)}
-@media (max-height:640px){.intro-title{font-size:25px;margin-bottom:10px}.intro-feat{gap:7px;margin-bottom:14px}.intro-feat li{font-size:14px}.intro-feat svg{width:30px;height:30px;padding:6px}}
+@media (max-height:720px){.intro-title{font-size:24px;margin-bottom:10px}.intro-feat{gap:6px;margin-bottom:14px}.intro-feat li{font-size:13.5px;line-height:1.25}.intro-feat svg{width:28px;height:28px;padding:6px}.intro-go{height:50px}}
 @media (prefers-reduced-motion:reduce){.intro-photo.on,.intro-load i{animation:none}.intro-slides{transition:none}.intro-feat li{animation:none;opacity:1;transform:none}}
 
 /* ---------- ride page polish (4/12/2026): name and numbers on one card, softer pills, rounder Start ---------- */
