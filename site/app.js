@@ -331,6 +331,7 @@
     path: '<path d="M9 21l1.5-18M15 21L13.5 3"/><path d="M12 7v2M12 12v2M12 17v2"/>',
     heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
     check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    camera: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
     routes: '<path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>'
   };
   // the Do Good Noosa heart leaf (Ben's logo, 6/12/2026), drawn like the logo files: the leaf with its veins cut out
@@ -2367,25 +2368,47 @@
     img.src = src;
   }
   // ----- 7 and 7B: share -----
+  // ----- 7: share (simplified, Ben 6/12/2026): 1 pick a photo (their own first, or one of ours), 2 one Share button that
+  // copies the caption with our hashtags and mentions and opens the phone's share sheet (a web page can't open
+  // Instagram's composer directly, so Instagram is picked from the share sheet) -----
   function dgShare(f, first) {
     if (!f.done) return;
     dgBadgeLoad();
     var photos = dgShuffled(), sel = first || photos[0], own = null, story = true;
     if (first) { photos = [first].concat(photos.filter(function (p) { return p !== first; })); }
-    var cap = dgCaptionBody(f), tags = dgTags();
+    var cap = dgCaptionBody(f), tags = dgTags(), full = cap + '\n\n' + tags;
     openSheet(function (b) {
       dgHead(b, tu('Share your good deed'));
-      var strip = el('div', { class: 'dg-strip' }), ownBox = el('div', { class: 'dg-own' }); ownBox.hidden = true;
+      b.appendChild(el('div', { class: 'dg-step', text: tu('1. Pick a photo') }));
       var file = el('input', { type: 'file', accept: 'image/*', hidden: 'hidden' });
-      function pick(p, node) { sel = p; Array.prototype.forEach.call(strip.children, function (n) { n.classList.toggle('on', n === node); }); }
+      var mine = el('button', { class: 'btn full dg-btn dg-mine', type: 'button' }, svg('camera') + '<span></span>');
+      mine.querySelector('span').textContent = tu('Use a photo from my ride');
+      mine.addEventListener('click', function () { file.click(); });
+      b.appendChild(mine); b.appendChild(file);
+      var ownBox = el('div', { class: 'dg-own' }); ownBox.hidden = true; b.appendChild(ownBox);
+      var oursK = el('div', { class: 'dg-or', text: tu('or tap one of ours') }); b.appendChild(oursK);
+      var strip = el('div', { class: 'dg-strip' });
+      function pick(p, node) { sel = p; own = null; ownBox.hidden = true; Array.prototype.forEach.call(strip.children, function (n) { n.classList.toggle('on', n === node); }); }
       photos.forEach(function (p, i) {
         var t = el('button', { class: 'dg-ph' + (i === 0 ? ' on' : ''), type: 'button', 'aria-label': p.name || '' });
-        var im = el('img', { alt: '', loading: i < 3 ? 'eager' : 'lazy', src: p.thumb });
-        t.appendChild(im); t.appendChild(el('span', { class: 'dg-ph-line', text: DG.photoLine || '' }));
+        t.appendChild(el('img', { alt: '', loading: i < 3 ? 'eager' : 'lazy', src: p.thumb }));
+        t.appendChild(el('span', { class: 'dg-ph-line', text: DG.photoLine || '' }));
+        t.appendChild(el('span', { class: 'dg-tick' }, svg('check')));
         t.addEventListener('click', function () { pick(p, t); });
         strip.appendChild(t);
       });
-      b.appendChild(strip); b.appendChild(ownBox);
+      b.appendChild(strip);
+      file.addEventListener('change', function () {
+        var fl = file.files && file.files[0]; if (!fl) return;
+        own = URL.createObjectURL(fl); ownBox.hidden = false; ownBox.innerHTML = '';
+        Array.prototype.forEach.call(strip.children, function (n) { n.classList.remove('on'); });
+        var oi = el('div', { class: 'dg-own-ph' }); oi.style.backgroundImage = 'url("' + own + '")'; oi.appendChild(el('span', { class: 'dg-ph-line', text: DG.photoLine || '' }));
+        ownBox.appendChild(oi);
+        var ot = el('div', { class: 'dg-own-t' }); ot.appendChild(el('b', { text: tu('Your photo') })); ot.appendChild(el('small', { text: tu('Cropped to fit, with the small Noosa line added.') }));
+        var again = el('button', { class: 'dg-link dark', type: 'button', text: tu('Choose a different photo') }); again.addEventListener('click', function () { file.click(); });
+        ot.appendChild(again); ownBox.appendChild(ot);
+        countTick('share', 'u' + rid());
+      });
       var row = el('div', { class: 'dg-row' });
       var fmtBtns = el('div', { class: 'dg-seg', role: 'group' });
       [['Story', true], ['Post', false]].forEach(function (x) {
@@ -2393,34 +2416,23 @@
         sb.addEventListener('click', function () { story = x[1]; Array.prototype.forEach.call(fmtBtns.children, function (n) { n.classList.toggle('on', n === sb); }); });
         fmtBtns.appendChild(sb);
       });
-      row.appendChild(el('span', { class: 'dg-hint', text: tu('Swipe for more') })); row.appendChild(fmtBtns);
-      var useOwn = el('button', { class: 'dg-link dark', type: 'button', text: tu('Use my own photo') });
-      useOwn.addEventListener('click', function () { file.click(); });
-      row.appendChild(useOwn);
-      b.appendChild(row); b.appendChild(file);
-      file.addEventListener('change', function () {
-        var fl = file.files && file.files[0]; if (!fl) return;
-        own = URL.createObjectURL(fl); strip.hidden = true; ownBox.hidden = false; ownBox.innerHTML = '';
-        var oi = el('div', { class: 'dg-own-ph' }); oi.style.backgroundImage = 'url("' + own + '")'; oi.appendChild(el('span', { class: 'dg-ph-line', text: DG.photoLine || '' }));
-        ownBox.appendChild(oi);
-        var ot = el('div', { class: 'dg-own-t' }); ot.appendChild(el('b', { text: tu('Your photo') })); ot.appendChild(el('small', { text: tu('Cropped to fit, with the small Noosa line added.') }));
-        var again = el('button', { class: 'dg-link dark', type: 'button', text: tu('Choose a different photo') }); again.addEventListener('click', function () { file.click(); });
-        var back = el('button', { class: 'dg-link dark', type: 'button', text: tu('Back to our Noosa photos') }); back.addEventListener('click', function () { own = null; strip.hidden = false; ownBox.hidden = true; });
-        ot.appendChild(again); ot.appendChild(back); ownBox.appendChild(ot);
-        countTick('share', 'u' + rid());
-      });
+      row.appendChild(el('span', { class: 'dg-hint', text: tu('Shape') })); row.appendChild(fmtBtns);
+      b.appendChild(row);
+      b.appendChild(el('div', { class: 'dg-step', text: tu('2. Share') }));
       var cb = el('div', { class: 'dg-cap' });
-      cb.appendChild(el('div', { class: 'dg-cap-k', text: tu('Suggested caption') }));
+      cb.appendChild(el('div', { class: 'dg-cap-k', text: tu('Your caption, with our hashtags') }));
       cb.appendChild(el('div', { class: 'dg-cap-t', text: cap + ' ' + tags }));
       b.appendChild(cb);
       var msg = el('p', { class: 'note dg-small dg-msg', role: 'status' });
-      function go(text) {
+      var share = el('button', { class: 'btn full dg-btn dg-share', type: 'button' }, dgLeaf() + '<span></span>');
+      share.querySelector('span').textContent = tu('Share');
+      share.addEventListener('click', function () {
         var src = own || (sel && sel.src); if (!src) return;
-        var copied = text ? dgCopy(text) : Promise.resolve(false);
+        var copied = dgCopy(full);
         countTick('share', 's' + rid());
         dgCompose(src, story, function (blob) {
           copied.then(function (ok) {
-            msg.textContent = text ? (ok ? tu('The caption is copied. In Instagram, press and hold, then Paste.') : tu('Copy the caption above, then paste it in Instagram.')) : tu('Instagram opens with your photo. Write your own caption.');
+            msg.textContent = ok ? tu('Caption copied. Paste it in when you post.') : tu('Press and hold the caption above to copy it.');
             if (!blob) return;
             var fl = new File([blob], 'do-good-noosa.jpg', { type: 'image/jpeg' });
             if (navigator.canShare && navigator.canShare({ files: [fl] })) { navigator.share({ files: [fl] }).catch(function () {}); return; }
@@ -2428,19 +2440,9 @@
             msg.textContent += ' ' + tu('The photo is saved to your phone. Open Instagram and pick it.');
           });
         });
-      }
-      var acts = el('div', { class: 'sheet-actions dg-share-acts' });
-      [[tu('Share with caption and hashtags'), tu('Copies both, then opens Instagram'), function () { go(cap + '\n\n' + tags); }, 'dg-btn'],
-       [tu('Share with hashtags only'), tu('Copies the hashtags, you write the rest'), function () { go(tags); }, 'outline dg-out'],
-       [tu('Share and write my own'), tu('Nothing copied, just opens Instagram'), function () { go(''); }, 'outline dg-out']].forEach(function (x) {
-        var bt = el('button', { class: 'btn full dg-two ' + x[3], type: 'button' }, dgLeaf());
-        var sp = el('span'); sp.appendChild(el('b', { text: x[0] })); sp.appendChild(el('small', { text: x[1] })); bt.appendChild(sp);
-        bt.addEventListener('click', x[2]); acts.appendChild(bt);
       });
-      var cp = el('button', { class: 'dg-link dark', type: 'button', text: tu('Copy caption') });
-      cp.addEventListener('click', function () { dgCopy(cap + '\n\n' + tags).then(function (ok) { msg.textContent = ok ? tu('Caption copied.') : tu('Press and hold the caption to copy it.'); }); });
-      b.appendChild(acts); b.appendChild(cp); b.appendChild(msg);
-      b.appendChild(el('p', { class: 'note dg-small', text: tu('Pick Instagram when your phone asks where to share. To add the caption, press and hold, then Paste.') }));
+      var acts = el('div', { class: 'sheet-actions dg-share-acts' }); acts.appendChild(share);
+      b.appendChild(acts); b.appendChild(msg);
       dgFollow(b);
     }, 'dogood');
   }
