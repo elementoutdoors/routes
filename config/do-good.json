@@ -70,7 +70,9 @@
  ],
  "caption": "Noosa's tour operators are finding small ways to make tourism give back. On my ride today I {deed}, so {brand} gave $1 to {project}.",
  "captionUnpaid": "Noosa's tour operators are finding small ways to make tourism give back. On my ride today I {deed}. Every good deed counts.",
- "storyLine": "",
+ "storyLine": "Left Noosa a little better today 🌿",
+ "overlayPaid": "I did a good deed on my ride, so $1 went to Noosa koalas and trees",
+ "overlayUnpaid": "I did a good deed on my ride to leave Noosa a little better",
  "storyTags": ["#DoGoodNoosa"],
  "photoLine": "Tourism that gives back · Noosa",
  "hashtags": [
@@ -85,7 +87,7 @@
  ],
  "brandHandles": {
   "beo": "@byearthandocean",
-  "bikeon": "@bikeon_noosa_hiretours"
+  "bikeon": "@bikeon_noosa"
  },
  "photos": [
   {

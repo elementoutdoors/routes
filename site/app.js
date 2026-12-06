@@ -2318,7 +2318,7 @@
     var h = (DG.hashtags || []).slice(), hb = (DG.brandHandles || {})[dgBrandId()];
     return h.concat(DG.handles || []).concat(hb ? [hb] : []).join(' ');
   }
-  // a story's text sticker can't take the full caption (Ben, 6/12/2026): our main hashtag and the tags only (storyLine adds a line if ever wanted)
+  // a story's text sticker can't take the full caption (Ben, 6/12/2026): one short line, our main hashtag, @visitnoosa and the brand's tag
   function dgStoryText() {
     var hb = (DG.brandHandles || {})[dgBrandId()];
     return [DG.storyLine || '', (DG.storyTags || ['#DoGoodNoosa']).join(' ')].concat(DG.handles || []).concat(hb ? [hb] : []).filter(Boolean).join(' ');
@@ -2348,27 +2348,53 @@
   var dgBadge = null;
   function dgBadgeLoad() { if (!dgBadge) { dgBadge = new Image(); dgBadge.src = 'assets/dogood/logo/badge-white.png'; } }
   // draw the share image: the photo filling the frame, and the small "Tourism that gives back · Noosa" pill
-  function dgCompose(src, story, cb) {
+  // the share image (Ben, 6/12/2026): the photo filling the frame and, along the bottom, the Do Good Noosa badge, one
+  // line saying why the rider is posting it, and the handle of the brand they rode with
+  var dgFontP = null;
+  function dgFonts() {
+    if (!dgFontP) {
+      dgFontP = Promise.resolve();
+      if (window.FontFace && document.fonts) {
+        dgFontP = Promise.all([['700', 'montserrat-700'], ['500', 'montserrat-500']].map(function (x) {
+          var ff = new FontFace('DGMont', 'url(card/assets/' + x[1] + '.woff2)', { weight: x[0] });
+          return ff.load().then(function (l) { document.fonts.add(l); }, function () {});
+        })).catch(function () {});
+      }
+    }
+    return dgFontP;
+  }
+  function dgWrap(g, t, maxW) {
+    var L = [], c = '';
+    t.split(' ').forEach(function (w) { var n = c ? c + ' ' + w : w; if (g.measureText(n).width > maxW && c) { L.push(c); c = w; } else c = n; });
+    if (c) L.push(c); return L;
+  }
+  function dgPhotoText(f) {
+    var paid = f && f.done && (f.done.status === 'paid' || f.done.status === 'offline' || f.done.status === 'test');
+    return (paid ? DG.overlayPaid : DG.overlayUnpaid) || DG.photoLine || '';
+  }
+  function dgCompose(src, story, cb, line, handle) {
     var W = 1080, H = story ? 1920 : 1350;
     var img = new Image();
-    img.onload = function () {
+    img.onload = function () { dgFonts().then(function () {
       var c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
       var s = Math.max(W / img.naturalWidth, H / img.naturalHeight), w = img.naturalWidth * s, h = img.naturalHeight * s;
       g.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
-      var line = DG.photoLine || '', fs = 30; g.font = '600 ' + fs + 'px Montserrat, system-ui, sans-serif';
-      var tw = g.measureText(line).width, pw = tw + 96, ph = 60, x = 40, y = H - ph - (story ? 260 : 40);
-      g.fillStyle = 'rgba(0,0,0,.42)'; g.beginPath();
-      if (g.roundRect) g.roundRect(x, y, pw, ph, 30); else g.rect(x, y, pw, ph);
-      g.fill();
-      g.drawImage(dgLeafCanvas(40), x + 18, y + 10, 40, 40);   // the Do Good Noosa heart leaf
-      g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(line, x + 66, y + ph / 2 + 1);
-      // the Do Good Noosa badge, top right, clear of Instagram's own buttons on a story (Ben, 6/12/2026)
+      var bottom = H - (story ? 250 : 44);   // clear of Instagram's reply bar on a story
+      var gr = g.createLinearGradient(0, bottom - 420, 0, H);
+      gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.55, 'rgba(0,0,0,.5)'); gr.addColorStop(1, 'rgba(0,0,0,.62)');
+      g.fillStyle = gr; g.fillRect(0, bottom - 420, W, H - bottom + 420);
+      var bs = story ? 210 : 180, x = 52, tx = x + bs + 36, maxW = W - tx - 56, font = 'DGMont, Montserrat, system-ui, sans-serif';
+      g.font = '700 ' + (story ? 46 : 42) + 'px ' + font;
+      var L = dgWrap(g, line || '', maxW), lh = story ? 58 : 54, hs = story ? 32 : 30;
+      var blockH = L.length * lh + (handle ? 16 + hs : 0), by = bottom - bs, ty = by + (bs - blockH) / 2;
       if (dgBadge && dgBadge.complete && dgBadge.naturalWidth) {
-        var bs = story ? 230 : 200, bx = W - bs - 40, by = story ? 250 : 40;
-        g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 18; g.drawImage(dgBadge, bx, by, bs, bs); g.restore();
-      }
+        g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 18; g.drawImage(dgBadge, x, by, bs, bs); g.restore();
+      } else { g.drawImage(dgLeafCanvas(bs * 0.6), x + bs * 0.2, by + bs * 0.2, bs * 0.6, bs * 0.6); }
+      g.fillStyle = '#fff'; g.textBaseline = 'top'; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 10;
+      L.forEach(function (l, i) { g.fillText(l, tx, ty + i * lh); });
+      if (handle) { g.font = '500 ' + hs + 'px ' + font; g.globalAlpha = 0.92; g.fillText(handle, tx, ty + L.length * lh + 16); }
       c.toBlob(function (bl) { cb(bl); }, 'image/jpeg', 0.9);
-    };
+    }); };
     img.onerror = function () { cb(null); };
     img.src = src;
   }
@@ -2385,7 +2411,7 @@
   }
   function dgShare(f, first) {
     if (!f.done) return;
-    dgBadgeLoad();
+    dgBadgeLoad(); dgFonts();
     var photos = dgShuffled(), sel = first || photos[0], story = true;
     if (first) { photos = [first].concat(photos.filter(function (p) { return p !== first; })); }
     var cap = dgCaptionBody(f), tags = dgTags(), full = cap + '\n\n' + tags;
@@ -2416,7 +2442,7 @@
       photos.forEach(function (p, i) {
         var t = el('button', { class: 'dg-ph' + (i === 0 ? ' on' : ''), type: 'button', 'aria-label': p.name || '' });
         t.appendChild(el('img', { alt: '', loading: i < 3 ? 'eager' : 'lazy', src: p.thumb }));
-        t.appendChild(el('span', { class: 'dg-ph-line', text: DG.photoLine || '' }));
+        t.appendChild(el('img', { class: 'dg-ph-badge', alt: '', src: 'assets/dogood/logo/badge-white.png' }));
         t.appendChild(el('span', { class: 'dg-tick' }, svg('check')));
         t.addEventListener('click', function () { pick(p, t); });
         strip.appendChild(t);
@@ -2439,14 +2465,14 @@
         countTick('share', 's' + rid());
         dgCompose(sel.src, story, function (blob) {
           copied.then(function (ok) {
-            msgB.textContent = ok ? (isStory ? tu('Hashtag and tags copied. Pick Instagram, then paste them into a text box.') : tu('Caption and hashtags copied. Pick Instagram, then paste them in.')) : tu('Pick Instagram. Our hashtags are in the box above.');
+            msgB.textContent = ok ? (isStory ? tu('Story text copied. Pick Instagram, then paste it into a text box.') : tu('Caption and hashtags copied. Pick Instagram, then paste them in.')) : tu('Pick Instagram. Our hashtags are in the box above.');
             if (!blob) return;
             var fl = new File([blob], 'do-good-noosa.jpg', { type: 'image/jpeg' });
             if (navigator.canShare && navigator.canShare({ files: [fl] })) { navigator.share({ files: [fl] }).catch(function () {}); return; }
             var dl = el('a', { href: URL.createObjectURL(blob), download: 'do-good-noosa.jpg' }); document.body.appendChild(dl); dl.click(); dl.remove();
             msgB.textContent += ' ' + tu('The photo is saved to your phone. Open Instagram and pick it.');
           });
-        });
+        }, dgPhotoText(f), (DG.brandHandles || {})[dgBrandId()]);
       });
       o.appendChild(goB); o.appendChild(msgB);
       b.appendChild(o);
