@@ -930,7 +930,7 @@
   function startRide(resume) {
     if (R.base) useJoin(0);
     lsDel('rg.approach');
-    ride.active = true; ride.finished = false; ride.follow = true; ride.off = false; ride.offCount = 0; ride.onCount = 0; ride.backCount = 0;
+    ride.active = true; ride.finished = false; ride.dgTest = false; ride.dgTestRec = null; ride.follow = true; ride.off = false; ride.offCount = 0; ride.onCount = 0; ride.backCount = 0;
     var p = resume ? lsGet(progressKey(), null) : null;
     ride.prevD = null; ride.saidStart = false; ride.paused = false;
     if (p && p.version === R.version && p.join > 0 && isLoop(R)) useJoin(p.join);   // a ride joined part way round the loop
@@ -2065,6 +2065,10 @@
   }
   // ----- the finish: one record per finished ride on this phone -----
   function dgFinishRec(create) {
+    if (ride.dgTest) {   // a staff test drive: kept in memory only, so a real ride later still gets its own good deed
+      if (!ride.dgTestRec && create && R) ride.dgTestRec = { s: R.slug, id: 'g' + rid(), t: Date.now(), b: dgBrandId(), test: true };
+      return ride.dgTestRec;
+    }
     var f = lsGet('rg.dgFinish', null);
     if (f && R && f.s === R.slug && Date.now() - f.t < 8 * 3600 * 1000) return f;
     if (!create) return null;
@@ -2076,12 +2080,13 @@
   function dgClock(t) { var d = new Date(t); var h = d.getHours(), m = d.getMinutes(); return (h % 12 || 12) + ':' + ('0' + m).slice(-2) + ' ' + (h < 12 ? 'am' : 'pm'); }
   // the green block on the finish card (screens 3, 8 and 15)
   function dgFinishBlock(b) {
-    if (!doGoodOn() || CHECK || ride.sim) return;
+    if (!doGoodOn() || ((CHECK || ride.sim) && !ride.dgTest)) return;
     var f = dgFinishRec(true);
     var box = el('div', { class: 'dg-card' });
     var top = el('div', { class: 'dg-card-top' }, '<span class="dg-mark">' + svg('leaf') + '</span>');
     var tt = el('div'); tt.appendChild(el('div', { class: 'dg-card-k', text: tu('Do Good Noosa') }));
     box.appendChild(top); top.appendChild(tt);
+    if (f.test) box.appendChild(el('p', { class: 'dg-test', text: tu('Staff test drive: nothing is counted. Instagram sharing works for real.') }));
     if (f.done) {
       tt.appendChild(el('div', { class: 'dg-card-t', text: tu('Good deed counted. Thank you!') }));
       box.appendChild(el('p', { text: f.done.status === 'paid' ? fmt(tu('{brand} is giving $1 to {project} because of you.'), { brand: dgBrandName(), project: tc(dgProject(f.done.p).name) }) : tu('Every good deed counts. Thank you for leaving Noosa a little better.') }));
@@ -2176,7 +2181,7 @@
     return false;
   }
   function dgWhere(cb) {
-    if (ride.fix && Date.now() - ride.fix.t < 2 * 60 * 1000) return cb(null, ride.fix);
+    if (ride.fix && !ride.dgTest && Date.now() - ride.fix.t < 2 * 60 * 1000) return cb(null, ride.fix);   // a test drive's fixes are made up: ask the phone
     if (!navigator.geolocation) return cb('off');
     navigator.geolocation.getCurrentPosition(function (p) { cb(null, { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }); },
       function (e) { cb(e && e.code === 1 ? 'off' : 'fail'); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
@@ -2222,10 +2227,10 @@
     var finish = function (status, count) {
       if (status === 'paid') dgTallyPaid();
       f.done = { status: status, k: deed, p: project, id: ev.id, count: count || 0 };
-      lsSet('rg.dgFinish', f);
+      if (!f.test) lsSet('rg.dgFinish', f);
       dgThanks(f);
     };
-    if (CHECK || ride.sim) return finish(local, 0);   // staff checks and test drives never count
+    if (f.test || CHECK || ride.sim) return finish('test', 0);   // staff checks and test drives never count
     var q = lsGet('rg.countq', []); q.push(ev); lsSet('rg.countq', q.slice(-200));   // kept until it has been sent
     if (!navigator.onLine || !/^https:/.test(COUNT_URL)) return finish(local === 'paid' ? 'offline' : local, 0);
     var done = false, t = setTimeout(function () { if (!done) { done = true; finish(local === 'paid' ? 'offline' : local, 0); } }, 12000);
@@ -2245,13 +2250,15 @@
       else if (st === 'today') dgHead(b, tu('Today\'s $1 is already in'));
       else if (st === 'month') dgHead(b, fmt(tu('You\'ve given ${n} this month'), { n: DG.perRiderMonth }));
       else if (st === 'full') dgHead(b, tu('Wow, Noosa!'));
+      else if (st === 'test') dgHead(b, tu('Test drive: nothing counted'));
       else dgHead(b, tu('Saved. It sends when you have signal.'));
       var txt = {
         paid: fmt(tu('Your good deed is in. {brand} will pass your $1 to {project} ({org}).'), { brand: dgBrandName(), project: tc(p.name), org: tc(p.org || 'Noosa Landcare') }),
         today: tu('You\'ve done your $1 good deed for today. Thank you! This one still counts, and there\'s another $1 waiting tomorrow.'),
         month: tu('That\'s the most we give for one rider in a month, and you got there. Thank you! This one still counts, and your $1 a day starts again on the 1st.'),
         full: fmt(tu('{count} good deeds done already this month. We\'ve hit our ${cap} donation limit for this month, but there\'s no reason to stop. Every good deed still counts, and donations start again on the 1st.'), { count: f.done.count || '', cap: DG.monthlyCap }),
-        offline: tu('Your good deed is safe on your phone. As soon as you have signal it comes through to us.')
+        offline: tu('Your good deed is safe on your phone. As soon as you have signal it comes through to us.'),
+        test: tu('This was a staff test drive, so no $1 was counted and nothing went on the tracker. The Instagram share below works for real.')
       }[st] || '';
       b.appendChild(el('p', { text: txt }));
       b.appendChild(el('h3', { class: 'dg-h3', text: tu('One small ask: let others know') }));
@@ -2285,7 +2292,7 @@
   // ----- the caption -----
   function dgCaptionBody(f) {
     var d = dgDeed(f.done.k), p = dgProject(f.done.p);
-    var paid = f.done.status === 'paid' || f.done.status === 'offline';
+    var paid = f.done.status === 'paid' || f.done.status === 'offline' || f.done.status === 'test';   // a test shows the real post
     return fmt(paid ? DG.caption : DG.captionUnpaid, { deed: d.past, brand: dgBrandName(), project: p.caption || p.name });
   }
   function dgTags() {
@@ -2735,12 +2742,14 @@
   function startSim() {
     if (!ride.active) startRide(false);
     stopGps(); stopSim();
-    var d = 0, step = 12;
+    ride.dgTest = doGoodOn();   // ends on the finish card with Do Good in test mode: nothing counted (Ben, 6/12/2026)
+    // about a minute for any route (Ben, 6/12/2026), never under the old 12 m a step
+    var d = 0, step = Math.max(12, Math.min(150, Math.ceil((R.distance || 0) / 150)));
     ride.sim = setInterval(function () {
       d += step;
       if (d > R.distance + 20) { stopSim(); return; }
       var p = pointAt(Math.min(d, R.distance));
-      onFix({ coords: { latitude: p[1], longitude: p[0], accuracy: 8, heading: null, speed: 5 } });
+      onFix({ coords: { latitude: p[1], longitude: p[0], accuracy: 8, heading: null, speed: step / 0.4 } });
     }, 400);
     banner(tu('Test drive running. Tap End ride to stop.'), 'caution', 6000);
   }
