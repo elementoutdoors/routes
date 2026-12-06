@@ -660,3 +660,90 @@ body.view-route{--map-h:max(34vh,calc(100vh - 430px))}
 .sheet:has(.sheet-body.notice) .sheet-close svg,.sheet:has(.sheet-body.riskcard) .sheet-close svg,.sheet:has(.sheet-body.lockcard) .sheet-close svg{width:15px;height:15px}
 .sheet:has(.sheet-body.lockcard) .sheet-close{top:calc(6px + var(--safe-top));color:#fff}
 .sheet-body.notice .notice-top,.sheet-body.riskcard h2{padding-right:30px}
+/* Do Good Noosa (Ben, 6/12/2026): the program keeps one green, the same as the Do Good buttons, on every brand */
+.sheet-body.dogood{--dg:#2E7D4F;--dg-soft:#E6F2EA}
+.btn.dg-btn{background:var(--dg,#2E7D4F);color:#fff}
+.btn.dg-btn svg,.btn.dg-light svg,.btn.dg-two svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn.dg-btn[disabled]{opacity:.45}
+.btn.plain{background:none;color:var(--ink)}
+.dg-hero{position:relative;margin:-20px -18px 14px;height:220px;overflow:hidden;border-radius:22px 22px 0 0}
+.dg-hero img{width:100%;height:100%;object-fit:cover;display:block}
+.dg-hero:after{content:"";position:absolute;inset:auto 0 0;height:70px;background:linear-gradient(transparent,#fff)}
+.dg-line,.dg-ph-line{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.42);color:#fff;font-size:11px;font-weight:600;border-radius:999px;padding:4px 10px}
+.dg-steps{margin:4px 0 12px;padding:12px 14px 12px 34px;background:var(--dg-soft,#E6F2EA);border-radius:16px;line-height:1.45;font-size:14.5px}
+.dg-steps li{margin:4px 0}
+.dg-ask{color:var(--dg,#2E7D4F);font-weight:700}
+.dg-cond,.dg-link{background:none;border:0;padding:8px 0 0;font:inherit;font-size:13px;font-weight:600;color:var(--muted);text-decoration:underline;cursor:pointer;display:block;margin:0 auto;text-align:center}
+.dg-link.dark{color:var(--ink);font-weight:700}
+.dg-list{margin:0 0 12px;padding-left:18px;line-height:1.5}
+.dg-list li{margin:0 0 6px}
+.dg-safe{background:#FFF6E0;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45;color:#5A4500}
+.dg-safe a{color:inherit;font-weight:800}
+.dg-card{background:#2E7D4F;color:#fff;border-radius:18px;padding:16px;margin:14px 0}
+.dg-card-top{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.dg-mark{width:42px;height:42px;border-radius:12px;background:#DCEBDD;color:#2E7D4F;display:flex;align-items:center;justify-content:center;flex:none}
+.dg-mark svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.dg-card-k{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#CDE8D3}
+.dg-card-t{font-weight:800;font-size:17px;line-height:1.25}
+.dg-card p{font-size:14px;line-height:1.5;margin:0 0 12px;color:rgba(255,255,255,.93)}
+.btn.dg-light{background:#fff;color:#2E7D4F;width:100%}
+.dg-card .dg-link{color:#CDE8D3}
+.dg-opts{display:flex;flex-direction:column;gap:8px}
+.dg-opt{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 14px;border:2px solid rgba(0,0,0,.1);border-radius:14px;background:#fff;font:inherit;text-align:left;color:var(--ink)}
+.dg-opt>svg{width:22px;height:22px;stroke:var(--dg,#2E7D4F);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dg-opt-t{flex:1}.dg-opt-t b{display:block;font-size:15px}.dg-opt-t small{display:block;font-size:12.5px;color:var(--muted);font-weight:500;margin-top:2px}
+.dg-tick{width:24px;height:24px;border-radius:12px;background:var(--dg,#2E7D4F);color:#fff;display:none;align-items:center;justify-content:center;flex:none}
+.dg-tick svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.dg-opt[aria-checked="true"]{border-color:var(--dg,#2E7D4F);background:#EEF6EF}
+.dg-opt[aria-checked="true"] .dg-tick{display:flex}
+.dg-note{width:100%;box-sizing:border-box;margin:8px 0 0;padding:12px;border:2px solid rgba(0,0,0,.14);border-radius:12px;font:inherit;font-size:15px}
+.dg-proj{display:flex;align-items:stretch;width:100%;padding:0;margin:0 0 10px;border:2px solid rgba(0,0,0,.1);border-radius:16px;background:#fff;overflow:hidden;text-align:left;min-height:112px;font:inherit;color:var(--ink)}
+.dg-proj.last{border-color:var(--dg,#2E7D4F)}
+.dg-proj-ph{width:108px;flex:none;background:#DCEBDD center/cover no-repeat}
+.dg-proj-t{flex:1;padding:12px 10px 12px 14px;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.dg-proj-t b{font-size:17px;font-weight:900;line-height:1.2}
+.dg-proj-t em{font-style:normal;font-size:11.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--dg,#2E7D4F)}
+.dg-proj-t small{font-size:13.5px;line-height:1.4;color:#3B3F45;font-weight:500}
+.dg-chev{display:flex;align-items:center;padding-right:10px;color:#9AA19B}
+.dg-chev svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+.dg-small{font-size:13px;line-height:1.45}
+.dg-center{text-align:center}
+.dg-spin{width:46px;height:46px;margin:18px auto 14px;border-radius:50%;border:4px solid #DCEBDD;border-top-color:#2E7D4F;animation:dgspin 1s linear infinite}
+@keyframes dgspin{to{transform:rotate(360deg)}}
+.dg-check-t{text-align:center;font-weight:900;font-size:19px}
+.dg-status{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;margin:4px 0 10px}
+.dg-status svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dg-status.warn{background:#FFF4E5;color:#B45309}
+.dg-h3{font-size:16px;font-weight:800;margin:14px 0 4px}
+.dg-preview{display:flex;gap:12px;background:#F2F6F2;border-radius:14px;padding:10px}
+.dg-pv-ph{width:92px;min-height:130px;border-radius:10px;background:#ccc center/cover no-repeat;flex:none}
+.dg-pv-t{font-size:13px;line-height:1.45;display:flex;flex-direction:column;gap:6px}
+.dg-pv-t small{color:var(--muted)}
+.dg-tags{color:#2E7D4F;font-weight:700}
+.dg-strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:2px 18px 6px;-webkit-overflow-scrolling:touch}
+.dg-ph{position:relative;flex:none;width:118px;height:196px;padding:0;border:3px solid transparent;border-radius:14px;overflow:hidden;background:#ddd;scroll-snap-align:start}
+.dg-ph.on{border-color:#2E7D4F}
+.dg-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.dg-ph .dg-ph-line,.dg-own-ph .dg-ph-line{top:auto;bottom:8px;left:6px;font-size:8.5px;padding:3px 6px}
+.dg-row{display:flex;align-items:center;gap:10px;margin:6px 0 10px;flex-wrap:wrap}
+.dg-row .dg-link{padding:0;margin:0 0 0 auto}
+.dg-hint{font-size:12.5px;color:var(--muted);font-weight:600}
+.dg-seg{display:inline-flex;background:#EEF0EE;border-radius:999px;padding:3px}
+.dg-seg button{border:0;background:none;font:inherit;font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:999px;color:var(--muted)}
+.dg-seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.dg-own{display:flex;gap:12px;align-items:flex-start}
+.dg-own-ph{position:relative;width:118px;height:196px;border-radius:14px;background:#ddd center/cover no-repeat;flex:none;border:3px solid #2E7D4F}
+.dg-own-t{display:flex;flex-direction:column;gap:6px;padding-top:6px}
+.dg-own-t small{color:var(--muted);line-height:1.4}
+.dg-own-t .dg-link{margin:0;padding:0;text-align:left}
+.dg-cap{background:#F4F5F3;border-radius:12px;padding:10px 12px}
+.dg-cap-k{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.dg-cap-t{font-size:13.5px;line-height:1.45;user-select:text;-webkit-user-select:text}
+.btn.dg-two{justify-content:flex-start;text-align:left;padding:8px 16px;min-height:54px}
+.btn.dg-two span{display:flex;flex-direction:column}
+.btn.dg-two b{font-size:15px}.btn.dg-two small{font-size:12px;font-weight:600;opacity:.85}
+.btn.dg-out{border-color:#2E7D4F;color:#2E7D4F}
+.dg-msg:empty{display:none}
+.dg-follow{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:12px 14px;border-radius:14px;background:#F2F6F2;color:var(--ink);text-decoration:none}
+.dg-follow svg{width:22px;height:22px;stroke:#2E7D4F;fill:none;stroke-width:2;flex:none}
+.dg-follow b{display:block;font-size:14.5px}.dg-follow small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
