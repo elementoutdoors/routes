@@ -652,3 +652,11 @@ body.view-route{--map-h:max(34vh,calc(100vh - 430px))}
 .chip.routes-chip{gap:5px;padding:0 12px 0 10px;font-weight:800;font-size:15px;color:var(--primary)}
 .chip.routes-chip svg{width:20px;height:20px;stroke-width:2.2}
 .chip.routes-chip .rc-n:empty{display:none}
+
+/* Before you start, the risk card and the lock card (Ben, 6/12/2026): the close X stays as a backup in case something
+   sticks, but small and faint in the corner so riders use the button */
+.sheet:has(.sheet-body.notice) .sheet-close,.sheet:has(.sheet-body.riskcard) .sheet-close,.sheet:has(.sheet-body.lockcard) .sheet-close{
+  width:30px;height:30px;min-width:30px;top:6px;right:6px;background:transparent;border:none;box-shadow:none;opacity:.35}
+.sheet:has(.sheet-body.notice) .sheet-close svg,.sheet:has(.sheet-body.riskcard) .sheet-close svg,.sheet:has(.sheet-body.lockcard) .sheet-close svg{width:15px;height:15px}
+.sheet:has(.sheet-body.lockcard) .sheet-close{top:calc(6px + var(--safe-top));color:#fff}
+.sheet-body.notice .notice-top,.sheet-body.riskcard h2{padding-right:30px}
