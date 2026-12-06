@@ -57,7 +57,7 @@ const SETTINGS_RULES = {
   speeds: { scenic: [15, 3, 40], mtb: [12, 3, 40], gravel: [18, 3, 40], road: [25, 3, 40], hinterlandMtb: [15, 3, 40], hinterlandGravel: [20, 3, 40],
     ebike: [15, 3, 40], bike: [13, 3, 40], walk: [4.5, 1, 10], kayak: [5, 1, 15] },
   // Do Good Noosa buttons (Ben, 6/12/2026): built but switched off until how the program works is settled
-  features: { doGood: [false] }
+  features: { doGood: [false], stopPhotos: [true] }   // stopPhotos false hides the photos on stop cards (Ben, 6/12/2026)
 };
 function loadSettings(problems) {
   const raw = readJson('config/settings.json', {});

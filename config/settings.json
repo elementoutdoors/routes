@@ -48,6 +48,8 @@
 
   "features": {
     "_help": "Switches for whole features (Ben, 6/12/2026). doGood: true shows the green Do Good Noosa buttons (ride page, riding bar, opening) on every ride; false hides them. Switched on 6/12/2026 (Ben): live for riders now; the official launch comes later with the ECO certification.",
-    "doGood": true
+    "doGood": true,
+    "_stopPhotos": "stopPhotos: false hides the photos on every stop card (and the general Noosa photo) until the right ones are in (Ben, 6/12/2026). true shows them again.",
+    "stopPhotos": false
   }
 }

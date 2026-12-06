@@ -1615,8 +1615,11 @@
     e.preventDefault(); e.stopPropagation(); a.classList.add('no-net'); noSignal();
   }, true);
   function openStop(s, auto) {
+    // stop photos can be hidden for every ride until the right ones are in (Ben, 6/12/2026: features.stopPhotos)
+    var showPh = !(R && R.settings && R.settings.features && R.settings.features.stopPhotos === false);
     openSheet(function (b) {
-      if (s.photos && s.photos.length) {
+      if (!showPh) { /* no photos on stop cards for now */ }
+      else if (s.photos && s.photos.length) {
         var strip = el('div', { class: 'photo-strip' + (s.photos.length === 1 ? ' one' : '') });
         s.photos.forEach(function (u) { strip.appendChild(el('img', { src: u, alt: '', loading: 'lazy' })); });
         b.appendChild(strip);
@@ -2206,10 +2209,11 @@
     openSheet(function (b) {
       dgHead(b, '');
       b.appendChild(el('div', { class: 'dg-spin', 'aria-hidden': 'true' }));
-      b.appendChild(el('div', { class: 'dg-check-t', text: tu('Checking you\'re in Noosa') }));
+      b.appendChild(el('div', { class: 'dg-check-t', text: f.test ? tu('Test drive: skipping the Noosa check') : tu('Checking you\'re in Noosa') }));
       b.appendChild(el('p', { class: 'note dg-center', text: tu('This takes a few seconds.') }));
     }, 'dogood');
     var retry = function () { dgSubmit(f, deed, note, project); };
+    if (f.test) return setTimeout(function () { dgSend(f, deed, note, project); }, 900);   // a staff test drive works anywhere (Ben, 6/12/2026); real rides keep the Noosa check
     dgWhere(function (err, fix) {
       if (err === 'off') return dgStatusSheet('pin', 'warn', tu('We need your location for a moment'), tu('Just to check your good deed was in Noosa. Allow location for this page in your phone\'s settings, then try again.'), [[tu('Try again'), retry], [tu('Not now'), closeSheet, 'outline']], tu('We only check you\'re in Noosa. We don\'t keep where you were.'));
       if (err) return dgStatusSheet('pin', 'warn', tu('We couldn\'t find your location'), tu('Step out into the open for a moment and try again.'), [[tu('Try again'), retry], [tu('Not now'), closeSheet, 'outline']]);
