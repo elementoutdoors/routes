@@ -325,7 +325,8 @@
     gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>',
     warn: '<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
     save: '<path d="M12 3v12M7 10l5 5 5-5"/><rect x="4" y="18" width="16" height="3" rx="1"/>',
-    chev: '<path d="M9 6l6 6-6 6"/>'
+    chev: '<path d="M9 6l6 6-6 6"/>',
+    routes: '<path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>'
   };
   function svg(name, cls) { return '<svg viewBox="0 0 24 24" aria-hidden="true"' + (cls ? ' class="' + cls + '"' : '') + '>' + (IC[name] || IC.info) + '</svg>'; }
   function cueIcon(t) { return IC[t] ? t : (t === 'generic' ? 'generic' : 'straight'); }
@@ -1949,6 +1950,9 @@
       g1.appendChild(moreItem('lines', tu('Directions'), null, openCues));
       if (ride.active) g1.appendChild(moreItem('spark', tu('Noosa experiences'), null, function () { openCoupons('exp'); }));
       g1.appendChild(moreItem('save', tu('Save this route to my phone'), null, openKeep));
+      // every ride saved on this phone (Ben, 6/12/2026): also in More, not only the map chip at the top
+      // (not while riding: the ride screen has to stay up)
+      if (!ride.active) g1.appendChild(moreItem('routes', fmt(tu('Your routes ({n})'), { n: Math.max(1, Object.keys(routeIndex).length) }), null, function () { closeSheet(); openHome(); }));
       if (R.gpx) g1.appendChild(moreItem('download', tu('Download this ride as a GPX file'), null, { href: R.gpx, download: R.slug + '.gpx', click: gpxTap }));
       var g2 = moreGroup(b, tu('Settings'));
       g2.appendChild(moreItem('gear', tu('Settings'), null, openSettings));
@@ -2453,7 +2457,7 @@
         if (go) go();
       });
       acts.appendChild(ok); b.appendChild(acts);
-    });
+    }, 'riskcard');
   }
   // ---------- before you start: don't lose your map (Ben, 11/11/2026) ----------
   // Customers who aren't tech savvy kept losing the map (private tabs, closed tabs, location off). A red notice comes up
