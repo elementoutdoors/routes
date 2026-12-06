@@ -973,13 +973,15 @@
   }
   function endRide(opts) {
     var early = !!(opts && opts.early);
+    // how much of the route was really ridden, for Do Good on an early end (a test drive's ride is simulated, so its place counts)
+    var share = R && R.distance ? Math.min(1, (ride.dgTest ? ride.d : (ride.ridden || 0)) / R.distance) : 0;
     ride.active = false; ride.paused = false; stopGps(); stopSim(); releaseWake(); hideSaver(); updatePauseBtn(); exitFullscreen();
     stopSpeech();
     if (R.base) useJoin(0);
     lsDel(progressKey());
     ride.d = 0; updateDone();
     openRoute();
-    if (early) setTimeout(openEnded, 350);
+    if (early) setTimeout(function () { openEnded(share); }, 350);
   }
   // Pause: the rider is taking a break or leaving the route on purpose. Position still shows on the map,
   // but directions, off route warnings, stops, offers and the finish are all held, and the screen may sleep.
@@ -2620,11 +2622,14 @@
     });
   }
   // After ending early (mock 2b): no Land and Sea card, straight to the ideas.
-  function openEnded() {
+  // Do Good shows here too once the rider has ridden enough of the route (DG.earlyShare, half by default; Ben, 6/12/2026:
+  // riders who stop short of the finish still get their good deed)
+  function openEnded(share) {
     openSheet(function (b) {
       b.appendChild(el('div', { class: 'kicker', text: tu('Ride ended') }));
       b.appendChild(el('h2', { id: 'sheet-title', text: tu('Thanks for riding with us.') }));
       b.appendChild(el('p', { text: tu('Your route is still saved on this phone, so you can pick it up again any time.') }));
+      if ((share || 0) >= (DG && DG.earlyShare != null ? DG.earlyShare : 0.5)) dgFinishBlock(b);
       if (IDEAS && IDEAS.cards && IDEAS.cards.length) {
         b.appendChild(el('div', { class: 'kicker idea-k', text: tu('More ideas for your Noosa trip') }));
         b.appendChild(el('p', { text: tu('Kayak with stingrays, ride with a guide, or try something new.') }));
