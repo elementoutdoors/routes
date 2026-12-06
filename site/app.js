@@ -62,6 +62,7 @@
 
   // ---------- translation ----------
   var UI = {};        // { lang: { english: translated } }
+  var PHOTOS = null;  // ride card photos by slug (ride-sheets/photos.json), Ben 6/12/2026
   var IDEAS = null;   // trip ideas (ideas.json): the experiences list, Ben 18/11/2026
   var R = null;       // current route
   function tu(s) { var m = UI[S.lang]; return (m && m[s]) || s; }
@@ -318,7 +319,13 @@
     mute: '<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/>',
     phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
     star: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
-    download: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>'
+    download: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',
+    leaf: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+    lines: '<path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+    warn: '<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+    save: '<path d="M12 3v12M7 10l5 5 5-5"/><rect x="4" y="18" width="16" height="3" rx="1"/>',
+    chev: '<path d="M9 6l6 6-6 6"/>'
   };
   function svg(name, cls) { return '<svg viewBox="0 0 24 24" aria-hidden="true"' + (cls ? ' class="' + cls + '"' : '') + '>' + (IC[name] || IC.info) + '</svg>'; }
   function cueIcon(t) { return IC[t] ? t : (t === 'generic' ? 'generic' : 'straight'); }
@@ -379,6 +386,12 @@
     fetchJson('voice.json?v=' + BUILD).then(function (m) { setVoiceManifest(m); lsSet('rg.voice', m); pruneVoiceCache(); if (R) precacheVoice(); }).catch(function () {});
     IDEAS = lsGet('rg.ideas', null);
     fetchJson('ideas.json?v=' + BUILD).then(function (x) { IDEAS = x; lsSet('rg.ideas', x); }).catch(function () {});
+    // each ride's card photo from the Ride Desk (ride-sheets/photos.json): used on Your routes and the finish (Ben, 6/12/2026)
+    PHOTOS = lsGet('rg.photos', null);
+    fetchJson('ride-sheets/photos.json?v=' + BUILD).then(function (x) {
+      PHOTOS = (x && x.rides) || {}; lsSet('rg.photos', PHOTOS);
+      if (document.body.classList.contains('view-home')) renderHome();
+    }).catch(function () {});
     return fetchJson('ui.json?v=' + BUILD).then(function (u) { UI = u; lsSet('rg.ui', u); }).catch(function () {});
   }
   function storeRoute(key, data) {
@@ -390,7 +403,7 @@
       lsSet('rg.route.' + key, data);
     }
     routeIndex[key] = { name: data.name, slug: data.slug, saved: Date.now(), brand: data.brand && data.brand.id,
-      logo: data.brand && data.brand.logo, dist: data.distance };
+      logo: data.brand && data.brand.logo, dist: data.distance, hero: data.hero || null };
     lsSet('rg.routes', routeIndex);
   }
   function getRoute(key) {
@@ -1594,9 +1607,12 @@
   function openStop(s, auto) {
     openSheet(function (b) {
       if (s.photos && s.photos.length) {
-        var strip = el('div', { class: 'photo-strip' });
+        var strip = el('div', { class: 'photo-strip' + (s.photos.length === 1 ? ' one' : '') });
         s.photos.forEach(function (u) { strip.appendChild(el('img', { src: u, alt: '', loading: 'lazy' })); });
         b.appendChild(strip);
+      } else if (s.kind !== 'caution' && s.kind !== 'toilet') {
+        // no photo on this stop yet: a general Noosa photo for now (Ben, 6/12/2026)
+        b.appendChild(el('div', { class: 'photo-strip one general' }, '<img src="assets/stop-general.jpg" alt="" loading="lazy">'));
       }
       b.appendChild(el('div', { class: 'kicker', text: kindLabel(s.kind) + (s.d > 0 ? '  ·  ' + distText(s.d) : '') }));
       b.appendChild(el('h2', { id: 'sheet-title', text: tc(s.name) }));
@@ -1621,7 +1637,7 @@
       back.addEventListener('click', closeSheet);
       acts.appendChild(back);
       b.appendChild(acts);
-    });
+    }, 'stop');
   }
   function kindLabel(k) {
     return tu({ caution: 'Take care', view: 'Lookout', toilet: 'Toilets', food: 'Food and drink', park: 'Park', turn: 'Turnaround point', drink: 'Food and drink', service: 'Facilities', finish: 'Finish' }[k] || 'Point of interest');
@@ -1659,7 +1675,7 @@
       var acts = el('div', { class: 'sheet-actions' });
       var showMap = el('button', { class: 'btn primary full', type: 'button' }, svg('pin') + '<span></span>');
       showMap.querySelector('span').textContent = tu('Show on the map');
-      showMap.addEventListener('click', function () { closeSheet(); if (map) { ride.follow = false; updateFollowBtn(); map.easeTo({ center: [o.lng, o.lat], zoom: 16 }); if (o.list) { var mk = el('div', { class: 'mk offer' }, svg('offer')); markers.push(new maplibregl.Marker({ element: mk }).setLngLat([o.lng, o.lat]).addTo(map)); } } });
+      showMap.addEventListener('click', function () { showOnMap(o); });
       acts.appendChild(showMap);
       if (o.phone) {
         var call = el('a', { class: 'btn outline full', href: 'tel:' + String(o.phone).replace(/[^+0-9]/g, '') }, svg('phone') + '<span></span>');
@@ -1688,6 +1704,13 @@
   function openFinish(f) {
     var key = 'rg.rating.' + R.key + '.' + R.version;
     openSheet(function (b) {
+      var fph = ridePhoto(R.slug, R.hero);
+      if (fph) {
+        var fh = el('div', { class: 'finish-hero' });
+        var fi = el('img', { src: fph, alt: '' });
+        fi.addEventListener('error', function () { fh.remove(); });
+        fh.appendChild(fi); b.appendChild(fh);
+      }
       b.appendChild(el('div', { class: 'kicker', text: tu('Finish') }));
       b.appendChild(el('h2', { id: 'sheet-title', text: tu('You made it. Thanks for riding with us.') }));
       var fo = R.offers.filter(function (o) { return !o.list; });   // every rider offer again at the finish (Ben, 16/10/2026), except Offers list only ones (30/10/2026)
@@ -1746,7 +1769,7 @@
       end.addEventListener('click', function () { closeSheet(); endRide(); });
       acts.appendChild(end);
       b.appendChild(acts);
-    });
+    }, 'finish');
   }
   function openCues() {
     openSheet(function (b) {
@@ -1813,6 +1836,150 @@
       });
       b.appendChild(list);
       if (IDEAS && IDEAS.cards && IDEAS.cards.length) { var ti = el('div', { class: 'sheet-actions' }); ti.appendChild(tripIdeasBtn('full')); b.appendChild(ti); }
+    });
+  }
+  // ---------- coupons and Noosa experiences (Ben, 5-6/12/2026) ----------
+  // One sheet, two tabs, open at any time: from the ride page buttons and from the riding screen's bottom bar.
+  // Food and drink: the coupons on this ride (Land and Sea on every ride, other partners only within the ride's coupon
+  // distance, worked out by the build). Noosa experiences: the trip ideas, then partner activities ("list" offers).
+  function coupons() { return R ? R.offers.filter(function (o) { return !o.list; }) : []; }
+  function couponTag(o) {
+    if (o.fin) return tu('When you get back');
+    if (o.d == null) return '';
+    if (ride.active) {
+      var ahead = o.d - ride.d;
+      if (ahead < -60) return tu('Behind you');
+      return fmt(tu('{dist} ahead on your ride'), { dist: distText(Math.max(ahead, 0)) });
+    }
+    return fmt(tu('{dist} from the start'), { dist: distText(o.d) });
+  }
+  var focusMk = null;
+  function showOnMap(o) {
+    closeSheet();
+    if (!map) return;
+    if (ride.active) { ride.follow = false; updateFollowBtn(); }
+    if (focusMk) { focusMk.remove(); focusMk = null; }
+    focusMk = new maplibregl.Marker({ element: el('div', { class: 'mk offer focus' }, svg('offer')) }).setLngLat([o.lng, o.lat]).addTo(map);
+    map.easeTo({ center: [o.lng, o.lat], zoom: 16 });
+    if (!ride.active) { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); } }
+  }
+  function couponRow(o) {
+    var it = el('div', { class: 'cp-row' });
+    var main = el('button', { class: 'cp-main', type: 'button' });
+    main.appendChild(o.logo ? el('img', { class: 'li-logo', src: o.logo, alt: '' }) : el('div', { class: 'li-icon' }, svg('offer')));
+    var m = el('div', { class: 'li-main' });
+    m.appendChild(el('div', { class: 'li-title', text: tc(o.headline) }));
+    m.appendChild(el('div', { class: 'li-sub', text: o.partner }));
+    var tag = couponTag(o); if (tag) m.appendChild(el('span', { class: 'cp-tag', text: tag }));
+    main.appendChild(m);
+    main.addEventListener('click', function () { openOffer(o); });
+    it.appendChild(main);
+    var sm = el('button', { class: 'cp-map', type: 'button', 'aria-label': tu('Show on the map') }, svg('pin') + '<span></span>');
+    sm.querySelector('span').textContent = tu('Map');
+    sm.addEventListener('click', function () { showOnMap(o); });
+    it.appendChild(sm);
+    return it;
+  }
+  function openCoupons(tab) {
+    openSheet(function (b) {
+      b.appendChild(el('h2', { id: 'sheet-title', text: tu('Coupons and experiences') }));
+      var tabs = el('div', { class: 'seg tabs', role: 'tablist' });
+      var tf = el('button', { type: 'button', role: 'tab', text: tu('Food and drink') }), te = el('button', { type: 'button', role: 'tab', text: tu('Noosa experiences') });
+      tabs.appendChild(tf); tabs.appendChild(te); b.appendChild(tabs);
+      var box = el('div', { class: 'tab-body' }); b.appendChild(box);
+      function food() {
+        box.innerHTML = '';
+        var list = coupons();
+        if (!list.length) { box.appendChild(el('p', { text: tu('There are no food and drink coupons on this ride.') })); return; }
+        var l = el('div', { class: 'list' });
+        list.forEach(function (o) { l.appendChild(couponRow(o)); });
+        box.appendChild(l);
+      }
+      function exp() {
+        box.innerHTML = '';
+        var partnerOffers = R.offers.filter(function (o) { return o.list; });
+        var has = IDEAS && IDEAS.cards && IDEAS.cards.length;
+        if (!has && !partnerOffers.length) { box.appendChild(el('p', { text: tu('Needs mobile signal') })); return; }
+        if (has) {
+          var ours = IDEAS.cards.filter(function (c) { return c.type !== 'partner'; }), partners = IDEAS.cards.filter(function (c) { return c.type === 'partner'; });
+          box.appendChild(el('div', { class: 'kicker idea-k', text: tu('Our experiences') }));
+          ours.forEach(function (c) { box.appendChild(ideaCard(c)); });
+          if (partners.length || partnerOffers.length) box.appendChild(el('div', { class: 'kicker idea-k', text: tu('More to do in Noosa: partner deals') }));
+          partners.forEach(function (c) { box.appendChild(ideaCard(c)); });
+        } else if (partnerOffers.length) box.appendChild(el('div', { class: 'kicker idea-k', text: tu('More to do in Noosa: partner deals') }));
+        if (partnerOffers.length) { var l = el('div', { class: 'list' }); partnerOffers.forEach(function (o) { l.appendChild(couponRow(o)); }); box.appendChild(l); }
+        if (has && IDEAS.allTours) { var all = el('div', { class: 'sheet-actions' }); all.appendChild(ideaBtn(IDEAS.allTours, tu('See all our tours'), 'outline full', null, true)); box.appendChild(all); }
+        if (has) box.appendChild(el('p', { class: 'note', text: tu('Prices in AUD, including GST.') }));
+      }
+      function pick(t) {
+        tf.setAttribute('aria-pressed', String(t === 'food')); te.setAttribute('aria-pressed', String(t !== 'food'));
+        tf.setAttribute('aria-selected', String(t === 'food')); te.setAttribute('aria-selected', String(t !== 'food'));
+        if (t === 'food') food(); else exp();
+      }
+      tf.addEventListener('click', function () { pick('food'); });
+      te.addEventListener('click', function () { pick('exp'); });
+      pick(tab === 'exp' ? 'exp' : 'food');
+    }, 'ideas');
+  }
+  // ---------- More (Ben, 5-6/12/2026): everything that used to sit under Start riding, in one grouped sheet ----------
+  function moreItem(icon, label, sub, fn, cls) {
+    var it = el(fn && fn.href ? 'a' : 'button', { class: 'more-item' + (cls ? ' ' + cls : '') });
+    if (fn && fn.href) { it.setAttribute('href', fn.href); if (fn.download) it.setAttribute('download', fn.download); }
+    else it.setAttribute('type', 'button');
+    it.appendChild(el('span', { class: 'mi-icon' }, svg(icon)));
+    var m = el('span', { class: 'mi-main' }); m.appendChild(el('span', { class: 'mi-t', text: label }));
+    if (sub) m.appendChild(el('span', { class: 'mi-s', text: sub }));
+    it.appendChild(m);
+    it.appendChild(el('span', { class: 'mi-chev' }, svg('chev')));
+    if (fn && fn.click) it.addEventListener('click', fn.click);
+    else if (typeof fn === 'function') it.addEventListener('click', fn);
+    return it;
+  }
+  function moreGroup(b, label) {
+    var g = el('div', { class: 'more-group' });
+    g.appendChild(el('div', { class: 'set-label', text: label }));
+    var c = el('div', { class: 'more-card' }); g.appendChild(c); b.appendChild(g);
+    return c;
+  }
+  function openMore() {
+    openSheet(function (b) {
+      b.appendChild(el('h2', { id: 'sheet-title', text: tu('More') }));
+      var g1 = moreGroup(b, tu('This ride'));
+      g1.appendChild(moreItem('pin', tu('Stops'), null, openStops));
+      g1.appendChild(moreItem('lines', tu('Directions'), null, openCues));
+      if (ride.active) g1.appendChild(moreItem('spark', tu('Noosa experiences'), null, function () { openCoupons('exp'); }));
+      g1.appendChild(moreItem('save', tu('Save this route to my phone'), null, openKeep));
+      if (R.gpx) g1.appendChild(moreItem('download', tu('Download this ride as a GPX file'), null, { href: R.gpx, download: R.slug + '.gpx', click: gpxTap }));
+      var g2 = moreGroup(b, tu('Settings'));
+      g2.appendChild(moreItem('gear', tu('Settings'), null, openSettings));
+      var g3 = moreGroup(b, tu('Help'));
+      if (R.brand && R.brand.phoneHref) g3.appendChild(moreItem('phone', tu('Need help? Call us'), tu('We do not offer an on demand collection service. Rescue or collection, if available, will incur a fee and may take several hours to arrange.'), { href: R.brand.phoneHref }));
+      g3.appendChild(moreItem('warn', tu('You ride at your own risk. Read before you ride.'), null, function () { openRisk(null); }, 'risk'));
+    });
+  }
+  function openAbout() {
+    openSheet(function (b) {
+      b.appendChild(el('div', { class: 'kicker', text: tu('About this ride') }));
+      b.appendChild(el('h2', { id: 'sheet-title', text: tc(R.name) }));
+      b.appendChild(el('p', { text: tc(R.description || '') }));
+    });
+  }
+  // ---------- Do Good Noosa (Ben, 5-6/12/2026): one green button everywhere, opening a short explanation. Built but
+  // switched off until how the program works is settled: features.doGood in config/settings.json (route.doGood). ----------
+  function doGoodOn() { return !!(R && R.doGood); }
+  function applyDoGood() {
+    var on = doGoodOn();
+    lsSet('rg.doGood', on);   // the opening shows its Do Good pill only while the last route had it on
+    $('route-dogood').hidden = !on; $('b-dogood').hidden = !on;
+    $('route-quick').classList.toggle('three', on);
+    $('bottom-btns').classList.toggle('four', on);
+  }
+  function openDoGood() {
+    openSheet(function (b) {
+      b.appendChild(el('div', { class: 'kicker dg-k', text: tu('Do Good Noosa') }));
+      b.appendChild(el('h2', { id: 'sheet-title', text: tu('Do a good deed on your ride') }));
+      b.appendChild(el('p', { text: tu('Pick up some rubbish or lend a hand on your ride, and we will donate to an environmental charity too.') }));
+      b.appendChild(el('p', { class: 'note', text: tu('More details are coming soon.') }));
     });
   }
   function tripIdeasBtn(cls) {
@@ -2167,34 +2334,26 @@
     if (R.brand.logo) wm.appendChild(el('img', { src: R.brand.logo, alt: R.brand.name }));
     else R.brand.wordmark.forEach(function (w) { wm.appendChild(el('span', { text: w })); });
     document.title = R.name + ' | ' + R.brand.name;
-    var call = $('call-link'); call.href = R.brand.phoneHref || '#';
   }
   function renderRoute() {
     $('route-name').textContent = tc(R.name);
     $('st-dist').textContent = S.units === 'imperial' ? (R.distance / 1609.344).toFixed(1) + ' mi' : (R.distance / 1000).toFixed(1) + ' km';
     $('st-gain').textContent = climbText(R.gain);
     $('st-time').textContent = timeText(R.distance / rideSpeed());
-    var stops = R.stops.filter(function (s) { return (s.kind !== 'caution' || s.text) && s.kind !== 'finish'; }).length;
-    $('route-stops-n').textContent = fmt(tu(stops === 1 ? '{n} stop' : '{n} stops'), { n: stops });
-    var desc = tc(R.description || '');
-    $('route-desc').textContent = desc;
-    $('route-desc-wrap').hidden = !desc;
-    $('route-desc-more').hidden = desc.length < 220;
-    // Ben, 16/10/2026: no offer card on the ride page (it read like an ad). Offers live in the Offers list while
-    // riding, come up near partners, and are shown again on the finish card.
+    $('route-about').hidden = !tc(R.description || '');
+    // Ben, 16/10/2026: no offer card on the ride page (it read like an ad). Coupons open from their own button
+    // (6/12/2026), come up near partners, and are shown again on the finish card.
     var ow = $('route-offers'); ow.innerHTML = ''; ow.hidden = true;
-    $('b-offers-label').textContent = R.offers.length ? fmt(tu('Offers {n}'), { n: R.offers.length }) : tu('Offers');
+    var nc = coupons().length;
+    $('route-coupons-n').textContent = nc ? String(nc) : '';
+    $('b-offers-n').textContent = nc ? String(nc) : '';
+    applyDoGood();
     $('route-lang').textContent = S.lang.toUpperCase();
     $('route-units').textContent = S.units === 'imperial' ? 'mi' : 'km';
     var p = lsGet(progressKey(), null);
     var resumable = p && p.version === R.version && p.d > 150 && Date.now() - p.ts < 8 * 3600 * 1000;
     $('start-label').textContent = tu(resumable ? 'Continue my ride' : 'Start riding');
     $('start-btn').dataset.resume = resumable ? '1' : '';
-    // GPX download: its own button on the ride page, on rides that have one (see gpxLink)
-    var gx = $('route-gpx');
-    gx.hidden = !R.gpx;
-    if (R.gpx) { gx.setAttribute('href', R.gpx); gx.setAttribute('download', R.slug + '.gpx'); }
-    else { gx.removeAttribute('href'); gx.removeAttribute('download'); }
     // Your routes (Ben, 9/11/2026): always shown on the route page, from the first scan, so riders know every route
     // they open is kept in one list on the phone. The icon carries the count.
     var nRoutes = Math.max(1, Object.keys(routeIndex).length);
@@ -2669,7 +2828,7 @@
     try { history.replaceState(null, '', location.pathname + '#' + R.key); } catch (e) {}
     openSheet(function (b) {
       b.appendChild(el('div', { class: 'kicker', text: tu('Route code') }));
-      b.appendChild(el('h2', { id: 'sheet-title', text: tu('Getting back to this route') }));
+      b.appendChild(el('h2', { id: 'sheet-title', text: tu('Save this route to my phone') }));
       b.appendChild(el('p', { text: tu('This route is saved on this phone. If you close the page, open the same web address again, or type this route code at the address below.') }));
       if (R.code) b.appendChild(el('div', { class: 'code-big', text: R.code, 'aria-label': tu('Route code') + ' ' + R.code.split('').join(' ') }));
       var ad = el('p'); ad.appendChild(el('span', { class: 'addr', text: siteAddress() })); b.appendChild(ad);
@@ -2705,6 +2864,12 @@
   }
 
   // ---------- home ----------
+  // The ride's own scenery photo: the photo on its Ride Desk card (website featured image or a link picked there),
+  // else its Ride with GPS route photo, else none (a plain card). Ben 6/12/2026: the ride itself, no people.
+  function ridePhoto(slug, hero) {
+    var p = PHOTOS && slug && PHOTOS[slug];
+    return (p && safeUrl(p.url)) || safeUrl(hero) || '';
+  }
   function renderHome() {
     var keys = Object.keys(routeIndex).sort(function (a, b) { return routeIndex[b].saved - routeIndex[a].saved; });
     $('home-list-wrap').hidden = !keys.length;
@@ -2713,16 +2878,25 @@
     var filled = false;
     keys.forEach(function (k) {
       var r = routeIndex[k];
+      if (r.hero === undefined) { var d0 = lsGet('rg.route.' + k, null); r.hero = (d0 && d0.hero) || null; filled = true; }
       if (r.dist == null) {   // routes saved before 9/11/2026: fill logo and distance from the saved route
         var d = lsGet('rg.route.' + k, null);
-        if (d) { r.dist = d.distance || 0; r.logo = d.brand && d.brand.logo; filled = true; }
+        if (d) { r.dist = d.distance || 0; r.logo = d.brand && d.brand.logo; r.hero = d.hero || null; filled = true; }
       }
-      var it = el('button', { class: 'list-item', type: 'button' });
-      it.appendChild(r.logo ? el('img', { class: 'li-logo', src: r.logo, alt: '' }) : el('div', { class: 'li-icon' }, svg('pin')));
-      var m = el('div', { class: 'li-main' }); m.appendChild(el('div', { class: 'li-title', text: r.name }));
-      if (r.dist) m.appendChild(el('div', { class: 'li-sub', text: distText(r.dist) }));
-      it.appendChild(m);
-      it.appendChild(el('span', { class: 'li-chev' }, '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round"><path d="M9 6l6 6-6 6"/></svg>'));
+      var ph = ridePhoto(r.slug, r.hero);
+      var it = el('button', { class: 'route-card-ph' + (ph ? '' : ' nophoto'), type: 'button' });
+      if (ph) {
+        var im = el('img', { class: 'rc-img', src: ph, alt: '', loading: 'lazy' });
+        im.addEventListener('error', function () { im.remove(); it.classList.add('nophoto'); });
+        it.appendChild(im);
+      }
+      var cap = el('div', { class: 'rc-cap' });
+      if (r.logo) cap.appendChild(el('img', { class: 'rc-logo', src: r.logo, alt: '' }));
+      var m = el('div', { class: 'rc-main' }); m.appendChild(el('div', { class: 'rc-title', text: r.name }));
+      if (r.dist) m.appendChild(el('div', { class: 'rc-sub', text: distText(r.dist) }));
+      cap.appendChild(m);
+      cap.appendChild(el('span', { class: 'rc-go' }, svg('chev')));
+      it.appendChild(cap);
       it.addEventListener('click', function () { openKey(k); });
       list.appendChild(it);
     });
@@ -2744,23 +2918,23 @@
   // ---------- wiring ----------
   function wire() {
     $('start-btn').addEventListener('click', function () { beginRide(!!this.dataset.resume); });
-    $('risk-btn').addEventListener('click', function () { openRisk(null); });
     $('end-btn').addEventListener('click', confirmEndRide);
     $('pause-btn').addEventListener('click', function () { if (ride.paused) resumeRide(); else pauseRide(); });
-    $('route-stops-btn').addEventListener('click', openStops);
-    $('route-cues-btn').addEventListener('click', openCues);
-    $('b-cues').addEventListener('click', openCues);
     $('b-stops').addEventListener('click', openStops);
-    $('b-offers').addEventListener('click', openOffers);
-    $('ideas-btn').addEventListener('click', openIdeas);
-    $('route-settings').addEventListener('click', openSettings);
+    $('b-offers').addEventListener('click', function () { openCoupons('food'); });
+    $('b-more').addEventListener('click', openMore);
+    $('b-dogood').addEventListener('click', openDoGood);
+    $('route-coupons').addEventListener('click', function () { openCoupons('food'); });
+    $('route-exp').addEventListener('click', function () { openCoupons('exp'); });
+    $('route-dogood').addEventListener('click', openDoGood);
+    $('route-more-btn').addEventListener('click', openMore);
+    $('route-about').addEventListener('click', openAbout);
     $('home-settings').addEventListener('click', openSettings);
     $('btn-ride-settings').addEventListener('click', openSettings);
     $('route-lang').addEventListener('click', openSettings);
     $('route-units').addEventListener('click', function () { S.units = S.units === 'imperial' ? 'metric' : 'imperial'; saveSettings('units'); refreshAll(); });
     $('route-back').addEventListener('click', openHome);
     $('route-library').addEventListener('click', openHome);
-    $('route-desc-more').addEventListener('click', function () { $('route-desc').classList.remove('clamp'); this.hidden = true; });
     $('sheet-close').addEventListener('click', closeSheet);
     $('scrim').addEventListener('click', closeSheet);
     $('btn-voice').addEventListener('click', function () { S.voice = !S.voice; saveSettings('voice'); updateVoiceBtn(); if (!S.voice) { stopSpeech(); } else say(tu('Voice on.')); });
@@ -2779,84 +2953,50 @@
     ['touchstart', 'mousedown'].forEach(function (ev) { document.addEventListener(ev, function () { ride.lastTouch = Date.now(); requestWake(true); }, { passive: true }); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheetOpen()) closeSheet(); });
     window.addEventListener('hashchange', function () { if (ride.keepOpen) return; var k = keyFromUrl(); if (k) { scrubUrl(); openKey(k); } });
-    $('keep-btn').addEventListener('click', openKeep);
     $('getthere-btn').addEventListener('click', openGetThere);
-    $('route-gpx').addEventListener('click', gpxTap);
     $('viewer-back').addEventListener('click', function () { closeViewer(false); });
     window.addEventListener('popstate', function () { closeViewer(true); });
     $('code-form').addEventListener('submit', function (e) { e.preventDefault(); openCode($('code-input').value); });
   }
 
 
-  // ---------- opening screen and first-time welcome (Ben, 4/12/2026) ----------
-  // #intro covers the app while it loads: a beach ride photo at once (it drifts slowly), the Ride Guide name and
-  // "Explore Noosa". It goes as soon as a view is ready (show()). The first time a phone opens a ride in a browser tab it
-  // stays as a short welcome instead (what the app does, Let's ride / Skip), and the photo moves up and fades through
-  // four bike rides with a slow zoom or pan: beach, summit to sea, gravel, mountain bike (By Earth and Ocean tour photos,
-  // Ben: bike rides only, riders big). The other three load only then, and not with Data Saver. Staff check links skip
-  // it. The Before you start notice waits until it is gone. Safety: a tap on the plain loading screen closes it, it closes
-  // itself after 15 s (welcome aside), and an inline script in index.html does the same if this file never runs.
-  var intro = { on: true, welcome: false, after: null, t0: Date.now(), slide: null };
-  // y = where the riders sit in each photo (%), so they stay in view when the photo area is wider than the photo
-  var INTRO_SLIDES = [{ src: 'assets/intro.jpg', y: 55 }, { src: 'assets/intro-s2s.jpg', y: 72 }, { src: 'assets/intro-gravel.jpg', y: 50 }, { src: 'assets/intro-mtb.jpg', y: 40 }];
-  function introFocus(im, y) { im.style.objectPosition = '50% ' + y + '%'; im.style.transformOrigin = '50% ' + y + '%'; }
-  // the photo fills the screen above the welcome text, with only a short fade into it, so riders are never behind the words
-  function introFit() {
-    var w = $('intro-welcome'), box = $('intro-slides'), i = introEl();
-    if (!w || !box || !i || w.hidden || !/\bwelcome\b/.test(i.className)) return;
-    var h = w.offsetHeight; if (h > 0) box.style.bottom = Math.max(0, h - 56) + 'px';
-  }
+  // ---------- opening screen (Ben, 4/12/2026; reworked 6/12/2026) ----------
+  // #intro covers the app while it loads: one photo, the boardwalk at sunset from the multi-day tour (Ben's pick,
+  // 6/12/2026), easing out from a slight zoom over about 4 seconds. On every open it then becomes the welcome: what the
+  // app does, Let's ride (and Do Good Noosa when that is switched on). A tap anywhere, Skip or Let's ride closes it.
+  // Never in the way of a ride: a ride under way on this phone (or a staff check link) goes straight in. The video tried
+  // first was dropped (6/12/2026: cropping the wide film for a phone and slowing it down made it soft and jerky).
+  // The Before you start notice waits until it is gone. Safety: it closes itself after 15 s unless it is the welcome,
+  // and an inline script in index.html does the same if this file never runs.
+  var intro = { on: true, welcome: false, after: null, t0: Date.now() };
   function introEl() { return document.getElementById('intro'); }
   function introOpen() { var i = introEl(); return !!(i && intro.on && !i.hidden); }
-  // every phone's first open shows the welcome, however it was opened (Ben, 4/12/2026: link, QR code or home screen icon)
-  function wantWelcome() { return !CHECK && !lsGet('rg.welcomed', 0); }
-  function introSlidesOk() {
-    try { var c = navigator.connection; if (c && c.saveData) return false; } catch (e) {}
-    return true;
+  // a ride is under way when this phone saved progress on the route in the last 8 hours (the same test as Continue my ride)
+  function rideUnderway(key) {
+    if (!key) return false;
+    var p = lsGet('rg.progress.' + key, null);
+    return !!(p && p.d > 150 && Date.now() - p.ts < 8 * 3600 * 1000);
   }
-  // fades to the next photo every 4 s; a photo not loaded yet is skipped
-  function introSlides() {
-    var box = $('intro-slides'); if (!box || !introSlidesOk()) return;
-    var shade = box.querySelector('.intro-shade'), imgs = [box.querySelector('.intro-photo')];
-    introFocus(imgs[0], INTRO_SLIDES[0].y);
-    INTRO_SLIDES.slice(1).forEach(function (sl, n) {
-      var im = el('img', { class: 'intro-photo kb' + (n + 2), alt: '' });
-      im.addEventListener('load', function () { im.dataset.ok = '1'; });
-      introFocus(im, sl.y);
-      im.src = sl.src; box.insertBefore(im, shade); imgs.push(im);
-    });
-    imgs[0].dataset.ok = '1';
-    var cur = 0;
-    intro.slide = setInterval(function () {
-      if (!intro.on) { clearInterval(intro.slide); return; }
-      var next = cur;
-      for (var k = 1; k <= imgs.length; k++) { var j = (cur + k) % imgs.length; if (imgs[j].dataset.ok) { next = j; break; } }
-      if (next === cur) return;
-      imgs[next].classList.remove('on'); void imgs[next].offsetWidth;   // restart its zoom
-      imgs[next].classList.add('on'); imgs[cur].classList.add('leaving');
-      var was = imgs[cur]; setTimeout(function () { was.classList.remove('on', 'leaving'); }, 1300);
-      cur = next;
-    }, 4000);
-  }
+  function wantWelcome(key) { return !CHECK && !rideUnderway(key); }
   function introStart(key) {
     var i = introEl();
     if (!i) { intro.on = false; return; }
     if (CHECK) { i.hidden = true; intro.on = false; return; }
-    i.addEventListener('click', function (e) { if (!intro.welcome && e.target.closest && !e.target.closest('button')) introClose(); });
+    i.addEventListener('click', function (e) { if (e.target.closest && !e.target.closest('#intro-dogood')) done(); });
     if (!wantWelcome(key)) { setTimeout(function () { if (!intro.welcome) introClose(); }, 15000); return; }
     intro.welcome = true;
     i.classList.add('first');
+    var first = !lsGet('rg.welcomed', 0);
+    i.querySelector('.intro-kick').hidden = !first;
+    $('intro-dogood').hidden = !lsGet('rg.doGood', false);
     // the name shows for a moment, then the welcome builds over the photo
     setTimeout(function () {
       if (!intro.on) return;
       i.classList.add('welcome');
       $('intro-welcome').hidden = false; $('intro-skip').hidden = false;
-      try { introFit(); window.addEventListener('resize', introFit); } catch (e) {}
-      try { introSlides(); } catch (e) {}
     }, 1100);
     function done() { lsSet('rg.welcomed', Date.now()); intro.welcome = false; introClose(); }
-    $('intro-go').addEventListener('click', done);
-    $('intro-skip').addEventListener('click', done);
+    $('intro-dogood').addEventListener('click', function (e) { e.stopPropagation(); done(); setTimeout(function () { if (R) openDoGood(); }, 600); });
   }
   // called by show(): a view is ready, so the plain loading screen can go (the welcome stays until it is tapped)
   function introReady() {
@@ -2870,7 +3010,6 @@
     intro.on = false;
     if (i) {
       i.classList.add('out');
-      if (intro.slide) clearInterval(intro.slide);
       setTimeout(function () { i.hidden = true; }, 470);
     }
     var fn = intro.after; intro.after = null;

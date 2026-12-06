@@ -44,5 +44,10 @@
     "bike": 13,
     "walk": 4.5,
     "kayak": 5
+  },
+
+  "features": {
+    "_help": "Switches for whole features (Ben, 6/12/2026). doGood: true shows the green Do Good Noosa buttons (ride page, riding bar, opening) on every ride; false hides them. Default false, until how the program works is settled.",
+    "doGood": false
   }
 }

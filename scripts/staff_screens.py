@@ -171,27 +171,27 @@ def app_screens(p):
           (3, '#route-units', 'Kilometres or miles.', 'tr'),
           (4, '#route-name', 'Ride name.', 'tl'),
           (5, '.stats', 'Distance, climbing and riding time (time on the bike only, not stops).', 'tl'),
-          (6, '#route-stops-btn', 'Stops: every place on the ride.', 'tl'),
-          (7, '#route-cues-btn', 'Directions: every turn, in order.', 'tr')])
+          (6, '#route-about', 'About this ride: the ride description.', 'tl'),
+          (7, '#route-coupons', 'Coupons: food and drink offers on this ride, with how far along the ride each one is.', 'tl'),
+          (8, '#route-exp', 'Noosa experiences: our tours and partner deals.', 'tr'),
+          (9, '#start-btn', 'Start riding: tap it at the shop, then allow location.', 'tl'),
+          (10, '#getthere-btn', 'Directions to the route, for riders starting somewhere else.', 'tl'),
+          (11, '#route-more-btn', 'More: stops, directions, saving the route, GPX, settings, help and the risk note.', 'tr')])
 
-    page.evaluate("() => { const v = document.querySelector('#v-route'); v.scrollTop = v.scrollHeight; window.scrollTo(0, document.body.scrollHeight); }")
-    time.sleep(1)
-    shot(page, '03-route-lower.jpg', 'setup', 'Ride page, further down',
-         'Before they leave: the description, the saved to phone note and Start riding.',
-         [(1, '#route-desc-wrap', 'The ride description.', 'tl'),
-          (2, '#offline-note', 'Wait for "Saved to your phone. Works with no signal." before they leave.', 'tl'),
-          (3, '#start-btn', 'Start riding: tap it at the shop, then allow location.', 'tl'),
-          (8, '#getthere-btn', 'Directions to the route, for riders starting somewhere else.', 'tl'),
-          (9, '#risk-btn', 'You ride at your own risk: opens the Before you ride card.', 'l'),
-          (4, '#lock-note', 'Locking the phone stops the directions.', 'l'),
-          (5, '#keep-btn', 'Getting back to this route: the route code and adding the ride to the home screen.', 'tl'),
-          (6, '#call-link', 'Need help? Call us: rings the shop.', 'tl'),
-          (7, '#route-settings', 'Settings.', 'tr')])
+    # More (6/12/2026): everything that used to sit under Start riding
+    page.click('#route-more-btn'); time.sleep(1)
+    shot(page, '03-route-lower.jpg', 'setup', 'More',
+         'The More sheet, from the ride page or the riding bar.',
+         [(1, 'text:Stops', 'Stops: every place on the ride.', 'tl'),
+          (2, 'text:Directions', 'Directions: every turn, in order.', 'tl'),
+          (3, 'text:Save this route to my phone', 'The route code and adding the ride to the home screen.', 'tl'),
+          (4, 'text:Need help? Call us', 'Rings the shop, with the note that collection is not on demand.', 'tl'),
+          (5, '.more-item.risk', 'You ride at your own risk: opens the Before you ride card.', 'tl')])
 
-    page.click('#keep-btn'); time.sleep(1.2)
+    page.click('text=Save this route to my phone'); time.sleep(1.2)
     # the build serves the site locally: show the address riders actually see
     page.evaluate("() => document.querySelectorAll('#sheet-body .addr').forEach(e => e.textContent = 'elementoutdoors.github.io/routes')")
-    shot(page, '04-getting-back.jpg', 'setup', 'Getting back to this route',
+    shot(page, '04-getting-back.jpg', 'setup', 'Save this route to my phone',
          'How a rider gets back to their ride on another day or another phone.',
          [(1, '.code-big', 'Their 6 character route code. Typing it on the home page reopens the ride.', 'tl'),
           (2, '#sheet-body .addr', 'The web address to type it at.', 'tl'),
@@ -234,7 +234,7 @@ def app_screens(p):
     page.evaluate("() => localStorage.removeItem('rg.approach')")
     ctx.set_geolocation({'latitude': -26.4078, 'longitude': 153.0434, 'accuracy': 10})
 
-    page.click('#route-settings'); time.sleep(1)
+    page.click('#route-more-btn'); time.sleep(0.8); page.click('.more-item:has-text("Settings")'); time.sleep(1)
     shot(page, '05-settings.jpg', 'settings', 'Settings, top',
          'Settings, from the ride page or the menu button while riding.',
          [(3, '#sheet-body a.gpx-btn', 'Download this ride as a GPX file, for a Garmin or Wahoo: the first button, on every ride.', 'tl'),
@@ -304,11 +304,11 @@ def app_screens(p):
           (8, '#remain', 'Distance to go, and time at an easy pace.', 'tl'),
           (9, '#pause-btn', 'Pause: for a coffee, a swim or a detour.', 'tl'),
           (10, '#end-btn', 'End ride.', 'tr'),
-          (11, '#b-cues', 'Directions list.', 'tl'),
-          (12, '#b-stops', 'Stops list.', 'tl'),
-          (13, '#b-offers', 'Rider offers.', 'tr')])
+          (11, '#b-stops', 'Stops list.', 'tl'),
+          (12, '#b-offers', 'Coupons and Noosa experiences.', 'tl'),
+          (13, '#b-more', 'More: directions, saving the route, settings, help.', 'tr')])
 
-    page.click('#b-cues'); time.sleep(1)
+    page.click('#b-more'); time.sleep(0.8); page.click('text=Directions'); time.sleep(1)
     shot(page, '09-directions.jpg', 'riding', 'Directions list',
          'Every turn in order. The next one is highlighted and the ones ridden are greyed out.',
          [(1, '.list-item.current', 'The next direction.', 'tl')])
@@ -479,15 +479,16 @@ def gpx_screens(p):
     page.evaluate("(s) => { const m = {}; m[s] = 1; localStorage.setItem('rg.notice', JSON.stringify(m)); localStorage.setItem('rg.risk', JSON.stringify(m)); localStorage.setItem('rg.welcomed', '1'); localStorage.setItem('rg.noticeWaited', '1'); }", slug)
     page.goto(base + '#' + k)
     page.wait_for_selector('body.view-route', timeout=20000); time.sleep(5)
-    if not page.is_visible('#route-gpx'):
-        print('GPX pictures not taken: the ride page shows no GPX button on', slug)
+    page.click('#route-more-btn'); time.sleep(1)
+    gpx = 'text=Download this ride as a GPX file'
+    if not page.is_visible(gpx):
+        print('GPX pictures not taken: the More sheet shows no GPX download on', slug)
         b.close(); return
-    page.evaluate("() => document.getElementById('route-gpx').scrollIntoView({ block: 'center' })"); time.sleep(0.8)
-    shot(page, '03b-route-gpx.jpg', 'setup', 'Ride page, on a ride with a GPX download',
-         'Every ride shows the GPX download under Start riding.',
-         [(1, '#route-gpx', 'Download this ride as a GPX file: the route line for a Garmin, Wahoo or other bike computer.', 'tl')])
+    shot(page, '03b-route-gpx.jpg', 'setup', 'More, on a ride with a GPX download',
+         'Every ride has the GPX download in More.',
+         [(1, gpx.replace('text=', 'text:'), 'Download this ride as a GPX file: the route line for a Garmin, Wahoo or other bike computer.', 'tl')])
     place_after('03b-route-gpx.jpg', '03-route-lower.jpg')
-    page.click('#route-settings'); time.sleep(1)
+    page.click('.more-item:has-text("Settings")'); time.sleep(1)
     shot(page, '05b-settings-gpx.jpg', 'settings', 'Settings, on a ride with a GPX download',
          'On those rides the same download is the first button in Settings.',
          [(1, '#sheet-body a.gpx-btn', 'Download this ride as a GPX file.', 'tl')])
