@@ -55,7 +55,9 @@ const SETTINGS_RULES = {
   stops: { triggerMetres: [60, 20, 200], cautionWarningMetres: [90, 30, 300] },
   screen: { keepScreenOn: [true], batterySaver: [true], readStoriesAloud: [true], wakeBeforeTurnMetres: [250, 80, 1000], blackoutAfterSeconds: [20, 5, 120] },
   speeds: { scenic: [15, 3, 40], mtb: [12, 3, 40], gravel: [18, 3, 40], road: [25, 3, 40], hinterlandMtb: [15, 3, 40], hinterlandGravel: [20, 3, 40],
-    ebike: [15, 3, 40], bike: [13, 3, 40], walk: [4.5, 1, 10], kayak: [5, 1, 15] }
+    ebike: [15, 3, 40], bike: [13, 3, 40], walk: [4.5, 1, 10], kayak: [5, 1, 15] },
+  // Do Good Noosa buttons (Ben, 6/12/2026): built but switched off until how the program works is settled
+  features: { doGood: [false] }
 };
 function loadSettings(problems) {
   const raw = readJson('config/settings.json', {});
@@ -144,13 +146,21 @@ function passes(T, lat, lng, maxDist) {
 
 // Offers for a route: every active, in-date offer the route passes within its radius, plus any set to allRoutes.
 // d is how far along the route it is passed (null for an allRoutes offer the route never goes near).
-function offersFor(T, slug) {
+// Coupons (Ben, 5/12/2026): food and drink partners show on a ride only if it passes within the ride's coupon distance,
+// 100 m unless its Ride Desk card says otherwise (couponMetres, longer on one way hinterland rides). Land and Sea
+// (allRoutes) is on every ride; partner activities (showAt "list", in Noosa experiences) keep their own radius.
+const COUPON_METRES = 100;
+function couponMetres(entry) {
+  const v = entry && entry.couponMetres;
+  return typeof v === 'number' && isFinite(v) && v >= 20 && v <= 2000 ? v : COUPON_METRES;
+}
+function offersFor(T, slug, couponM = COUPON_METRES) {
   const out = [];
   for (const o of offersCfg.offers) {
     if (!o.active || (o.validUntil && new Date(o.validUntil + 'T23:59:59+10:00') < new Date())) continue;
     if ((o.hideOn || []).includes(slug)) continue;
     if (typeof o.lat !== 'number' || typeof o.lng !== 'number') continue;   // location not worked out yet (flagged in health)
-    const { runs } = passes(T, o.lat, o.lng, o.radius || 400);
+    const { runs } = passes(T, o.lat, o.lng, o.showAt === 'list' || o.allRoutes ? (o.radius || 400) : couponM);
     if (!runs.length && !o.allRoutes) continue;
     const cond = [].concat(o.conditions || []).filter(Boolean);
     out.push({ id: o.id, partner: o.partner, logo: o.logo || null, headline: o.headline, alt: o.alt || null, about: o.about || null, how: o.how || null, phone: o.phone || null,
@@ -354,7 +364,7 @@ function transform(entry, r) {
     if (c) c.after = s.id;
   }
 
-  const offers = offersFor(T, entry.slug);
+  const offers = offersFor(T, entry.slug, couponMetres(entry));
 
   // Single track stretches (15/10/2026): from a direction onto single track until the next direction that is not.
   // Hand-drawn lines through twisty trails can sit well off the real trail, so the app allows more room there before
@@ -601,7 +611,8 @@ async function main() {
     route.type = entry.type || route.type || null; route.activity = entry.activity || route.activity;
 
     // offers always come from config/offers.json, even when the route itself is the last good copy
-    route.offers = offersFor(route.track, entry.slug);
+    route.offers = offersFor(route.track, entry.slug, couponMetres(entry));
+    route.doGood = !!settings.features.doGood;
     { const tl = toiletsFor(route.track); route.toilets = tl.list; h.toilets = tl.list.length;
       if (tl.outside) health.problems.push(`${entry.slug}: the ride goes outside the toilet map area in config/toilets.json; widen "area" and run node scripts/toilets.mjs`); }
 

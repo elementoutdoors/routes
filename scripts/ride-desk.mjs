@@ -70,6 +70,8 @@ export function cleanPublic(c) {
   o.photo = { source: src };
   if (src === 'upload') o.photo.asset = str(p.asset);
   if (src === 'link' || src === 'ride') o.photo.url = /^https:\/\//.test(str(p.url)) ? str(p.url) : '';
+  // coupon distance (Ben, 5/12/2026): how close a food and drink partner must be to this ride to show; 100 m when not set
+  if (typeof c.couponMetres === 'number' && isFinite(c.couponMetres) && c.couponMetres >= 20 && c.couponMetres <= 2000) o.couponMetres = Math.round(c.couponMetres);
   return o;
 }
 export function cleanStaff(c) {

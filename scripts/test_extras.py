@@ -29,7 +29,7 @@ with sync_playwright() as p:
         time.sleep(1)
     print('offline note:', pg.inner_text('#offline-text'))
     # 2. save to phone sheet
-    pg.click('#keep-btn'); time.sleep(0.6); print('keep sheet url has key:', key in pg.url)
+    pg.click('#route-more-btn'); time.sleep(0.6); pg.click('text=Save this route to my phone'); time.sleep(0.6); print('keep sheet url has key:', key in pg.url)
     pg.screenshot(path=f'{out}/keep.png'); pg.click('#sheet-close'); time.sleep(0.3); print('url scrubbed again:', key not in pg.url)
     # 3. far from the start (Brisbane)
     pg.click('#start-btn'); time.sleep(1)
