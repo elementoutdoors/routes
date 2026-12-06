@@ -5,6 +5,7 @@
  "perRiderMonth": 5,
  "monthlyCap": 300,
  "windowHours": 2,
+ "earlyShare": 0.5,
  "payEveryMonths": 6,
  "introPhoto": "assets/dogood/photos/03.jpg",
  "deeds": [
