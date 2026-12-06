@@ -1,6 +1,6 @@
 {
  "_help": "Do Good Noosa in the Ride Guide (Ben, 6/12/2026). Shown only on rides with the Do Good switch on (Ride Desk Features, or features.doGood in config/settings.json). The build writes this file, with the Noosa boundary, to the site as do-good.json. perRiderDay, perRiderMonth and monthlyCap are dollars; windowHours is how long after the finish the good deed button stays open; payEveryMonths is how often each project is paid. A photo with licensed:false is left out of the share screen. The Noosa Heads and National Park shots credited Escape Video and Jesse Lindemann are licensed through VSC (Ben, 6/12/2026). hashtags and handles go at the end of the caption; brandHandles follows the ride's brand.",
- "start": "",
+ "start": "2026-12-06",
  "perRiderDay": 1,
  "perRiderMonth": 5,
  "monthlyCap": 300,

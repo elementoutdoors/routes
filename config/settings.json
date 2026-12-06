@@ -47,7 +47,7 @@
   },
 
   "features": {
-    "_help": "Switches for whole features (Ben, 6/12/2026). doGood: true shows the green Do Good Noosa buttons (ride page, riding bar, opening) on every ride; false hides them. Default false, until how the program works is settled.",
-    "doGood": false
+    "_help": "Switches for whole features (Ben, 6/12/2026). doGood: true shows the green Do Good Noosa buttons (ride page, riding bar, opening) on every ride; false hides them. Switched on 6/12/2026 (Ben): live for riders now; the official launch comes later with the ECO certification.",
+    "doGood": true
   }
 }
