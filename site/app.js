@@ -1995,6 +1995,12 @@
     return fetchJson('do-good.json?v=' + BUILD).then(function (x) { DG = x; lsSet('rg.dg', x); }).catch(function () {});
   }
   function doGoodOn() { return !!(R && R.doGood && DG && DG.deeds && DG.projects); }
+  // the intro can also open with no ride open (the welcome's pill over the saved routes list), if the last ride had Do Good on
+  function dgCanIntro() {
+    if (!DG) DG = lsGet('rg.dg', null);
+    if (!DG || !DG.deeds || !DG.projects) return false;
+    return R ? !!R.doGood : !!lsGet('rg.doGood', false);
+  }
   function applyDoGood() {
     var on = doGoodOn();
     lsSet('rg.doGood', on);   // the opening shows its Do Good pill only while the last route had it on
@@ -2005,6 +2011,8 @@
   function dgIntroDue() { return doGoodOn() && !CHECK && !lsGet('rg.dgIntro', 0); }
   // what comes up once the opening screen has gone: Before you start, and the Do Good intro (see above for the order)
   function afterOpening() {
+    // no ride open yet (more than one saved ride, so the list shows): the pill still opens the intro (Ben, 6/12/2026)
+    if (!R && dgPending && !ride.active && !sheetOpen()) { dgPending = false; openDoGood(null, true); return; }
     if (!R || ride.active || sheetOpen()) { dgPending = false; return; }
     if (dgPending && doGoodOn()) { dgPending = false; openDoGood(function () { if (needNotice()) openNotice(); }, true); return; }   // from the welcome's pill: full screen (Ben, 6/12/2026)
     dgPending = false;
@@ -2022,7 +2030,8 @@
   }
   // the intro (screen 2): opened by itself once, from the Do Good buttons, and from the welcome's Do Good Noosa pill
   function openDoGood(then, full) {
-    if (!doGoodOn()) return;
+    if (!dgCanIntro()) return;
+    full = true;   // always full screen, from any Do Good button (Ben, 6/12/2026)
     lsSet('rg.dgIntro', Date.now());
     openSheet(function (b) {
       if (DG.introPhoto) {
