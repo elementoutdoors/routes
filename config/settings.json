@@ -37,13 +37,13 @@
     "scenic": 15,
     "mtb": 12,
     "gravel": 18,
-    "road": 25,
+    "road": 33,
     "hinterlandMtb": 15,
     "hinterlandGravel": 20,
     "ebike": 15,
     "bike": 13,
     "walk": 4.5,
-    "kayak": 5
+    "kayak": 10.5
   },
 
   "features": {
