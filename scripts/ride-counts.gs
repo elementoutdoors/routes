@@ -34,7 +34,7 @@ function out_(obj) {
   return ContentService.createTextOutput(typeof obj === 'string' ? obj : JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 
-var DG = { perDay: 1, perMonth: 5, monthlyCap: 300, start: '' };   // dollars; start = launch day (yyyy-MM-dd) for the tickers
+var DG = { perDay: 1, perMonth: 5, monthlyCap: 300, start: '2026-12-06' };   // dollars; start = launch day (yyyy-MM-dd) for the tickers
 var DEEDS = 'Good deeds';
 var TZ = 'Australia/Brisbane';
 
