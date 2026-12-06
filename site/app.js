@@ -2031,7 +2031,7 @@
       dgHead(b, tu('Leave Noosa better than you found it'), true);
       b.appendChild(el('p', { text: tu('That\'s the heart of regenerative tourism: the operators and everyone visiting leave a place better than they found it.') }));
       var names = DG.projects.filter(function (p) { return p.on !== false; }).map(function (p) { return tc(p.name); });
-      b.appendChild(el('p', { text: fmt(tu('Our part: do a good deed on your ride and we give $1 to a Noosa conservation project. You choose: {projects} (Noosa Landcare).'), { projects: names.join(' ' + tu('or') + ' ') }) }));
+      b.appendChild(el('p', { text: fmt(tu('Our part on self-guided rides: do a good deed on your ride and we give $1 to a Noosa conservation project. You choose: {projects} (Noosa Landcare).'), { projects: names.join(' ' + tu('or') + ' ') }) }));
       var steps = el('ol', { class: 'dg-steps' });
       [[tu('Do something good on your ride.'), tu('Pick up rubbish, clear a path, report injured wildlife.')],
        [tu('At the finish, tap "I did a good deed".'), tu('It shows once you\'ve ridden the route.')],
@@ -2053,7 +2053,8 @@
     openSheet(function (b) {
       dgHead(b, tu('How Do Good Noosa works'));
       var ul = el('ul', { class: 'dg-list' });
-      [fmt(tu('We give ${d} for one good deed a day per rider, up to ${m} a month per rider.'), { d: DG.perRiderDay, m: DG.perRiderMonth }),
+      [tu('Do Good Noosa is for our self-guided tours that use this Ride Guide. Our guided tours already give $1 to Noosa Landcare for every guest.'),
+       fmt(tu('We give ${d} for one good deed a day per rider, up to ${m} a month per rider.'), { d: DG.perRiderDay, m: DG.perRiderMonth }),
        fmt(tu('We give up to ${c} a month in total. After that, good deeds still count, and donations start again on the 1st.'), { c: DG.monthlyCap }),
        tu('Good deeds are counted at the end of a ride, on the finish card, for 2 hours after you finish.'),
        tu('The good deed needs to be in Noosa. When you tap, the app checks you are in Noosa Shire. It doesn\'t keep where you were.'),
