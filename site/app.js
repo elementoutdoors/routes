@@ -2614,11 +2614,13 @@
       b.appendChild(el('p', { text: tu('Please check these now so you don\'t get lost.') }));
       var ol = el('ol', { class: 'notice-list' }), doneList = [];
       // how: steps tucked behind a small "How?" link (open from the start when bad); bad: the phone told us it needs fixing
-      function item(head, text, how, extra, bad) {
+      function item(head, text, how, extra, bad, open) {
         var li = el('li', bad ? { class: 'bad' } : {});
         li.appendChild(el('div', { class: 'ni-head', text: head }));
         li.appendChild(el('div', { class: 'ni-text', text: text }));
-        if (how) {
+        if (how && open) {   // steps always shown, no How? button (Ben, 6/12/2026: home screen steps)
+          li.appendChild(Array.isArray(how) ? stepsList(how, 'ni-how ni-steps') : el('div', { class: 'ni-how', text: how }));
+        } else if (how) {
           var hb = el('button', { class: 'ni-howbtn', type: 'button', text: tu('How?'), 'aria-expanded': String(!!bad) });
           var hd = Array.isArray(how) ? stepsList(how, 'ni-how ni-steps') : el('div', { class: 'ni-how', text: how });
           if (!bad) hd.hidden = true;
@@ -2640,7 +2642,7 @@
           var ins = el('button', { class: 'btn outline small ni-btn', type: 'button', text: tu('Add to my home screen') });
           ins.addEventListener('click', function () { installEvt.prompt(); installEvt = null; ins.remove(); });
           li.appendChild(ins);
-        });
+        }, false, true);
       // 3. location
       if (st.loc === 'granted') doneList.push(tu('Location is on'));
       else if (st.loc === 'denied') item(tu('Location is blocked for this page'), tu('The map can\'t guide you without it. Follow these steps, then reload this page.'), locSteps(), null, true);
