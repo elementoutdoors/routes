@@ -2285,7 +2285,7 @@
       b.appendChild(el('h3', { class: 'dg-h3', text: tu('One small ask: let others know') }));
       b.appendChild(el('p', { text: tu('Your post is ready to go. Share it on Instagram so more visitors join in.') }));
       var pv = el('div', { class: 'dg-preview' });
-      var ph = dgShuffled()[0];
+      dgOrder = null; var ph = dgShuffled()[0];   // a fresh random order every time, not once per app load (Ben, 6/12/2026)
       if (ph) { var pi = el('div', { class: 'dg-pv-ph' }); pi.style.backgroundImage = 'url("' + ph.thumb + '")'; pv.appendChild(pi); }
       var pt = el('div', { class: 'dg-pv-t' });
       pt.appendChild(el('div', { text: '"…' + dgCaptionBody(f).replace(/^.*?(On my ride)/, '$1') + '"' }));
@@ -2417,6 +2417,7 @@
   function dgShare(f, first) {
     if (!f.done) return;
     dgBadgeLoad(); dgFonts();
+    if (!first) dgOrder = null;
     var photos = dgShuffled(), sel = first || photos[0], story = true;
     if (first) { photos = [first].concat(photos.filter(function (p) { return p !== first; })); }
     var cap = dgCaptionBody(f), tags = dgTags(), full = cap + '\n\n' + tags;
