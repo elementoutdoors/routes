@@ -2370,7 +2370,10 @@
   }
   function dgPhotoText(f) {
     var paid = f && f.done && (f.done.status === 'paid' || f.done.status === 'offline' || f.done.status === 'test');
-    return (paid ? DG.overlayPaid : DG.overlayUnpaid) || DG.photoLine || '';
+    // only the project the rider picked, straight from the projects list, so a new partner names itself (Ben, 6/12/2026):
+    // its name, with "Noosa " in front unless the name already says Noosa
+    var p = f && f.done ? dgProject(f.done.p) : null, n = p ? p.name : 'Noosa Landcare';
+    return fmt((paid ? DG.overlayPaid : DG.overlayUnpaid) || DG.photoLine || '', { project: /noosa/i.test(n) ? n : 'Noosa ' + n });
   }
   function dgCompose(src, story, cb, line, handle) {
     var W = 1080, H = story ? 1920 : 1350;
