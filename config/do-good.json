@@ -1,5 +1,5 @@
 {
- "_help": "Do Good Noosa in the Ride Guide (Ben, 6/12/2026). Shown only on rides with the Do Good switch on (Ride Desk Features, or features.doGood in config/settings.json). The build writes this file, with the Noosa boundary, to the site as do-good.json. perRiderDay, perRiderMonth and monthlyCap are dollars; windowHours is how long after the finish the good deed button stays open; payEveryMonths is how often each project is paid. A photo with licensed:false is left out of the share screen until its licence is confirmed (the Noosa Heads and National Park shots credited Escape Video and Jesse Lindemann). hashtags and handles go at the end of the caption; brandHandles follows the ride's brand.",
+ "_help": "Do Good Noosa in the Ride Guide (Ben, 6/12/2026). Shown only on rides with the Do Good switch on (Ride Desk Features, or features.doGood in config/settings.json). The build writes this file, with the Noosa boundary, to the site as do-good.json. perRiderDay, perRiderMonth and monthlyCap are dollars; windowHours is how long after the finish the good deed button stays open; payEveryMonths is how often each project is paid. A photo with licensed:false is left out of the share screen. The Noosa Heads and National Park shots credited Escape Video and Jesse Lindemann are licensed through VSC (Ben, 6/12/2026). hashtags and handles go at the end of the caption; brandHandles follows the ride's brand.",
  "start": "",
  "perRiderDay": 1,
  "perRiderMonth": 5,
@@ -83,7 +83,7 @@
  ],
  "brandHandles": {
   "beo": "@byearthandocean",
-  "bikeon": "@bikeonnoosa"
+  "bikeon": "@bikeon_noosa_hiretours"
  },
  "photos": [
   {
@@ -413,24 +413,21 @@
    "src": "assets/dogood/photos/47.jpg",
    "thumb": "assets/dogood/photos/t47.jpg",
    "name": "Pastel sky over the eastern beaches",
-   "library": "2716-wl-L8BM2SM5FKOQKEPK9C76R4K5CO.jpg",
-   "licensed": false
+   "library": "2716-wl-L8BM2SM5FKOQKEPK9C76R4K5CO.jpg"
   },
   {
    "id": "48",
    "src": "assets/dogood/photos/48.jpg",
    "thumb": "assets/dogood/photos/t48.jpg",
    "name": "Main Beach shallows",
-   "library": "2716-wl-b1f8c1d6-a239-444c-93eb-67cc025ac8a0.jpg",
-   "licensed": false
+   "library": "2716-wl-b1f8c1d6-a239-444c-93eb-67cc025ac8a0.jpg"
   },
   {
    "id": "49",
    "src": "assets/dogood/photos/49.jpg",
    "thumb": "assets/dogood/photos/t49.jpg",
    "name": "Clear shallows below the headland",
-   "library": "2716-wl-f0edd8d3-0603-455d-be8f-00617313e625.jpg",
-   "licensed": false
+   "library": "2716-wl-f0edd8d3-0603-455d-be8f-00617313e625.jpg"
   },
   {
    "id": "50",
@@ -438,8 +435,7 @@
    "thumb": "assets/dogood/photos/t50.jpg",
    "name": "Little Cove through the pandanus",
    "library": "Little_Cove_Noosa_Jesse_Lindemann_2.jpg",
-   "credit": "Jesse Lindemann",
-   "licensed": false
+   "credit": "Jesse Lindemann"
   },
   {
    "id": "51",
@@ -447,8 +443,7 @@
    "thumb": "assets/dogood/photos/t51.jpg",
    "name": "Main Beach and Noosa Heads from the air",
    "library": "Noosa_Heads_Escape_Video_19.jpg",
-   "credit": "Escape Video",
-   "licensed": false
+   "credit": "Escape Video"
   },
   {
    "id": "52",
@@ -456,8 +451,7 @@
    "thumb": "assets/dogood/photos/t52.jpg",
    "name": "Surfers below the National Park",
    "library": "Noosa_Heads_Escape_Video_19.jpg",
-   "credit": "Escape Video",
-   "licensed": false
+   "credit": "Escape Video"
   },
   {
    "id": "53",
@@ -465,8 +459,7 @@
    "thumb": "assets/dogood/photos/t53.jpg",
    "name": "Main Beach boardwalk, pandanus and sun",
    "library": "Noosa_Heads_Main_Beach_Jesse_Lindemann.jpg",
-   "credit": "Jesse Lindemann",
-   "licensed": false
+   "credit": "Jesse Lindemann"
   },
   {
    "id": "54",
@@ -474,8 +467,7 @@
    "thumb": "assets/dogood/photos/t54.jpg",
    "name": "Noosa River mouth sand flats",
    "library": "Noosa_Heads_drone_Jesse_Lindemann_2.jpg",
-   "credit": "Jesse Lindemann",
-   "licensed": false
+   "credit": "Jesse Lindemann"
   },
   {
    "id": "55",
@@ -483,8 +475,7 @@
    "thumb": "assets/dogood/photos/t55.jpg",
    "name": "Noosa Heads, Main Beach and the groyne",
    "library": "Noosa_Heads_drone_Jesse_Lindemann_2.jpg",
-   "credit": "Jesse Lindemann",
-   "licensed": false
+   "credit": "Jesse Lindemann"
   },
   {
    "id": "56",
@@ -492,8 +483,7 @@
    "thumb": "assets/dogood/photos/t56.jpg",
    "name": "Surfer on the National Park beach",
    "library": "Noosa_National_Park_Escape_Video_16.jpg",
-   "credit": "Escape Video",
-   "licensed": false
+   "credit": "Escape Video"
   },
   {
    "id": "57",
@@ -501,8 +491,7 @@
    "thumb": "assets/dogood/photos/t57.jpg",
    "name": "Surf through the pandanus",
    "library": "Noosa_National_Park_Escape_Video_16.jpg",
-   "credit": "Escape Video",
-   "licensed": false
+   "credit": "Escape Video"
   },
   {
    "id": "58",
@@ -510,8 +499,7 @@
    "thumb": "assets/dogood/photos/t58.jpg",
    "name": "Noosa headland from the air",
    "library": "Noosa_National_Park_Escape_Video_16.jpg",
-   "credit": "Escape Video",
-   "licensed": false
+   "credit": "Escape Video"
   },
   {
    "id": "59",
@@ -519,8 +507,7 @@
    "thumb": "assets/dogood/photos/t59.jpg",
    "name": "Noosa River mouth at golden hour",
    "library": "Noosa_River_drone_Escape_Video_9.jpg",
-   "credit": "Escape Video",
-   "licensed": false
+   "credit": "Escape Video"
   }
  ]
 }
