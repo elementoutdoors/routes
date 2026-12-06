@@ -612,7 +612,7 @@ async function main() {
 
     // offers always come from config/offers.json, even when the route itself is the last good copy
     route.offers = offersFor(route.track, entry.slug, couponMetres(entry));
-    route.doGood = !!settings.features.doGood;
+    route.doGood = desk.doGood || !!settings.features.doGood;   // the Ride Desk's Features switch, or config/settings.json
     { const tl = toiletsFor(route.track); route.toilets = tl.list; h.toilets = tl.list.length;
       if (tl.outside) health.problems.push(`${entry.slug}: the ride goes outside the toilet map area in config/toilets.json; widen "area" and run node scripts/toilets.mjs`); }
 

@@ -20,7 +20,7 @@
 .fld{display:grid;gap:4px}
 .fld label,.fld .lbl{font:700 14px var(--display);color:var(--ink)}
 .fld small{color:var(--muted);font-size:13px}
-.ride input[type=text],.ride input[type=url],.ride select,.ride textarea{font:16px var(--body);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;width:100%;min-width:0}
+.ride input[type=text],.ride input[type=url],.ride input[type=number],.ride select,.ride textarea{font:16px var(--body);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;width:100%;min-width:0}
 .ride textarea{min-height:80px;resize:vertical;line-height:1.45}
 .ride textarea.long{min-height:170px}
 .hl4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -56,3 +56,4 @@
 .readonly .ride input,.readonly .ride textarea,.readonly .ride select,.readonly .ride .switch,.readonly .ride .brandpick,.readonly .ride .act{pointer-events:none;opacity:.7}
 .ride .act{justify-self:start}
 [hidden]{display:none!important}
+.ride input[type=number]{max-width:180px}

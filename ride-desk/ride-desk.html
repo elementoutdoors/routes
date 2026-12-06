@@ -126,7 +126,7 @@ footer{margin-top:22px;font-size:13px;color:var(--muted)}
 .fld{display:grid;gap:4px}
 .fld label,.fld .lbl{font:700 14px var(--display);color:var(--ink)}
 .fld small{color:var(--muted);font-size:13px}
-.ride input[type=text],.ride input[type=url],.ride select,.ride textarea{font:16px var(--body);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;width:100%;min-width:0}
+.ride input[type=text],.ride input[type=url],.ride input[type=number],.ride select,.ride textarea{font:16px var(--body);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;width:100%;min-width:0}
 .ride textarea{min-height:80px;resize:vertical;line-height:1.45}
 .ride textarea.long{min-height:170px}
 .hl4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -162,6 +162,7 @@ footer{margin-top:22px;font-size:13px;color:var(--muted)}
 .readonly .ride input,.readonly .ride textarea,.readonly .ride select,.readonly .ride .switch,.readonly .ride .brandpick,.readonly .ride .act{pointer-events:none;opacity:.7}
 .ride .act{justify-self:start}
 [hidden]{display:none!important}
+.ride input[type=number]{max-width:180px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Source+Sans+3:wght@400;600&display=swap">
 
@@ -260,6 +261,9 @@ footer{margin-top:22px;font-size:13px;color:var(--muted)}
         hear: function (v) { return "Through Lake Country (115.7 km) shows as " + rideTime(115.7, v) + "."; } },
       { k: "walk", label: "Walking", help: "", min: 1, max: 10, step: 0.5, rec: 4.5, unit: "km/h", hear: function (v) { return "5 km shows as " + rideTime(5, v) + "."; } },
       { k: "kayak", label: "Kayak", help: "For paddle routes when they are added.", min: 1, max: 15, step: 0.5, rec: 5, unit: "km/h", hear: function (v) { return "8 km shows as " + rideTime(8, v) + "."; } }
+    ]},
+    { id: "features", title: "Features", intro: "Whole features in the Ride Guide, for every ride.", items: [
+      { k: "doGood", label: "Do Good Noosa buttons", help: "On: the green Do Good Noosa button shows on every ride page, the riding bar and the opening screen, with its short explanation. Off: it is hidden everywhere. Off until the program is settled.", toggle: true, rec: false }
     ]}
   ];
 
@@ -349,6 +353,7 @@ footer{margin-top:22px;font-size:13px;color:var(--muted)}
     var hl = Array.isArray(c.highlights) ? c.highlights : []; o.highlights = [0, 1, 2, 3].map(function (i) { return typeof hl[i] === "string" ? hl[i] : ""; });
     var p = c.photo && typeof c.photo === "object" ? c.photo : {}, src = ["website", "upload", "link", "ride"].indexOf(p.source) >= 0 ? p.source : "website";
     o.photo = { source: src }; if (src === "upload") o.photo.asset = p.asset || ""; if (src === "link" || src === "ride") o.photo.url = p.url || "";
+    var cm = Number(c.couponMetres); if (c.couponMetres !== undefined && c.couponMetres !== "" && isFinite(cm) && cm >= 20 && cm <= 2000) o.couponMetres = Math.round(cm);
     var s = c.staff || {}; o.staff = {}; STAFF.forEach(function (k) { o.staff[k] = typeof s[k] === "string" ? s[k] : ""; });
     return o;
   }
@@ -468,6 +473,14 @@ footer{margin-top:22px;font-size:13px;color:var(--muted)}
     field(body, "Type", "Sets the riding speed behind its riding time (speeds are under Riding time estimates below).", c.type, function (v) { c.type = v; refresh(); }, "select", id + "-type", [["", "Choose a type"]].concat(TYPES));
     switchRow(body, "Point of interest stories on by default", "On: riders hear each point of interest as they reach it. Off: points of interest stay on the map but are not announced.", function () { return c.stories; }, function (v) { c.stories = v; }, id + "-stories");
     // GPX switch removed 16/11/2026 (Ben): every ride has the download.
+    // coupon distance (Ben, 5-6/12/2026): food and drink partners show on this ride only within this distance of the route.
+    // Empty = 100 m. Land and Sea Brewery shows on every ride whatever this says.
+    var cmIn = field(body, "Coupon distance (metres)", "Food and drink coupons show on this ride only for partners within this distance of the route. Leave empty for 100 m. Use more for one way hinterland rides. Land and Sea Brewery shows on every ride. 20 to 2000.",
+      c.couponMetres !== undefined ? String(c.couponMetres) : "", function (v) {
+        var n = Number(v); if (v === "" || !isFinite(n)) delete c.couponMetres; else c.couponMetres = n;
+        cmIn.setCustomValidity(v !== "" && (!isFinite(n) || n < 20 || n > 2000) ? "Between 20 and 2000" : ""); refresh();
+      }, "number", id + "-couponMetres");
+    cmIn.min = 20; cmIn.max = 2000; cmIn.step = 10; cmIn.placeholder = "100";
 
     body.appendChild(el("h3", null, "Ride description"));
     field(body, "Ride description", "The ride's story everywhere: its Ride Guide page, its ride sheet and the EO Crew manual. This is the master now; the description in Ride with GPS is no longer used.", c.description, function (v) { c.description = v; refresh(); }, "long", id + "-description");
@@ -799,6 +812,7 @@ footer{margin-top:22px;font-size:13px;color:var(--muted)}
         e.highlights = e.highlights.map(function (h) { return h.trim(); }); STAFF.forEach(function (k) { e.staff[k] = e.staff[k].trim(); });
         if (e.photo.url) e.photo.url = e.photo.url.trim();
         e.status = "ready";
+        if (e.couponMetres === undefined) e.couponMetres = null;   // clearing the field goes back to 100 m (null is ignored by the build)
         var doc = Object.assign({}, savedCards[slug] || {}, e, { rev: rev, savedAt: at });
         return db.doc("rides/" + slug).set(doc);
       });

@@ -152,7 +152,7 @@ export function loadDesk(root, keySalt) {
     return Object.assign({}, c, { slug, rwgps: Number(r.rwgps), rev: r.rev || 1, activity: r.activity || defaultActivity(c.type), active: c.live,
       websitePage: r.websitePage || null, found: r.found || null, rwgpsName: r.rwgpsName || '', photoFile: r.photo && r.photo.file || null });
   });
-  return { entries, staff, privacy, sealedOk, problems, deskRev: pubFile.deskRev || 0, buildPub: bk && bk.pub, deskPub: keys.desk || null };
+  return { entries, staff, privacy, sealedOk, problems, deskRev: pubFile.deskRev || 0, doGood: pubFile.doGood === true, buildPub: bk && bk.pub, deskPub: keys.desk || null };
 }
 
 // ---------- the settings task's side ----------
@@ -207,11 +207,15 @@ async function apply(dbDir, assetsDir) {
     const next = {};   // always the same key order, so an unchanged card never rewrites the file
     for (const k of CLAUDE_FIELDS) if (keep[k] !== undefined) next[k] = keep[k];
     for (const k of PUBLIC_FIELDS) next[k] = pub[k];
+    if (pub.couponMetres !== undefined) next.couponMetres = pub.couponMetres;   // only when set; 100 m otherwise (Ben, 5-6/12/2026)
     if (!old || canonDeep(old) !== canonDeep(next)) { if (old) report.changed.push(slug); file.rides[slug] = next; }
     staff[slug] = cleanStaff(card);
   }
   // rides on the desk that were removed from the page's data are kept (never deleted here); a ride is switched off instead
   for (const slug of Object.keys(file.rides)) if (!cards[slug]) report.problems.push(`card ${slug} is in ${PUBLIC_FILE} but not on the Ride Desk; left as it is`);
+  // Do Good Noosa switch (Ben, 6/12/2026): one switch for every ride, under Features on the Ride Desk (settings/current)
+  const current = dbDocs(dbDir, 'settings').current;   // left as it is when the saved settings were not listed
+  if (current) { const dg = !!(current.features && current.features.doGood === true); if (file.doGood !== dg) { file.doGood = dg; report.doGood = dg; } }
   const deskRev = Math.max(0, ...Object.values(cards).map(c => Number(c.rev) || 0));
   if (deskRev > (file.deskRev || 0)) file.deskRev = deskRev;
   if (JSON.stringify(file) !== before) { file.updated = new Date().toISOString(); writeJson(PUBLIC_FILE, file); report.wrotePublic = true; }
