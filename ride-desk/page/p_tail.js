@@ -54,6 +54,7 @@
         e.highlights = e.highlights.map(function (h) { return h.trim(); }); STAFF.forEach(function (k) { e.staff[k] = e.staff[k].trim(); });
         if (e.photo.url) e.photo.url = e.photo.url.trim();
         e.status = "ready";
+        if (e.couponMetres === undefined) e.couponMetres = null;   // clearing the field goes back to 100 m (null is ignored by the build)
         var doc = Object.assign({}, savedCards[slug] || {}, e, { rev: rev, savedAt: at });
         return db.doc("rides/" + slug).set(doc);
       });

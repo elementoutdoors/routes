@@ -48,5 +48,8 @@
         hear: function (v) { return "Through Lake Country (115.7 km) shows as " + rideTime(115.7, v) + "."; } },
       { k: "walk", label: "Walking", help: "", min: 1, max: 10, step: 0.5, rec: 4.5, unit: "km/h", hear: function (v) { return "5 km shows as " + rideTime(5, v) + "."; } },
       { k: "kayak", label: "Kayak", help: "For paddle routes when they are added.", min: 1, max: 15, step: 0.5, rec: 5, unit: "km/h", hear: function (v) { return "8 km shows as " + rideTime(8, v) + "."; } }
+    ]},
+    { id: "features", title: "Features", intro: "Whole features in the Ride Guide, for every ride.", items: [
+      { k: "doGood", label: "Do Good Noosa buttons", help: "On: the green Do Good Noosa button shows on every ride page, the riding bar and the opening screen, with its short explanation. Off: it is hidden everywhere. Off until the program is settled.", toggle: true, rec: false }
     ]}
   ];

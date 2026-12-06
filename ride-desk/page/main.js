@@ -27,6 +27,7 @@
     var hl = Array.isArray(c.highlights) ? c.highlights : []; o.highlights = [0, 1, 2, 3].map(function (i) { return typeof hl[i] === "string" ? hl[i] : ""; });
     var p = c.photo && typeof c.photo === "object" ? c.photo : {}, src = ["website", "upload", "link", "ride"].indexOf(p.source) >= 0 ? p.source : "website";
     o.photo = { source: src }; if (src === "upload") o.photo.asset = p.asset || ""; if (src === "link" || src === "ride") o.photo.url = p.url || "";
+    var cm = Number(c.couponMetres); if (c.couponMetres !== undefined && c.couponMetres !== "" && isFinite(cm) && cm >= 20 && cm <= 2000) o.couponMetres = Math.round(cm);
     var s = c.staff || {}; o.staff = {}; STAFF.forEach(function (k) { o.staff[k] = typeof s[k] === "string" ? s[k] : ""; });
     return o;
   }
@@ -146,6 +147,14 @@
     field(body, "Type", "Sets the riding speed behind its riding time (speeds are under Riding time estimates below).", c.type, function (v) { c.type = v; refresh(); }, "select", id + "-type", [["", "Choose a type"]].concat(TYPES));
     switchRow(body, "Point of interest stories on by default", "On: riders hear each point of interest as they reach it. Off: points of interest stay on the map but are not announced.", function () { return c.stories; }, function (v) { c.stories = v; }, id + "-stories");
     // GPX switch removed 16/11/2026 (Ben): every ride has the download.
+    // coupon distance (Ben, 5-6/12/2026): food and drink partners show on this ride only within this distance of the route.
+    // Empty = 100 m. Land and Sea Brewery shows on every ride whatever this says.
+    var cmIn = field(body, "Coupon distance (metres)", "Food and drink coupons show on this ride only for partners within this distance of the route. Leave empty for 100 m. Use more for one way hinterland rides. Land and Sea Brewery shows on every ride. 20 to 2000.",
+      c.couponMetres !== undefined ? String(c.couponMetres) : "", function (v) {
+        var n = Number(v); if (v === "" || !isFinite(n)) delete c.couponMetres; else c.couponMetres = n;
+        cmIn.setCustomValidity(v !== "" && (!isFinite(n) || n < 20 || n > 2000) ? "Between 20 and 2000" : ""); refresh();
+      }, "number", id + "-couponMetres");
+    cmIn.min = 20; cmIn.max = 2000; cmIn.step = 10; cmIn.placeholder = "100";
 
     body.appendChild(el("h3", null, "Ride description"));
     field(body, "Ride description", "The ride's story everywhere: its Ride Guide page, its ride sheet and the EO Crew manual. This is the master now; the description in Ride with GPS is no longer used.", c.description, function (v) { c.description = v; refresh(); }, "long", id + "-description");
