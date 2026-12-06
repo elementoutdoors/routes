@@ -333,6 +333,9 @@
     check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
     routes: '<path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>'
   };
+  // the Do Good Noosa heart leaf (Ben's logo, 6/12/2026), drawn like the logo files: the leaf with its veins cut out
+  var dgLeafN = 0;
+  function dgLeaf() { var m = 'dgl' + (++dgLeafN); return '<svg viewBox="0 0 48 48" aria-hidden="true" class="dg-leaf"><mask id="' + m + '" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48"><path d="M24 38C13 31 5.5 24 6 15.5C6.5 9 12.5 6 18 8C21 9 23 11 24 13.5C25 11 27 9 30 8C35.5 6 41.5 9 42 15.5C42.5 24 35 31 24 38Z" fill="#fff"/><path d="M24 36V15" stroke="#000" stroke-width="2" stroke-linecap="round"/><path d="M24 22L16.5 16M24 22L31.5 16M24 29L16 23.5M24 29L32 23.5" stroke="#000" stroke-width="1.7" stroke-linecap="round"/><path d="M24 38C24 42 22.5 44.5 19 45.5" stroke="#fff" stroke-width="2.8" stroke-linecap="round" fill="none"/></mask><rect width="48" height="48" style="fill:currentColor;stroke:none" mask="url(#' + m + ')"/></svg>'; }
   function svg(name, cls) { return '<svg viewBox="0 0 24 24" aria-hidden="true"' + (cls ? ' class="' + cls + '"' : '') + '>' + (IC[name] || IC.info) + '</svg>'; }
   function cueIcon(t) { return IC[t] ? t : (t === 'generic' ? 'generic' : 'straight'); }
 
@@ -2009,8 +2012,9 @@
   function dgBrandName() { return (R && R.brand && R.brand.name) || 'Element Outdoors'; }
   function dgProject(id) { return (DG.projects || []).filter(function (p) { return p.id === id; })[0] || DG.projects[0]; }
   function dgDeed(id) { return (DG.deeds || []).filter(function (d) { return d.id === id; })[0] || DG.deeds[0]; }
-  function dgHead(b, title) {
-    b.appendChild(el('div', { class: 'kicker dg-k', text: tu('Do Good Noosa') }));
+  function dgHead(b, title, logo) {
+    if (logo) b.appendChild(el('img', { class: 'dg-logo', src: 'assets/dogood/logo/tile.svg', alt: 'Do Good Noosa' }));   // the logo in place of the small heading (Ben, 6/12/2026)
+    else b.appendChild(el('div', { class: 'kicker dg-k', text: tu('Do Good Noosa') }));
     b.appendChild(el('h2', { id: 'sheet-title', text: title }));
   }
   // the intro (screen 2): opened by itself once, from the Do Good buttons, and from the welcome's Do Good Noosa pill
@@ -2024,7 +2028,7 @@
         h.appendChild(im); h.appendChild(el('span', { class: 'dg-line', text: DG.photoLine || '' }));
         b.appendChild(h);
       }
-      dgHead(b, tu('Leave Noosa better than you found it'));
+      dgHead(b, tu('Leave Noosa better than you found it'), true);
       b.appendChild(el('p', { text: tu('That\'s the heart of regenerative tourism: the operators and everyone visiting leave a place better than they found it.') }));
       var names = DG.projects.filter(function (p) { return p.on !== false; }).map(function (p) { return tc(p.name); });
       b.appendChild(el('p', { text: fmt(tu('Our part: do a good deed on your ride and we give $1 to a Noosa conservation project. You choose: {projects} (Noosa Landcare).'), { projects: names.join(' ' + tu('or') + ' ') }) }));
@@ -2083,21 +2087,21 @@
     if (!doGoodOn() || ((CHECK || ride.sim) && !ride.dgTest)) return;
     var f = dgFinishRec(true);
     var box = el('div', { class: 'dg-card' });
-    var top = el('div', { class: 'dg-card-top' }, '<span class="dg-mark">' + svg('leaf') + '</span>');
+    var top = el('div', { class: 'dg-card-top' }, '<span class="dg-mark">' + dgLeaf() + '</span>');
     var tt = el('div'); tt.appendChild(el('div', { class: 'dg-card-k', text: tu('Do Good Noosa') }));
     box.appendChild(top); top.appendChild(tt);
     if (f.test) box.appendChild(el('p', { class: 'dg-test', text: tu('Staff test drive: nothing is counted. Instagram sharing works for real.') }));
     if (f.done) {
       tt.appendChild(el('div', { class: 'dg-card-t', text: tu('Good deed counted. Thank you!') }));
       box.appendChild(el('p', { text: f.done.status === 'paid' ? fmt(tu('{brand} is giving $1 to {project} because of you.'), { brand: dgBrandName(), project: tc(dgProject(f.done.p).name) }) : tu('Every good deed counts. Thank you for leaving Noosa a little better.') }));
-      var sh = el('button', { class: 'btn full dg-light', type: 'button' }, svg('leaf') + '<span></span>');
+      var sh = el('button', { class: 'btn full dg-light', type: 'button' }, dgLeaf() + '<span></span>');
       sh.querySelector('span').textContent = tu('Share my good deed');
       sh.addEventListener('click', function () { dgShare(f); });
       box.appendChild(sh);
     } else if (dgWindowOpen(f)) {
       tt.appendChild(el('div', { class: 'dg-card-t', text: tu('Did a good deed on your ride? We\'ll give $1') }));
       box.appendChild(el('p', { text: tu('Picked up rubbish, cleared a path, reported injured wildlife? Tell us and we give $1 to a Noosa Landcare project.') }));
-      var go = el('button', { class: 'btn full dg-light', type: 'button' }, svg('leaf') + '<span></span>');
+      var go = el('button', { class: 'btn full dg-light', type: 'button' }, dgLeaf() + '<span></span>');
       go.querySelector('span').textContent = tu('I did a good deed');
       go.addEventListener('click', function () { dgPick(f); });
       box.appendChild(go);
@@ -2272,7 +2276,7 @@
       pt.appendChild(el('small', { text: tu('Change the photo on the next screen.') }));
       pv.appendChild(pt); b.appendChild(pv);
       var acts = el('div', { class: 'sheet-actions' });
-      var sh = el('button', { class: 'btn full dg-btn', type: 'button' }, svg('leaf') + '<span></span>');
+      var sh = el('button', { class: 'btn full dg-btn', type: 'button' }, dgLeaf() + '<span></span>');
       sh.querySelector('span').textContent = tu('Share to Instagram');
       sh.addEventListener('click', function () { dgShare(f, ph); });
       var dn = el('button', { class: 'btn full plain', type: 'button', text: tu('Done') });
@@ -2312,6 +2316,17 @@
     if (!dgOrder) { dgOrder = (DG.photos || []).slice(); for (var i = dgOrder.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = dgOrder[i]; dgOrder[i] = dgOrder[j]; dgOrder[j] = x; } }
     return dgOrder;
   }
+  // the heart leaf for the share image: white leaf, veins cut out (Ben's logo, 6/12/2026)
+  function dgLeafCanvas(px) {
+    var c = document.createElement('canvas'); c.width = c.height = px * 2; var g = c.getContext('2d'); g.scale(px * 2 / 48, px * 2 / 48);
+    g.fillStyle = '#fff'; g.fill(new Path2D('M24 38C13 31 5.5 24 6 15.5C6.5 9 12.5 6 18 8C21 9 23 11 24 13.5C25 11 27 9 30 8C35.5 6 41.5 9 42 15.5C42.5 24 35 31 24 38Z'));
+    g.strokeStyle = '#fff'; g.lineCap = 'round'; g.lineWidth = 2.8; g.stroke(new Path2D('M24 38C24 42 22.5 44.5 19 45.5'));
+    g.globalCompositeOperation = 'destination-out'; g.lineWidth = 2; g.stroke(new Path2D('M24 36V15'));
+    g.lineWidth = 1.7; g.stroke(new Path2D('M24 22L16.5 16M24 22L31.5 16M24 29L16 23.5M24 29L32 23.5'));
+    return c;
+  }
+  var dgBadge = null;
+  function dgBadgeLoad() { if (!dgBadge) { dgBadge = new Image(); dgBadge.src = 'assets/dogood/logo/badge-white.png'; } }
   // draw the share image: the photo filling the frame, and the small "Tourism that gives back · Noosa" pill
   function dgCompose(src, story, cb) {
     var W = 1080, H = story ? 1920 : 1350;
@@ -2325,9 +2340,13 @@
       g.fillStyle = 'rgba(0,0,0,.42)'; g.beginPath();
       if (g.roundRect) g.roundRect(x, y, pw, ph, 30); else g.rect(x, y, pw, ph);
       g.fill();
-      g.strokeStyle = '#fff'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath();   // the leaf
-      g.moveTo(x + 26, y + 42); g.quadraticCurveTo(x + 26, y + 18, x + 52, y + 16); g.quadraticCurveTo(x + 52, y + 42, x + 26, y + 42); g.moveTo(x + 24, y + 46); g.lineTo(x + 42, y + 28); g.stroke();
+      g.drawImage(dgLeafCanvas(40), x + 18, y + 10, 40, 40);   // the Do Good Noosa heart leaf
       g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(line, x + 66, y + ph / 2 + 1);
+      // the Do Good Noosa badge, top right, clear of Instagram's own buttons on a story (Ben, 6/12/2026)
+      if (dgBadge && dgBadge.complete && dgBadge.naturalWidth) {
+        var bs = story ? 230 : 200, bx = W - bs - 40, by = story ? 250 : 40;
+        g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 18; g.drawImage(dgBadge, bx, by, bs, bs); g.restore();
+      }
       c.toBlob(function (bl) { cb(bl); }, 'image/jpeg', 0.9);
     };
     img.onerror = function () { cb(null); };
@@ -2336,6 +2355,7 @@
   // ----- 7 and 7B: share -----
   function dgShare(f, first) {
     if (!f.done) return;
+    dgBadgeLoad();
     var photos = dgShuffled(), sel = first || photos[0], own = null, story = true;
     if (first) { photos = [first].concat(photos.filter(function (p) { return p !== first; })); }
     var cap = dgCaptionBody(f), tags = dgTags();
@@ -2399,7 +2419,7 @@
       [[tu('Share with caption and hashtags'), tu('Copies both, then opens Instagram'), function () { go(cap + '\n\n' + tags); }, 'dg-btn'],
        [tu('Share with hashtags only'), tu('Copies the hashtags, you write the rest'), function () { go(tags); }, 'outline dg-out'],
        [tu('Share and write my own'), tu('Nothing copied, just opens Instagram'), function () { go(''); }, 'outline dg-out']].forEach(function (x) {
-        var bt = el('button', { class: 'btn full dg-two ' + x[3], type: 'button' }, svg('leaf'));
+        var bt = el('button', { class: 'btn full dg-two ' + x[3], type: 'button' }, dgLeaf());
         var sp = el('span'); sp.appendChild(el('b', { text: x[0] })); sp.appendChild(el('small', { text: x[1] })); bt.appendChild(sp);
         bt.addEventListener('click', x[2]); acts.appendChild(bt);
       });

@@ -647,6 +647,9 @@ body.view-route{--map-h:max(34vh,calc(100vh - 430px))}
 
 /* ---------- Do Good sheet ---------- */
 .kicker.dg-k{color:#2E7D4F}
+.dg-logo{display:block;height:46px;width:auto;margin:0 0 10px}
+.sheet-body.dg-full > .dg-logo{margin-left:max(0px,calc((100% - 600px) / 2))}
+.dg-leaf{overflow:visible}
 
 /* Your routes chip (Ben, 6/12/2026): map icon and the count, top right beside language and km; brand logo alone top left */
 .chip.routes-chip{gap:5px;padding:0 12px 0 10px;font-weight:800;font-size:15px;color:var(--primary)}
