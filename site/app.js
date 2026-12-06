@@ -2318,6 +2318,11 @@
     var h = (DG.hashtags || []).slice(), hb = (DG.brandHandles || {})[dgBrandId()];
     return h.concat(DG.handles || []).concat(hb ? [hb] : []).join(' ');
   }
+  // a story's text sticker can't take the full caption (Ben, 6/12/2026): one short line, our main hashtag and the tags
+  function dgStoryText() {
+    var hb = (DG.brandHandles || {})[dgBrandId()];
+    return [DG.storyLine || 'Did a good deed on my ride today.', (DG.storyTags || ['#DoGoodNoosa']).join(' ')].concat(DG.handles || []).concat(hb ? [hb] : []).join(' ');
+  }
   function dgCopy(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return dgCopyOld(text); });
     return Promise.resolve(dgCopyOld(text));
@@ -2430,11 +2435,11 @@
       var goB = el('button', { class: 'btn full dg-btn', type: 'button', text: tu('Share this photo') });
       goB.addEventListener('click', function () {
         if (!sel) return;
-        var copied = dgCopy(full);
+        var isStory = story, copied = dgCopy(isStory ? dgStoryText() : full);
         countTick('share', 's' + rid());
         dgCompose(sel.src, story, function (blob) {
           copied.then(function (ok) {
-            msgB.textContent = ok ? tu('Caption and hashtags copied. Pick Instagram, then paste them in.') : tu('Pick Instagram. Our hashtags are in the box above.');
+            msgB.textContent = ok ? (isStory ? tu('Short story text copied. Pick Instagram, then paste it into a text box.') : tu('Caption and hashtags copied. Pick Instagram, then paste them in.')) : tu('Pick Instagram. Our hashtags are in the box above.');
             if (!blob) return;
             var fl = new File([blob], 'do-good-noosa.jpg', { type: 'image/jpeg' });
             if (navigator.canShare && navigator.canShare({ files: [fl] })) { navigator.share({ files: [fl] }).catch(function () {}); return; }

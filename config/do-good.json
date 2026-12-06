@@ -70,6 +70,8 @@
  ],
  "caption": "Noosa's tour operators are finding small ways to make tourism give back. On my ride today I {deed}, so {brand} gave $1 to {project}.",
  "captionUnpaid": "Noosa's tour operators are finding small ways to make tourism give back. On my ride today I {deed}. Every good deed counts.",
+ "storyLine": "Did a good deed on my ride today.",
+ "storyTags": ["#DoGoodNoosa"],
  "photoLine": "Tourism that gives back · Noosa",
  "hashtags": [
   "#DoGoodNoosa",
