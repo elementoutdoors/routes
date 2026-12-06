@@ -2000,7 +2000,7 @@
   // what comes up once the opening screen has gone: Before you start, and the Do Good intro (see above for the order)
   function afterOpening() {
     if (!R || ride.active || sheetOpen()) { dgPending = false; return; }
-    if (dgPending && doGoodOn()) { dgPending = false; openDoGood(function () { if (needNotice()) openNotice(); }); return; }
+    if (dgPending && doGoodOn()) { dgPending = false; openDoGood(function () { if (needNotice()) openNotice(); }, true); return; }   // from the welcome's pill: full screen (Ben, 6/12/2026)
     dgPending = false;
     if (needNotice()) openNotice();
     else if (dgIntroDue()) openDoGood();
@@ -2014,7 +2014,7 @@
     b.appendChild(el('h2', { id: 'sheet-title', text: title }));
   }
   // the intro (screen 2): opened by itself once, from the Do Good buttons, and from the welcome's Do Good Noosa pill
-  function openDoGood(then) {
+  function openDoGood(then, full) {
     if (!doGoodOn()) return;
     lsSet('rg.dgIntro', Date.now());
     openSheet(function (b) {
@@ -2041,11 +2041,11 @@
       go.addEventListener('click', function () { closeSheet(); if (then) setTimeout(then, 250); });
       acts.appendChild(go); b.appendChild(acts);
       var c = el('button', { class: 'dg-cond', type: 'button', text: fmt(tu('${n} per rider a day, for good deeds in Noosa. Conditions'), { n: DG.perRiderDay || 1 }) });
-      c.addEventListener('click', function () { dgConditions(then); });
+      c.addEventListener('click', function () { dgConditions(then, full); });
       b.appendChild(c);
-    }, 'dogood');
+    }, full ? 'dogood dg-full' : 'dogood');
   }
-  function dgConditions(then) {
+  function dgConditions(then, full) {
     openSheet(function (b) {
       dgHead(b, tu('How Do Good Noosa works'));
       var ul = el('ul', { class: 'dg-list' });
@@ -2061,7 +2061,7 @@
       var ok = el('button', { class: 'btn full dg-btn', type: 'button', text: tu('Got it') });
       ok.addEventListener('click', function () { closeSheet(); if (then) setTimeout(then, 250); });
       acts.appendChild(ok); b.appendChild(acts);
-    }, 'dogood');
+    }, full ? 'dogood dg-full' : 'dogood');
   }
   // ----- the finish: one record per finished ride on this phone -----
   function dgFinishRec(create) {
