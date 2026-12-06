@@ -157,7 +157,7 @@ def app_screens(p):
              'Comes up first when a ride opens in a browser tab, until the rider taps the red button. Not shown from a home screen icon. The first time on a phone the button is grey for 20 seconds, counting down, so the rider reads it.',
              [(1, '#sheet-title', "Don't lose your map: the things to check before leaving the shop.", 'tl'),
               (2, '.notice-list li:nth-child(1)', 'A normal browser tab, not private or incognito.', 'tl'),
-              (3, '.notice-list li:nth-child(2)', 'Save the ride to the home screen (How? shows the steps).', 'tl'),
+              (3, '.notice-list li:nth-child(2)', 'Save the ride to the home screen, with the steps for their phone.', 'tl'),
               (4, '.notice-list li:nth-child(3)', 'Location must be on for the browser.', 'tl'),
               (5, '.notice-list li:nth-child(4)', 'Charge the phone.', 'tl'),
               (6, '.notice-ok', 'Ready in 20 seconds, counting down. After that it is live, and on later rides on this phone it is live straight away.', 'tl')])
@@ -168,6 +168,7 @@ def app_screens(p):
          "The ride's own page, opened from its QR code, link or route code.",
          [(1, '#route-wordmark', "The ride's brand: Bike On or By Earth and Ocean.", 'tl'),
           (2, '#route-lang', 'Language (nine to choose from).', 'tl'),
+          (12, '#route-back', 'Your routes: every ride saved on this phone, with how many.', 'tr'),
           (3, '#route-units', 'Kilometres or miles.', 'tr'),
           (4, '#route-name', 'Ride name.', 'tl'),
           (5, '.stats', 'Distance, climbing and riding time (time on the bike only, not stops).', 'tl'),

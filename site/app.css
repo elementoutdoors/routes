@@ -551,7 +551,7 @@ body.view-check #check-panel{display:block;position:fixed;left:0;right:0;bottom:
 .route-card-ph .rc-go svg{width:20px;height:20px}
 
 /* the ride page now has less under the map: a bigger map fills the space, and Start riding stays on the first screen */
-body.view-route{--map-h:max(34vh,calc(100vh - 480px))}
+body.view-route{--map-h:max(34vh,calc(100vh - 430px))}
 @media (min-width:700px){body.view-route{--map-h:46vh}}
 /* ---------- ride page: About link, three small buttons, Start riding, Get to the start · More ---------- */
 .route-card .about-btn{min-height:36px;padding:6px 0 0;font-size:13.5px;color:#0E7C86}
@@ -647,3 +647,8 @@ body.view-route{--map-h:max(34vh,calc(100vh - 480px))}
 
 /* ---------- Do Good sheet ---------- */
 .kicker.dg-k{color:#2E7D4F}
+
+/* Your routes chip (Ben, 6/12/2026): map icon and the count, top right beside language and km; brand logo alone top left */
+.chip.routes-chip{gap:5px;padding:0 12px 0 10px;font-weight:800;font-size:15px;color:var(--primary)}
+.chip.routes-chip svg{width:20px;height:20px;stroke-width:2.2}
+.chip.routes-chip .rc-n:empty{display:none}

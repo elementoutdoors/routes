@@ -2357,8 +2357,9 @@
     // Your routes (Ben, 9/11/2026): always shown on the route page, from the first scan, so riders know every route
     // they open is kept in one list on the phone. The icon carries the count.
     var nRoutes = Math.max(1, Object.keys(routeIndex).length);
+    // 6/12/2026 (Ben): one Your routes button, top right beside language and km: a small map and the number
     $('route-back-count').textContent = String(nRoutes);
-    $('route-library-label').textContent = fmt(tu('Your routes ({n})'), { n: nRoutes });
+    $('route-back').setAttribute('aria-label', fmt(tu('Your routes ({n})'), { n: nRoutes }));
   }
   function refreshAll() {
     applyStaticText();
@@ -2613,11 +2614,13 @@
       b.appendChild(el('p', { text: tu('Please check these now so you don\'t get lost.') }));
       var ol = el('ol', { class: 'notice-list' }), doneList = [];
       // how: steps tucked behind a small "How?" link (open from the start when bad); bad: the phone told us it needs fixing
-      function item(head, text, how, extra, bad) {
+      function item(head, text, how, extra, bad, open) {
         var li = el('li', bad ? { class: 'bad' } : {});
         li.appendChild(el('div', { class: 'ni-head', text: head }));
         li.appendChild(el('div', { class: 'ni-text', text: text }));
-        if (how) {
+        if (how && open) {   // steps always shown, no How? button (Ben, 6/12/2026: home screen steps)
+          li.appendChild(Array.isArray(how) ? stepsList(how, 'ni-how ni-steps') : el('div', { class: 'ni-how', text: how }));
+        } else if (how) {
           var hb = el('button', { class: 'ni-howbtn', type: 'button', text: tu('How?'), 'aria-expanded': String(!!bad) });
           var hd = Array.isArray(how) ? stepsList(how, 'ni-how ni-steps') : el('div', { class: 'ni-how', text: how });
           if (!bad) hd.hidden = true;
@@ -2639,7 +2642,7 @@
           var ins = el('button', { class: 'btn outline small ni-btn', type: 'button', text: tu('Add to my home screen') });
           ins.addEventListener('click', function () { installEvt.prompt(); installEvt = null; ins.remove(); });
           li.appendChild(ins);
-        });
+        }, false, true);
       // 3. location
       if (st.loc === 'granted') doneList.push(tu('Location is on'));
       else if (st.loc === 'denied') item(tu('Location is blocked for this page'), tu('The map can\'t guide you without it. Follow these steps, then reload this page.'), locSteps(), null, true);
@@ -2934,7 +2937,6 @@
     $('route-lang').addEventListener('click', openSettings);
     $('route-units').addEventListener('click', function () { S.units = S.units === 'imperial' ? 'metric' : 'imperial'; saveSettings('units'); refreshAll(); });
     $('route-back').addEventListener('click', openHome);
-    $('route-library').addEventListener('click', openHome);
     $('sheet-close').addEventListener('click', closeSheet);
     $('scrim').addEventListener('click', closeSheet);
     $('btn-voice').addEventListener('click', function () { S.voice = !S.voice; saveSettings('voice'); updateVoiceBtn(); if (!S.voice) { stopSpeech(); } else say(tu('Voice on.')); });
