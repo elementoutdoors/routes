@@ -326,6 +326,11 @@
     warn: '<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
     save: '<path d="M12 3v12M7 10l5 5 5-5"/><rect x="4" y="18" width="16" height="3" rx="1"/>',
     chev: '<path d="M9 6l6 6-6 6"/>',
+    bin: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+    wave: '<path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M12 3v5M9.5 5.5L12 8l2.5-2.5"/>',
+    path: '<path d="M9 21l1.5-18M15 21L13.5 3"/><path d="M12 7v2M12 12v2M12 17v2"/>',
+    heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
     routes: '<path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>'
   };
   function svg(name, cls) { return '<svg viewBox="0 0 24 24" aria-hidden="true"' + (cls ? ' class="' + cls + '"' : '') + '>' + (IC[name] || IC.info) + '</svg>'; }
@@ -393,6 +398,7 @@
       PHOTOS = (x && x.rides) || {}; lsSet('rg.photos', PHOTOS);
       if (document.body.classList.contains('view-home')) renderHome();
     }).catch(function () {});
+    loadDoGood();
     return fetchJson('ui.json?v=' + BUILD).then(function (u) { UI = u; lsSet('rg.ui', u); }).catch(function () {});
   }
   function storeRoute(key, data) {
@@ -1759,6 +1765,7 @@
       }
       var prev = lsGet(key, null);
       if (prev) answer(prev); else ask();
+      dgFinishBlock(b);   // Do Good Noosa: the good deed button, open for 2 hours after the finish
       if (fo.length) {
         b.appendChild(el('div', { class: 'kicker', text: tu('Before you go') }));
         fo.forEach(function (o) { b.appendChild(offerStrip(o)); });
@@ -1968,9 +1975,20 @@
       b.appendChild(el('p', { text: tc(R.description || '') }));
     });
   }
-  // ---------- Do Good Noosa (Ben, 5-6/12/2026): one green button everywhere, opening a short explanation. Built but
-  // switched off until how the program works is settled: features.doGood in config/settings.json (route.doGood). ----------
-  function doGoodOn() { return !!(R && R.doGood); }
+  // ---------- Do Good Noosa (Ben, 5-6/12/2026) ----------
+  // Switched on per ride (Ride Desk Features, or features.doGood in config/settings.json). The words, projects, photos
+  // and the Noosa boundary come from do-good.json (config/do-good.json). How it runs:
+  // - The intro pops up once per phone: straight after Before you start, or, if the rider tapped Do Good Noosa on the
+  //   welcome, first, and its Got it, let's ride then goes on to Before you start, so nobody skips it (Ben, 6/12/2026).
+  // - The good deed is only counted at the end of a ride: the button is on the finish card, open for 2 hours.
+  // - The rider picks the deed, then the project their $1 goes to. The phone checks it is inside Noosa Shire and sends
+  //   only "in Noosa: yes". The counter decides $1 or not ($1 per rider a day, $5 a month, $300 a month in total).
+  // - Thank you, then the share screen: our Noosa photos in a random order, or their own, with the caption copied.
+  var DG = lsGet('rg.dg', null), dgPending = false;
+  function loadDoGood() {
+    return fetchJson('do-good.json?v=' + BUILD).then(function (x) { DG = x; lsSet('rg.dg', x); }).catch(function () {});
+  }
+  function doGoodOn() { return !!(R && R.doGood && DG && DG.deeds && DG.projects); }
   function applyDoGood() {
     var on = doGoodOn();
     lsSet('rg.doGood', on);   // the opening shows its Do Good pill only while the last route had it on
@@ -1978,13 +1996,402 @@
     $('route-quick').classList.toggle('three', on);
     $('bottom-btns').classList.toggle('four', on);
   }
-  function openDoGood() {
+  function dgIntroDue() { return doGoodOn() && !CHECK && !lsGet('rg.dgIntro', 0); }
+  // what comes up once the opening screen has gone: Before you start, and the Do Good intro (see above for the order)
+  function afterOpening() {
+    if (!R || ride.active || sheetOpen()) { dgPending = false; return; }
+    if (dgPending && doGoodOn()) { dgPending = false; openDoGood(function () { if (needNotice()) openNotice(); }); return; }
+    dgPending = false;
+    if (needNotice()) openNotice();
+    else if (dgIntroDue()) openDoGood();
+  }
+  function dgBrandId() { return (R && R.brand && R.brand.id) || (R && R.brandId) || ''; }
+  function dgBrandName() { return (R && R.brand && R.brand.name) || 'Element Outdoors'; }
+  function dgProject(id) { return (DG.projects || []).filter(function (p) { return p.id === id; })[0] || DG.projects[0]; }
+  function dgDeed(id) { return (DG.deeds || []).filter(function (d) { return d.id === id; })[0] || DG.deeds[0]; }
+  function dgHead(b, title) {
+    b.appendChild(el('div', { class: 'kicker dg-k', text: tu('Do Good Noosa') }));
+    b.appendChild(el('h2', { id: 'sheet-title', text: title }));
+  }
+  // the intro (screen 2): opened by itself once, from the Do Good buttons, and from the welcome's Do Good Noosa pill
+  function openDoGood(then) {
+    if (!doGoodOn()) return;
+    lsSet('rg.dgIntro', Date.now());
     openSheet(function (b) {
-      b.appendChild(el('div', { class: 'kicker dg-k', text: tu('Do Good Noosa') }));
-      b.appendChild(el('h2', { id: 'sheet-title', text: tu('Do a good deed on your ride') }));
-      b.appendChild(el('p', { text: tu('Pick up some rubbish or lend a hand on your ride, and we will donate to an environmental charity too.') }));
-      b.appendChild(el('p', { class: 'note', text: tu('More details are coming soon.') }));
+      if (DG.introPhoto) {
+        var h = el('div', { class: 'dg-hero' });
+        var im = el('img', { src: DG.introPhoto, alt: '' }); im.addEventListener('error', function () { h.remove(); });
+        h.appendChild(im); h.appendChild(el('span', { class: 'dg-line', text: DG.photoLine || '' }));
+        b.appendChild(h);
+      }
+      dgHead(b, tu('Leave Noosa better than you found it'));
+      b.appendChild(el('p', { text: tu('That\'s the heart of regenerative tourism: the operators and everyone visiting leave a place better than they found it.') }));
+      var names = DG.projects.filter(function (p) { return p.on !== false; }).map(function (p) { return tc(p.name); });
+      b.appendChild(el('p', { text: fmt(tu('Our part: do a good deed on your ride and we give $1 to a Noosa conservation project. You choose: {projects} (Noosa Landcare).'), { projects: names.join(' ' + tu('or') + ' ') }) }));
+      var steps = el('ol', { class: 'dg-steps' });
+      [[tu('Do something good on your ride.'), tu('Pick up rubbish, clear a path, report injured wildlife.')],
+       [tu('At the finish, tap "I did a good deed".'), tu('It shows once you\'ve ridden the route.')],
+       [tu('We give $1.'), tu('No proof needed. You tell us, we give.')]].forEach(function (s) {
+        var li = el('li'); li.appendChild(el('b', { text: s[0] })); li.appendChild(document.createTextNode(' ' + s[1])); steps.appendChild(li);
+      });
+      b.appendChild(steps);
+      b.appendChild(el('p', { class: 'dg-ask', text: tu('All we ask is a quick share on Instagram, so more people join in.') }));
+      var acts = el('div', { class: 'sheet-actions' });
+      var go = el('button', { class: 'btn full dg-btn', type: 'button', text: tu('Got it, let\'s ride') });
+      go.addEventListener('click', function () { closeSheet(); if (then) setTimeout(then, 250); });
+      acts.appendChild(go); b.appendChild(acts);
+      var c = el('button', { class: 'dg-cond', type: 'button', text: fmt(tu('${n} per rider a day, for good deeds in Noosa. Conditions'), { n: DG.perRiderDay || 1 }) });
+      c.addEventListener('click', function () { dgConditions(then); });
+      b.appendChild(c);
+    }, 'dogood');
+  }
+  function dgConditions(then) {
+    openSheet(function (b) {
+      dgHead(b, tu('How Do Good Noosa works'));
+      var ul = el('ul', { class: 'dg-list' });
+      [fmt(tu('We give ${d} for one good deed a day per rider, up to ${m} a month per rider.'), { d: DG.perRiderDay, m: DG.perRiderMonth }),
+       fmt(tu('We give up to ${c} a month in total. After that, good deeds still count, and donations start again on the 1st.'), { c: DG.monthlyCap }),
+       tu('Good deeds are counted at the end of a ride, on the finish card, for 2 hours after you finish.'),
+       tu('The good deed needs to be in Noosa. When you tap, the app checks you are in Noosa Shire. It doesn\'t keep where you were.'),
+       fmt(tu('We add up every rider\'s $1 and pay each project every {n} months.'), { n: DG.payEveryMonths || 6 }),
+       tu('It runs on trust. No photos, no proof. You never pay anything.')].forEach(function (t) { ul.appendChild(el('li', { text: t })); });
+      b.appendChild(ul);
+      b.appendChild(el('p', { class: 'dg-safe', text: tu(DG.safety) }));
+      var acts = el('div', { class: 'sheet-actions' });
+      var ok = el('button', { class: 'btn full dg-btn', type: 'button', text: tu('Got it') });
+      ok.addEventListener('click', function () { closeSheet(); if (then) setTimeout(then, 250); });
+      acts.appendChild(ok); b.appendChild(acts);
+    }, 'dogood');
+  }
+  // ----- the finish: one record per finished ride on this phone -----
+  function dgFinishRec(create) {
+    var f = lsGet('rg.dgFinish', null);
+    if (f && R && f.s === R.slug && Date.now() - f.t < 8 * 3600 * 1000) return f;
+    if (!create) return null;
+    f = { s: R.slug, id: 'g' + rid(), t: Date.now(), b: dgBrandId() };
+    lsSet('rg.dgFinish', f);
+    return f;
+  }
+  function dgWindowOpen(f) { return f && Date.now() - f.t < (DG.windowHours || 2) * 3600 * 1000; }
+  function dgClock(t) { var d = new Date(t); var h = d.getHours(), m = d.getMinutes(); return (h % 12 || 12) + ':' + ('0' + m).slice(-2) + ' ' + (h < 12 ? 'am' : 'pm'); }
+  // the green block on the finish card (screens 3, 8 and 15)
+  function dgFinishBlock(b) {
+    if (!doGoodOn() || CHECK || ride.sim) return;
+    var f = dgFinishRec(true);
+    var box = el('div', { class: 'dg-card' });
+    var top = el('div', { class: 'dg-card-top' }, '<span class="dg-mark">' + svg('leaf') + '</span>');
+    var tt = el('div'); tt.appendChild(el('div', { class: 'dg-card-k', text: tu('Do Good Noosa') }));
+    box.appendChild(top); top.appendChild(tt);
+    if (f.done) {
+      tt.appendChild(el('div', { class: 'dg-card-t', text: tu('Good deed counted. Thank you!') }));
+      box.appendChild(el('p', { text: f.done.status === 'paid' ? fmt(tu('{brand} is giving $1 to {project} because of you.'), { brand: dgBrandName(), project: tc(dgProject(f.done.p).name) }) : tu('Every good deed counts. Thank you for leaving Noosa a little better.') }));
+      var sh = el('button', { class: 'btn full dg-light', type: 'button' }, svg('leaf') + '<span></span>');
+      sh.querySelector('span').textContent = tu('Share my good deed');
+      sh.addEventListener('click', function () { dgShare(f); });
+      box.appendChild(sh);
+    } else if (dgWindowOpen(f)) {
+      tt.appendChild(el('div', { class: 'dg-card-t', text: tu('Did a good deed on your ride? We\'ll give $1') }));
+      box.appendChild(el('p', { text: tu('Picked up rubbish, cleared a path, reported injured wildlife? Tell us and we give $1 to a Noosa Landcare project.') }));
+      var go = el('button', { class: 'btn full dg-light', type: 'button' }, svg('leaf') + '<span></span>');
+      go.querySelector('span').textContent = tu('I did a good deed');
+      go.addEventListener('click', function () { dgPick(f); });
+      box.appendChild(go);
+      var lk = el('button', { class: 'dg-link', type: 'button', text: fmt(tu('For this ride, until {time}. How it works'), { time: dgClock(f.t + (DG.windowHours || 2) * 3600 * 1000) }) });
+      lk.addEventListener('click', function () { dgConditions(function () { openFinishAgain(); }); });
+      box.appendChild(lk);
+    } else {
+      tt.appendChild(el('div', { class: 'dg-card-t', text: tu('Good deeds count at the end of a ride') }));
+      box.appendChild(el('p', { text: tu('The good deed button is open for 2 hours after you finish. Ride with us again and it will be here at the finish.') }));
+    }
+    b.appendChild(box);
+  }
+  function openFinishAgain() { var fs = R.stops.filter(function (s) { return s.kind === 'finish'; })[0]; openFinish(fs); }
+  // ----- screen 4: what good did you do? -----
+  function dgPick(f) {
+    var chosen = null, note = '';
+    openSheet(function (b) {
+      dgHead(b, tu('What good did you do?'));
+      b.appendChild(el('p', { text: tu('No proof needed. We trust you. Pick the closest one.') }));
+      var list = el('div', { class: 'dg-opts', role: 'radiogroup' });
+      var next = el('button', { class: 'btn full dg-btn', type: 'button', text: tu('Next'), disabled: 'disabled' });
+      var noteBox = el('input', { class: 'dg-note', type: 'text', maxlength: '80', placeholder: tu('Tell us in a few words (optional)'), 'aria-label': tu('Tell us in a few words (optional)') });
+      noteBox.hidden = true;
+      DG.deeds.forEach(function (d) {
+        var o = el('button', { class: 'dg-opt', type: 'button', role: 'radio', 'aria-checked': 'false' }, svg(d.icon || 'leaf'));
+        var tx = el('span', { class: 'dg-opt-t' }); tx.appendChild(el('b', { text: tu(d.label) })); tx.appendChild(el('small', { text: tu(d.sub) }));
+        o.appendChild(tx); o.appendChild(el('span', { class: 'dg-tick' }, svg('check')));
+        o.addEventListener('click', function () {
+          chosen = d.id;
+          Array.prototype.forEach.call(list.children, function (n) { n.setAttribute('aria-checked', String(n === o)); });
+          noteBox.hidden = !d.note; next.removeAttribute('disabled');
+          if (d.note) setTimeout(function () { noteBox.focus(); }, 50);
+        });
+        list.appendChild(o);
+      });
+      b.appendChild(list); b.appendChild(noteBox);
+      var safe = el('p', { class: 'dg-safe' });
+      safe.appendChild(document.createTextNode(tu(DG.safety) + ' '));
+      if (DG.wildlifeHref) { var call = el('a', { href: DG.wildlifeHref, text: tu('Call Wildlife Noosa') }); safe.appendChild(call); }
+      b.appendChild(safe);
+      next.addEventListener('click', function () { if (!chosen) return; note = (noteBox.value || '').trim().slice(0, 80); dgChooseProject(f, chosen, note); });
+      var acts = el('div', { class: 'sheet-actions' }); acts.appendChild(next); b.appendChild(acts);
+    }, 'dogood');
+  }
+  // ----- new (P6): where should your $1 go? -----
+  function dgChooseProject(f, deed, note) {
+    openSheet(function (b) {
+      dgHead(b, tu('Where should your $1 go?'));
+      b.appendChild(el('p', { text: tu('Both are Noosa Landcare projects. Tap one.') }));
+      var last = lsGet('rg.dgProject', '');
+      DG.projects.filter(function (p) { return p.on !== false; }).forEach(function (p) {
+        var c = el('button', { class: 'dg-proj' + (p.id === last ? ' last' : ''), type: 'button' });
+        var ph = el('span', { class: 'dg-proj-ph' }); if (p.photo) ph.style.backgroundImage = 'url("' + p.photo + '")';
+        c.appendChild(ph);
+        var tx = el('span', { class: 'dg-proj-t' });
+        tx.appendChild(el('b', { text: tc(p.name) })); tx.appendChild(el('em', { text: tc(p.org || 'Noosa Landcare') })); tx.appendChild(el('small', { text: tu(p.what || '') }));
+        c.appendChild(tx); c.appendChild(el('span', { class: 'dg-chev' }, svg('chev')));
+        c.addEventListener('click', function () { lsSet('rg.dgProject', p.id); dgSubmit(f, deed, note, p.id); });
+        b.appendChild(c);
+      });
+      b.appendChild(el('p', { class: 'note dg-small', text: fmt(tu('We add up every rider\'s $1 and pay each project every {n} months.'), { n: DG.payEveryMonths || 6 }) }));
+      b.appendChild(el('p', { class: 'note dg-small', text: tu('Tapping a project counts your good deed and checks you are in Noosa. We don\'t keep where you were.') }));
+    }, 'dogood');
+  }
+  // ----- screen 5: checking you're in Noosa -----
+  function dgInNoosa(lat, lng, acc) {
+    var r = DG.ring; if (!r || r.length < 3) return true;
+    var inside = false;
+    for (var i = 0, j = r.length - 1; i < r.length; j = i++) {
+      var xi = r[i][0], yi = r[i][1], xj = r[j][0], yj = r[j][1];
+      if ((yi > lat) !== (yj > lat) && lng < (xj - xi) * (lat - yi) / (yj - yi) + xi) inside = !inside;
+    }
+    if (inside) return true;
+    // within the reading's own accuracy (up to 100 m) of the line counts as in
+    var tol = Math.min(Math.max(acc || 0, 0), 100), kx = 111320 * Math.cos(lat * Math.PI / 180), ky = 110540;
+    for (var a = 0, b2 = r.length - 1; a < r.length; b2 = a++) {
+      var ax = (r[b2][0] - lng) * kx, ay = (r[b2][1] - lat) * ky, bx = (r[a][0] - lng) * kx, by = (r[a][1] - lat) * ky;
+      var dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / ((dx * dx + dy * dy) || 1)));
+      if (Math.hypot(ax + t * dx, ay + t * dy) <= tol) return true;
+    }
+    return false;
+  }
+  function dgWhere(cb) {
+    if (ride.fix && Date.now() - ride.fix.t < 2 * 60 * 1000) return cb(null, ride.fix);
+    if (!navigator.geolocation) return cb('off');
+    navigator.geolocation.getCurrentPosition(function (p) { cb(null, { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }); },
+      function (e) { cb(e && e.code === 1 ? 'off' : 'fail'); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+  }
+  function dgStatusSheet(icon, tone, title, text, btns, foot) {
+    openSheet(function (b) {
+      b.appendChild(el('div', { class: 'dg-status ' + tone }, svg(icon)));
+      dgHead(b, title);
+      b.appendChild(el('p', { text: text }));
+      var acts = el('div', { class: 'sheet-actions' });
+      btns.forEach(function (x) { var bt = el('button', { class: 'btn full ' + (x[2] || 'dg-btn'), type: 'button', text: x[0] }); bt.addEventListener('click', x[1]); acts.appendChild(bt); });
+      b.appendChild(acts);
+      if (foot) b.appendChild(el('p', { class: 'note dg-small', text: foot }));
+    }, 'dogood');
+  }
+  function dgSubmit(f, deed, note, project) {
+    openSheet(function (b) {
+      dgHead(b, '');
+      b.appendChild(el('div', { class: 'dg-spin', 'aria-hidden': 'true' }));
+      b.appendChild(el('div', { class: 'dg-check-t', text: tu('Checking you\'re in Noosa') }));
+      b.appendChild(el('p', { class: 'note dg-center', text: tu('This takes a few seconds.') }));
+    }, 'dogood');
+    var retry = function () { dgSubmit(f, deed, note, project); };
+    dgWhere(function (err, fix) {
+      if (err === 'off') return dgStatusSheet('pin', 'warn', tu('We need your location for a moment'), tu('Just to check your good deed was in Noosa. Allow location for this page in your phone\'s settings, then try again.'), [[tu('Try again'), retry], [tu('Not now'), closeSheet, 'outline']], tu('We only check you\'re in Noosa. We don\'t keep where you were.'));
+      if (err) return dgStatusSheet('pin', 'warn', tu('We couldn\'t find your location'), tu('Step out into the open for a moment and try again.'), [[tu('Try again'), retry], [tu('Not now'), closeSheet, 'outline']]);
+      if (!dgInNoosa(fix.lat, fix.lng, fix.acc)) return dgStatusSheet('pin', 'warn', tu('This one needs to be in Noosa'), tu('It looks like you\'re outside Noosa Shire right now. Do Good Noosa is about leaving Noosa a little better, so the $1 is for good deeds done here.'), [[tu('Try again'), retry], [tu('Done'), closeSheet, 'outline']]);
+      dgSend(f, deed, note, project);
     });
+  }
+  // ----- counting: the counter decides; the phone keeps its own tally so a second tap gets an answer offline -----
+  function dgPhone() { var p = lsGet('rg.phone', null); if (!p) { p = 'p' + rid(); lsSet('rg.phone', p); } return p; }
+  function dgLocalStatus() {
+    var t = lsGet('rg.dgTally', {}), d = today(), m = d.slice(0, 7);
+    if (t[d]) return 'today';
+    if ((t[m] || 0) >= (DG.perRiderMonth || 5)) return 'month';
+    return 'paid';
+  }
+  function dgTallyPaid() { var t = lsGet('rg.dgTally', {}), d = today(), m = d.slice(0, 7); t[d] = 1; t[m] = (t[m] || 0) + 1; lsSet('rg.dgTally', t); }
+  function dgSend(f, deed, note, project) {
+    var ev = { e: 'deed', s: R.slug, b: f.b || dgBrandId(), d: today(), id: 'd' + rid(), ph: dgPhone(), fin: f.id, k: deed, p: project, n: note || '' };
+    var local = dgLocalStatus();
+    var finish = function (status, count) {
+      if (status === 'paid') dgTallyPaid();
+      f.done = { status: status, k: deed, p: project, id: ev.id, count: count || 0 };
+      lsSet('rg.dgFinish', f);
+      dgThanks(f);
+    };
+    if (CHECK || ride.sim) return finish(local, 0);   // staff checks and test drives never count
+    var q = lsGet('rg.countq', []); q.push(ev); lsSet('rg.countq', q.slice(-200));   // kept until it has been sent
+    if (!navigator.onLine || !/^https:/.test(COUNT_URL)) return finish(local === 'paid' ? 'offline' : local, 0);
+    var done = false, t = setTimeout(function () { if (!done) { done = true; finish(local === 'paid' ? 'offline' : local, 0); } }, 12000);
+    // a plain text POST is a simple request, so the counter's answer can be read
+    fetch(COUNT_URL, { method: 'POST', body: JSON.stringify([ev]) }).then(function (r) { return r.json(); }).then(function (a) {
+      if (done) return; done = true; clearTimeout(t);
+      lsSet('rg.countq', lsGet('rg.countq', []).filter(function (x) { return x.id !== ev.id; }));
+      var st = a && a.deeds && a.deeds[ev.id];
+      finish(st || local, a && a.month);
+    }).catch(function () { if (done) return; done = true; clearTimeout(t); sendCounts(); finish(local === 'paid' ? 'offline' : local, 0); });
+  }
+  // ----- 6B: thank you, one small ask -----
+  function dgThanks(f) {
+    var st = f.done.status, p = dgProject(f.done.p);
+    openSheet(function (b) {
+      if (st === 'paid') dgHead(b, fmt(tu('Thank you! That\'s $1 to {project}.'), { project: tc(p.name) }));
+      else if (st === 'today') dgHead(b, tu('Today\'s $1 is already in'));
+      else if (st === 'month') dgHead(b, fmt(tu('You\'ve given ${n} this month'), { n: DG.perRiderMonth }));
+      else if (st === 'full') dgHead(b, tu('Wow, Noosa!'));
+      else dgHead(b, tu('Saved. It sends when you have signal.'));
+      var txt = {
+        paid: fmt(tu('Your good deed is in. {brand} will pass your $1 to {project} ({org}).'), { brand: dgBrandName(), project: tc(p.name), org: tc(p.org || 'Noosa Landcare') }),
+        today: tu('You\'ve done your $1 good deed for today. Thank you! This one still counts, and there\'s another $1 waiting tomorrow.'),
+        month: tu('That\'s the most we give for one rider in a month, and you got there. Thank you! This one still counts, and your $1 a day starts again on the 1st.'),
+        full: fmt(tu('{count} good deeds done already this month. We\'ve hit our ${cap} donation limit for this month, but there\'s no reason to stop. Every good deed still counts, and donations start again on the 1st.'), { count: f.done.count || '', cap: DG.monthlyCap }),
+        offline: tu('Your good deed is safe on your phone. As soon as you have signal it comes through to us.')
+      }[st] || '';
+      b.appendChild(el('p', { text: txt }));
+      b.appendChild(el('h3', { class: 'dg-h3', text: tu('One small ask: let others know') }));
+      b.appendChild(el('p', { text: tu('Your post is ready to go. Share it on Instagram so more visitors join in.') }));
+      var pv = el('div', { class: 'dg-preview' });
+      var ph = dgShuffled()[0];
+      if (ph) { var pi = el('div', { class: 'dg-pv-ph' }); pi.style.backgroundImage = 'url("' + ph.thumb + '")'; pv.appendChild(pi); }
+      var pt = el('div', { class: 'dg-pv-t' });
+      pt.appendChild(el('div', { text: '"…' + dgCaptionBody(f).replace(/^.*?(On my ride)/, '$1') + '"' }));
+      pt.appendChild(el('div', { class: 'dg-tags', text: (DG.hashtags || []).slice(0, 2).join(' ') }));
+      pt.appendChild(el('small', { text: tu('Change the photo on the next screen.') }));
+      pv.appendChild(pt); b.appendChild(pv);
+      var acts = el('div', { class: 'sheet-actions' });
+      var sh = el('button', { class: 'btn full dg-btn', type: 'button' }, svg('leaf') + '<span></span>');
+      sh.querySelector('span').textContent = tu('Share to Instagram');
+      sh.addEventListener('click', function () { dgShare(f, ph); });
+      var dn = el('button', { class: 'btn full plain', type: 'button', text: tu('Done') });
+      dn.addEventListener('click', function () { openFinishAgain(); });
+      acts.appendChild(sh); acts.appendChild(dn); b.appendChild(acts);
+    }, 'dogood');
+  }
+  // ----- the caption -----
+  function dgCaptionBody(f) {
+    var d = dgDeed(f.done.k), p = dgProject(f.done.p);
+    var paid = f.done.status === 'paid' || f.done.status === 'offline';
+    return fmt(paid ? DG.caption : DG.captionUnpaid, { deed: d.past, brand: dgBrandName(), project: p.caption || p.name });
+  }
+  function dgTags() {
+    var h = (DG.hashtags || []).slice(), hb = (DG.brandHandles || {})[dgBrandId()];
+    return h.concat(DG.handles || []).concat(hb ? [hb] : []).join(' ');
+  }
+  function dgCopy(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return dgCopyOld(text); });
+    return Promise.resolve(dgCopyOld(text));
+  }
+  function dgCopyOld(text) {
+    var ta = el('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); return ok;
+  }
+  var dgOrder = null;
+  function dgShuffled() {
+    if (!dgOrder) { dgOrder = (DG.photos || []).slice(); for (var i = dgOrder.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = dgOrder[i]; dgOrder[i] = dgOrder[j]; dgOrder[j] = x; } }
+    return dgOrder;
+  }
+  // draw the share image: the photo filling the frame, and the small "Tourism that gives back · Noosa" pill
+  function dgCompose(src, story, cb) {
+    var W = 1080, H = story ? 1920 : 1350;
+    var img = new Image();
+    img.onload = function () {
+      var c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
+      var s = Math.max(W / img.naturalWidth, H / img.naturalHeight), w = img.naturalWidth * s, h = img.naturalHeight * s;
+      g.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+      var line = DG.photoLine || '', fs = 30; g.font = '600 ' + fs + 'px Montserrat, system-ui, sans-serif';
+      var tw = g.measureText(line).width, pw = tw + 96, ph = 60, x = 40, y = H - ph - (story ? 260 : 40);
+      g.fillStyle = 'rgba(0,0,0,.42)'; g.beginPath();
+      if (g.roundRect) g.roundRect(x, y, pw, ph, 30); else g.rect(x, y, pw, ph);
+      g.fill();
+      g.strokeStyle = '#fff'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath();   // the leaf
+      g.moveTo(x + 26, y + 42); g.quadraticCurveTo(x + 26, y + 18, x + 52, y + 16); g.quadraticCurveTo(x + 52, y + 42, x + 26, y + 42); g.moveTo(x + 24, y + 46); g.lineTo(x + 42, y + 28); g.stroke();
+      g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(line, x + 66, y + ph / 2 + 1);
+      c.toBlob(function (bl) { cb(bl); }, 'image/jpeg', 0.9);
+    };
+    img.onerror = function () { cb(null); };
+    img.src = src;
+  }
+  // ----- 7 and 7B: share -----
+  function dgShare(f, first) {
+    if (!f.done) return;
+    var photos = dgShuffled(), sel = first || photos[0], own = null, story = true;
+    if (first) { photos = [first].concat(photos.filter(function (p) { return p !== first; })); }
+    var cap = dgCaptionBody(f), tags = dgTags();
+    openSheet(function (b) {
+      dgHead(b, tu('Share your good deed'));
+      var strip = el('div', { class: 'dg-strip' }), ownBox = el('div', { class: 'dg-own' }); ownBox.hidden = true;
+      var file = el('input', { type: 'file', accept: 'image/*', hidden: 'hidden' });
+      function pick(p, node) { sel = p; Array.prototype.forEach.call(strip.children, function (n) { n.classList.toggle('on', n === node); }); }
+      photos.forEach(function (p, i) {
+        var t = el('button', { class: 'dg-ph' + (i === 0 ? ' on' : ''), type: 'button', 'aria-label': p.name || '' });
+        var im = el('img', { alt: '', loading: i < 3 ? 'eager' : 'lazy', src: p.thumb });
+        t.appendChild(im); t.appendChild(el('span', { class: 'dg-ph-line', text: DG.photoLine || '' }));
+        t.addEventListener('click', function () { pick(p, t); });
+        strip.appendChild(t);
+      });
+      b.appendChild(strip); b.appendChild(ownBox);
+      var row = el('div', { class: 'dg-row' });
+      var fmtBtns = el('div', { class: 'dg-seg', role: 'group' });
+      [['Story', true], ['Post', false]].forEach(function (x) {
+        var sb = el('button', { type: 'button', class: x[1] === story ? 'on' : '', text: tu(x[0]) });
+        sb.addEventListener('click', function () { story = x[1]; Array.prototype.forEach.call(fmtBtns.children, function (n) { n.classList.toggle('on', n === sb); }); });
+        fmtBtns.appendChild(sb);
+      });
+      row.appendChild(el('span', { class: 'dg-hint', text: tu('Swipe for more') })); row.appendChild(fmtBtns);
+      var useOwn = el('button', { class: 'dg-link dark', type: 'button', text: tu('Use my own photo') });
+      useOwn.addEventListener('click', function () { file.click(); });
+      row.appendChild(useOwn);
+      b.appendChild(row); b.appendChild(file);
+      file.addEventListener('change', function () {
+        var fl = file.files && file.files[0]; if (!fl) return;
+        own = URL.createObjectURL(fl); strip.hidden = true; ownBox.hidden = false; ownBox.innerHTML = '';
+        var oi = el('div', { class: 'dg-own-ph' }); oi.style.backgroundImage = 'url("' + own + '")'; oi.appendChild(el('span', { class: 'dg-ph-line', text: DG.photoLine || '' }));
+        ownBox.appendChild(oi);
+        var ot = el('div', { class: 'dg-own-t' }); ot.appendChild(el('b', { text: tu('Your photo') })); ot.appendChild(el('small', { text: tu('Cropped to fit, with the small Noosa line added.') }));
+        var again = el('button', { class: 'dg-link dark', type: 'button', text: tu('Choose a different photo') }); again.addEventListener('click', function () { file.click(); });
+        var back = el('button', { class: 'dg-link dark', type: 'button', text: tu('Back to our Noosa photos') }); back.addEventListener('click', function () { own = null; strip.hidden = false; ownBox.hidden = true; });
+        ot.appendChild(again); ot.appendChild(back); ownBox.appendChild(ot);
+        countTick('share', 'u' + rid());
+      });
+      var cb = el('div', { class: 'dg-cap' });
+      cb.appendChild(el('div', { class: 'dg-cap-k', text: tu('Suggested caption') }));
+      cb.appendChild(el('div', { class: 'dg-cap-t', text: cap + ' ' + tags }));
+      b.appendChild(cb);
+      var msg = el('p', { class: 'note dg-small dg-msg', role: 'status' });
+      function go(text) {
+        var src = own || (sel && sel.src); if (!src) return;
+        var copied = text ? dgCopy(text) : Promise.resolve(false);
+        countTick('share', 's' + rid());
+        dgCompose(src, story, function (blob) {
+          copied.then(function (ok) {
+            msg.textContent = text ? (ok ? tu('The caption is copied. In Instagram, press and hold, then Paste.') : tu('Copy the caption above, then paste it in Instagram.')) : tu('Instagram opens with your photo. Write your own caption.');
+            if (!blob) return;
+            var fl = new File([blob], 'do-good-noosa.jpg', { type: 'image/jpeg' });
+            if (navigator.canShare && navigator.canShare({ files: [fl] })) { navigator.share({ files: [fl] }).catch(function () {}); return; }
+            var a = el('a', { href: URL.createObjectURL(blob), download: 'do-good-noosa.jpg' }); document.body.appendChild(a); a.click(); a.remove();
+            msg.textContent += ' ' + tu('The photo is saved to your phone. Open Instagram and pick it.');
+          });
+        });
+      }
+      var acts = el('div', { class: 'sheet-actions dg-share-acts' });
+      [[tu('Share with caption and hashtags'), tu('Copies both, then opens Instagram'), function () { go(cap + '\n\n' + tags); }, 'dg-btn'],
+       [tu('Share with hashtags only'), tu('Copies the hashtags, you write the rest'), function () { go(tags); }, 'outline dg-out'],
+       [tu('Share and write my own'), tu('Nothing copied, just opens Instagram'), function () { go(''); }, 'outline dg-out']].forEach(function (x) {
+        var bt = el('button', { class: 'btn full dg-two ' + x[3], type: 'button' }, svg('leaf'));
+        var sp = el('span'); sp.appendChild(el('b', { text: x[0] })); sp.appendChild(el('small', { text: x[1] })); bt.appendChild(sp);
+        bt.addEventListener('click', x[2]); acts.appendChild(bt);
+      });
+      var cp = el('button', { class: 'dg-link dark', type: 'button', text: tu('Copy caption') });
+      cp.addEventListener('click', function () { dgCopy(cap + '\n\n' + tags).then(function (ok) { msg.textContent = ok ? tu('Caption copied.') : tu('Press and hold the caption to copy it.'); }); });
+      b.appendChild(acts); b.appendChild(cp); b.appendChild(msg);
+      b.appendChild(el('p', { class: 'note dg-small', text: tu('Pick Instagram when your phone asks where to share. To add the caption, press and hold, then Paste.') }));
+    }, 'dogood');
   }
   function tripIdeasBtn(cls) {
     var bt = el('button', { class: 'btn ' + cls + ' trip-ideas', type: 'button' }, svg('spark'));
@@ -2376,8 +2783,8 @@
     renderRoute();
     if (map) { fitRoute(); }
     // the Before you start notice comes up once the opening screen or welcome has gone (4/12/2026)
-    var notice = function () { if (R && !ride.active && !sheetOpen() && needNotice()) openNotice(); };
-    if (needNotice() && !ride.active) { if (introOpen()) intro.after = notice; else setTimeout(notice, 300); }
+    // then the Do Good intro, once per phone (afterOpening, 6/12/2026)
+    if ((needNotice() || dgIntroDue() || dgPending) && !ride.active) { if (introOpen()) intro.after = afterOpening; else setTimeout(afterOpening, 300); }
   }
   function useRoute(key, data) {
     R = data; R.key = key;
@@ -2520,6 +2927,7 @@
     var m = lsGet('rg.notice', {}); m[riskKey()] = Date.now(); lsSet('rg.notice', m);
     if (noticeTick) { clearInterval(noticeTick); noticeTick = null; }
     closeSheet();
+    if (dgIntroDue() && !ride.active) setTimeout(function () { if (!sheetOpen()) openDoGood(); }, 350);   // the Do Good intro comes next (6/12/2026)
   }
   // What the phone can tell us (12/11/2026): private tab, location permission, battery. Each is true/false/null
   // (null = can't tell, so the point is shown in full). Private tab detection follows the detectIncognito library's
@@ -2930,10 +3338,10 @@
     $('b-stops').addEventListener('click', openStops);
     $('b-offers').addEventListener('click', function () { openCoupons('food'); });
     $('b-more').addEventListener('click', openMore);
-    $('b-dogood').addEventListener('click', openDoGood);
+    $('b-dogood').addEventListener('click', function () { openDoGood(); });
     $('route-coupons').addEventListener('click', function () { openCoupons('food'); });
     $('route-exp').addEventListener('click', function () { openCoupons('exp'); });
-    $('route-dogood').addEventListener('click', openDoGood);
+    $('route-dogood').addEventListener('click', function () { openDoGood(); });
     $('route-more-btn').addEventListener('click', openMore);
     $('route-about').addEventListener('click', openAbout);
     $('home-settings').addEventListener('click', openSettings);
@@ -3002,7 +3410,7 @@
       $('intro-welcome').hidden = false; $('intro-skip').hidden = false;
     }, 1100);
     function done() { lsSet('rg.welcomed', Date.now()); intro.welcome = false; introClose(); }
-    $('intro-dogood').addEventListener('click', function (e) { e.stopPropagation(); done(); setTimeout(function () { if (R) openDoGood(); }, 600); });
+    $('intro-dogood').addEventListener('click', function (e) { e.stopPropagation(); dgPending = true; intro.after = afterOpening; done(); });   // the intro first, then Before you start (Ben, 6/12/2026)
   }
   // called by show(): a view is ready, so the plain loading screen can go (the welcome stays until it is tapped)
   function introReady() {

@@ -1,0 +1,526 @@
+{
+ "_help": "Do Good Noosa in the Ride Guide (Ben, 6/12/2026). Shown only on rides with the Do Good switch on (Ride Desk Features, or features.doGood in config/settings.json). The build writes this file, with the Noosa boundary, to the site as do-good.json. perRiderDay, perRiderMonth and monthlyCap are dollars; windowHours is how long after the finish the good deed button stays open; payEveryMonths is how often each project is paid. A photo with licensed:false is left out of the share screen until its licence is confirmed (the Noosa Heads and National Park shots credited Escape Video and Jesse Lindemann). hashtags and handles go at the end of the caption; brandHandles follows the ride's brand.",
+ "start": "",
+ "perRiderDay": 1,
+ "perRiderMonth": 5,
+ "monthlyCap": 300,
+ "windowHours": 2,
+ "payEveryMonths": 6,
+ "introPhoto": "assets/dogood/photos/03.jpg",
+ "deeds": [
+  {
+   "id": "rubbish",
+   "label": "Picked up rubbish",
+   "sub": "On the beach, the trail or the street",
+   "past": "picked up some rubbish",
+   "icon": "bin"
+  },
+  {
+   "id": "water",
+   "label": "Took rubbish out of the water",
+   "sub": "From the river, the shore or your kayak",
+   "past": "took some rubbish out of the water",
+   "icon": "wave"
+  },
+  {
+   "id": "path",
+   "label": "Cleared small debris off the path",
+   "sub": "Sticks, palm fronds or litter",
+   "past": "cleared some debris off the path",
+   "icon": "path"
+  },
+  {
+   "id": "wildlife",
+   "label": "Reported injured wildlife",
+   "sub": "Called a wildlife carer instead of touching it",
+   "past": "reported injured wildlife to a carer",
+   "icon": "phone"
+  },
+  {
+   "id": "other",
+   "label": "Something else that left Noosa better",
+   "sub": "Tell us in a few words (optional)",
+   "past": "did something to leave Noosa better",
+   "icon": "heart",
+   "note": true
+  }
+ ],
+ "safety": "Stay safe. Never put yourself or others at risk to fix something. Don't touch wildlife. For sick or injured wildlife in Noosa, call Wildlife Noosa on 0419 046 999.",
+ "wildlifePhone": "0419 046 999",
+ "wildlifeHref": "tel:+61419046999",
+ "projects": [
+  {
+   "id": "trees",
+   "name": "Trees for Tourism",
+   "org": "Noosa Landcare",
+   "what": "Native tree planting around Noosa, run with local tourism.",
+   "photo": "assets/dogood/photos/29.jpg",
+   "caption": "Noosa Landcare's Trees for Tourism",
+   "on": true
+  },
+  {
+   "id": "koala",
+   "name": "Koala Connect",
+   "org": "Noosa Landcare",
+   "what": "Restoring koala habitat across Noosa.",
+   "photo": "assets/dogood/photos/08.jpg",
+   "caption": "Noosa Landcare for koala habitat",
+   "on": true
+  }
+ ],
+ "caption": "Noosa's tour operators are finding small ways to make tourism give back. On my ride today I {deed}, so {brand} gave $1 to {project}.",
+ "captionUnpaid": "Noosa's tour operators are finding small ways to make tourism give back. On my ride today I {deed}. Every good deed counts.",
+ "photoLine": "Tourism that gives back · Noosa",
+ "hashtags": [
+  "#DoGoodNoosa",
+  "#RegenerativeTourism",
+  "#TourismForGood",
+  "#Noosa",
+  "#VisitNoosa"
+ ],
+ "handles": [
+  "@visitnoosa"
+ ],
+ "brandHandles": {
+  "beo": "@byearthandocean",
+  "bikeon": "@bikeonnoosa"
+ },
+ "photos": [
+  {
+   "id": "01",
+   "src": "assets/dogood/photos/01.jpg",
+   "thumb": "assets/dogood/photos/t01.jpg",
+   "name": "Everglades sunset, aerial",
+   "library": "StingraysEverglades-114.jpg"
+  },
+  {
+   "id": "02",
+   "src": "assets/dogood/photos/02.jpg",
+   "thumb": "assets/dogood/photos/t02.jpg",
+   "name": "Everglades golden light, aerial",
+   "library": "StingraysEverglades-113.jpg"
+  },
+  {
+   "id": "03",
+   "src": "assets/dogood/photos/03.jpg",
+   "thumb": "assets/dogood/photos/t03.jpg",
+   "name": "Kangaroos in the water",
+   "library": "StingraysEverglades-135.jpg"
+  },
+  {
+   "id": "04",
+   "src": "assets/dogood/photos/04.jpg",
+   "thumb": "assets/dogood/photos/t04.jpg",
+   "name": "North Shore beach, aerial",
+   "library": "NthShoreBeachRide-V011.jpg"
+  },
+  {
+   "id": "05",
+   "src": "assets/dogood/photos/05.jpg",
+   "thumb": "assets/dogood/photos/t05.jpg",
+   "name": "Noosa River and sand bars, aerial",
+   "library": "SummitToSeaEbike-031.jpg"
+  },
+  {
+   "id": "06",
+   "src": "assets/dogood/photos/06.jpg",
+   "thumb": "assets/dogood/photos/t06.jpg",
+   "name": "Paperbark lake, still water",
+   "library": "HinterlandGravel-V044.jpg"
+  },
+  {
+   "id": "07",
+   "src": "assets/dogood/photos/07.jpg",
+   "thumb": "assets/dogood/photos/t07.jpg",
+   "name": "Winding gravel road, Mt Cooroy",
+   "library": "HinterlandGravel-V057.jpg"
+  },
+  {
+   "id": "08",
+   "src": "assets/dogood/photos/08.jpg",
+   "thumb": "assets/dogood/photos/t08.jpg",
+   "name": "Koala in the gums",
+   "library": "WooroiEMTB-013.jpg"
+  },
+  {
+   "id": "09",
+   "src": "assets/dogood/photos/09.jpg",
+   "thumb": "assets/dogood/photos/t09.jpg",
+   "name": "Everglades reflections",
+   "library": "StingraysEverglades-196.jpg"
+  },
+  {
+   "id": "10",
+   "src": "assets/dogood/photos/10.jpg",
+   "thumb": "assets/dogood/photos/t10.jpg",
+   "name": "Everglades reflections, tall",
+   "library": "StingraysEverglades-169.jpg"
+  },
+  {
+   "id": "11",
+   "src": "assets/dogood/photos/11.jpg",
+   "thumb": "assets/dogood/photos/t11.jpg",
+   "name": "Kangaroo crossing the water",
+   "library": "StingraysEverglades-136.jpg"
+  },
+  {
+   "id": "12",
+   "src": "assets/dogood/photos/12.jpg",
+   "thumb": "assets/dogood/photos/t12.jpg",
+   "name": "Noosa River bends, aerial",
+   "library": "StingraysEverglades-144.jpg"
+  },
+  {
+   "id": "13",
+   "src": "assets/dogood/photos/13.jpg",
+   "thumb": "assets/dogood/photos/t13.jpg",
+   "name": "Osprey taking off",
+   "library": "StingraysEverglades-177.jpg"
+  },
+  {
+   "id": "14",
+   "src": "assets/dogood/photos/14.jpg",
+   "thumb": "assets/dogood/photos/t14.jpg",
+   "name": "Stingray in the shallows",
+   "library": "StingraysEverglades-199.jpg"
+  },
+  {
+   "id": "15",
+   "src": "assets/dogood/photos/15.jpg",
+   "thumb": "assets/dogood/photos/t15.jpg",
+   "name": "Kayaks from above, dark water",
+   "library": "StingraysEverglades-013.jpg"
+  },
+  {
+   "id": "16",
+   "src": "assets/dogood/photos/16.jpg",
+   "thumb": "assets/dogood/photos/t16.jpg",
+   "name": "Kayaks from above, river",
+   "library": "StingraysEverglades-035.jpg"
+  },
+  {
+   "id": "17",
+   "src": "assets/dogood/photos/17.jpg",
+   "thumb": "assets/dogood/photos/t17.jpg",
+   "name": "Kayaks under the old paperbark",
+   "library": "StingraysEverglades-164.jpg"
+  },
+  {
+   "id": "18",
+   "src": "assets/dogood/photos/18.jpg",
+   "thumb": "assets/dogood/photos/t18.jpg",
+   "name": "North Shore surf line, aerial",
+   "library": "NthShoreBeachRide-V031.jpg"
+  },
+  {
+   "id": "19",
+   "src": "assets/dogood/photos/19.jpg",
+   "thumb": "assets/dogood/photos/t19.jpg",
+   "name": "Misty morning sun, hinterland",
+   "library": "HinterlandGravel-017.jpg"
+  },
+  {
+   "id": "20",
+   "src": "assets/dogood/photos/20.jpg",
+   "thumb": "assets/dogood/photos/t20.jpg",
+   "name": "Green hinterland hills, aerial",
+   "library": "HinterlandGravel-V073.jpg"
+  },
+  {
+   "id": "21",
+   "src": "assets/dogood/photos/21.jpg",
+   "thumb": "assets/dogood/photos/t21.jpg",
+   "name": "Boardwalk at sunset",
+   "library": "MultiDayJourney-V096.jpg"
+  },
+  {
+   "id": "22",
+   "src": "assets/dogood/photos/22.jpg",
+   "thumb": "assets/dogood/photos/t22.jpg",
+   "name": "Hinterland lake reflections",
+   "library": "HinterlandGravel-V036.jpg"
+  },
+  {
+   "id": "23",
+   "src": "assets/dogood/photos/23.jpg",
+   "thumb": "assets/dogood/photos/t23.jpg",
+   "name": "Hinterland valley, riders tiny",
+   "library": "HinterlandGravel-V059.jpg"
+  },
+  {
+   "id": "24",
+   "src": "assets/dogood/photos/24.jpg",
+   "thumb": "assets/dogood/photos/t24.jpg",
+   "name": "Old timber bridge, golden light",
+   "library": "HinterlandGravel-V089.jpg"
+  },
+  {
+   "id": "25",
+   "src": "assets/dogood/photos/25.jpg",
+   "thumb": "assets/dogood/photos/t25.jpg",
+   "name": "Paperbark shore, mirror-still lake",
+   "library": "MultiDayJourney-V007.jpg"
+  },
+  {
+   "id": "26",
+   "src": "assets/dogood/photos/26.jpg",
+   "thumb": "assets/dogood/photos/t26.jpg",
+   "name": "Volcanic peak over the forest",
+   "library": "MultiDayJourney-V014.jpg"
+  },
+  {
+   "id": "27",
+   "src": "assets/dogood/photos/27.jpg",
+   "thumb": "assets/dogood/photos/t27.jpg",
+   "name": "Lake wall at sunset",
+   "library": "MultiDayJourney-V021.jpg"
+  },
+  {
+   "id": "28",
+   "src": "assets/dogood/photos/28.jpg",
+   "thumb": "assets/dogood/photos/t28.jpg",
+   "name": "Hinterland to Mt Cooroy",
+   "library": "MultiDayJourney-V036.jpg"
+  },
+  {
+   "id": "29",
+   "src": "assets/dogood/photos/29.jpg",
+   "thumb": "assets/dogood/photos/t29.jpg",
+   "name": "Paperbark treeline reflection",
+   "library": "MultiDayJourney-V050.jpg"
+  },
+  {
+   "id": "30",
+   "src": "assets/dogood/photos/30.jpg",
+   "thumb": "assets/dogood/photos/t30.jpg",
+   "name": "Rolling green hinterland",
+   "library": "MultiDayJourney-V079.jpg"
+  },
+  {
+   "id": "31",
+   "src": "assets/dogood/photos/31.jpg",
+   "thumb": "assets/dogood/photos/t31.jpg",
+   "name": "Mt Cooroora at sunrise",
+   "library": "BiosphereTrailsEMTB-V021.jpg"
+  },
+  {
+   "id": "32",
+   "src": "assets/dogood/photos/32.jpg",
+   "thumb": "assets/dogood/photos/t32.jpg",
+   "name": "North Shore surf line, riders tiny",
+   "library": "NthShoreBeachRide-V003.jpg"
+  },
+  {
+   "id": "33",
+   "src": "assets/dogood/photos/33.jpg",
+   "thumb": "assets/dogood/photos/t33.jpg",
+   "name": "North Shore road through the bush",
+   "library": "NthShoreBeachRide-V036.jpg"
+  },
+  {
+   "id": "34",
+   "src": "assets/dogood/photos/34.jpg",
+   "thumb": "assets/dogood/photos/t34.jpg",
+   "name": "North Shore beach and the dunes",
+   "library": "NthShoreBeachRide-V042.jpg"
+  },
+  {
+   "id": "35",
+   "src": "assets/dogood/photos/35.jpg",
+   "thumb": "assets/dogood/photos/t35.jpg",
+   "name": "Turquoise surf, North Shore",
+   "library": "NthShoreBeachRide-022.jpg"
+  },
+  {
+   "id": "36",
+   "src": "assets/dogood/photos/36.jpg",
+   "thumb": "assets/dogood/photos/t36.jpg",
+   "name": "Everglades at golden hour",
+   "library": "StingraysEverglades-115.jpg"
+  },
+  {
+   "id": "37",
+   "src": "assets/dogood/photos/37.jpg",
+   "thumb": "assets/dogood/photos/t37.jpg",
+   "name": "Everglades creek from above",
+   "library": "StingraysEverglades-139.jpg"
+  },
+  {
+   "id": "38",
+   "src": "assets/dogood/photos/38.jpg",
+   "thumb": "assets/dogood/photos/t38.jpg",
+   "name": "Everglades mirror channel",
+   "library": "StingraysEverglades-153.jpg"
+  },
+  {
+   "id": "39",
+   "src": "assets/dogood/photos/39.jpg",
+   "thumb": "assets/dogood/photos/t39.jpg",
+   "name": "Paperbark in flower",
+   "library": "StingraysEverglades-170.jpg"
+  },
+  {
+   "id": "40",
+   "src": "assets/dogood/photos/40.jpg",
+   "thumb": "assets/dogood/photos/t40.jpg",
+   "name": "Egret in still water",
+   "library": "StingraysEverglades-192.jpg"
+  },
+  {
+   "id": "41",
+   "src": "assets/dogood/photos/41.jpg",
+   "thumb": "assets/dogood/photos/t41.jpg",
+   "name": "Stingray over rippled sand",
+   "library": "StingraysEverglades-2026-10-26-357.jpg"
+  },
+  {
+   "id": "42",
+   "src": "assets/dogood/photos/42.jpg",
+   "thumb": "assets/dogood/photos/t42.jpg",
+   "name": "Red kayak bow, Everglades",
+   "library": "StingraysEverglades-2026-11-25-397.jpg"
+  },
+  {
+   "id": "43",
+   "src": "assets/dogood/photos/43.jpg",
+   "thumb": "assets/dogood/photos/t43.jpg",
+   "name": "Mangrove creek from a kayak",
+   "library": "StingraysEverglades-309.jpg"
+  },
+  {
+   "id": "44",
+   "src": "assets/dogood/photos/44.jpg",
+   "thumb": "assets/dogood/photos/t44.jpg",
+   "name": "River of Mirrors",
+   "library": "StingraysEverglades-V051.jpg"
+  },
+  {
+   "id": "45",
+   "src": "assets/dogood/photos/45.jpg",
+   "thumb": "assets/dogood/photos/t45.jpg",
+   "name": "Kangaroo in golden light",
+   "library": "NoosaScenery-005.jpg"
+  },
+  {
+   "id": "46",
+   "src": "assets/dogood/photos/46.jpg",
+   "thumb": "assets/dogood/photos/t46.jpg",
+   "name": "Beach through the pandanus",
+   "library": "NoosaScenery-007.jpg"
+  },
+  {
+   "id": "47",
+   "src": "assets/dogood/photos/47.jpg",
+   "thumb": "assets/dogood/photos/t47.jpg",
+   "name": "Pastel sky over the eastern beaches",
+   "library": "2716-wl-L8BM2SM5FKOQKEPK9C76R4K5CO.jpg",
+   "licensed": false
+  },
+  {
+   "id": "48",
+   "src": "assets/dogood/photos/48.jpg",
+   "thumb": "assets/dogood/photos/t48.jpg",
+   "name": "Main Beach shallows",
+   "library": "2716-wl-b1f8c1d6-a239-444c-93eb-67cc025ac8a0.jpg",
+   "licensed": false
+  },
+  {
+   "id": "49",
+   "src": "assets/dogood/photos/49.jpg",
+   "thumb": "assets/dogood/photos/t49.jpg",
+   "name": "Clear shallows below the headland",
+   "library": "2716-wl-f0edd8d3-0603-455d-be8f-00617313e625.jpg",
+   "licensed": false
+  },
+  {
+   "id": "50",
+   "src": "assets/dogood/photos/50.jpg",
+   "thumb": "assets/dogood/photos/t50.jpg",
+   "name": "Little Cove through the pandanus",
+   "library": "Little_Cove_Noosa_Jesse_Lindemann_2.jpg",
+   "credit": "Jesse Lindemann",
+   "licensed": false
+  },
+  {
+   "id": "51",
+   "src": "assets/dogood/photos/51.jpg",
+   "thumb": "assets/dogood/photos/t51.jpg",
+   "name": "Main Beach and Noosa Heads from the air",
+   "library": "Noosa_Heads_Escape_Video_19.jpg",
+   "credit": "Escape Video",
+   "licensed": false
+  },
+  {
+   "id": "52",
+   "src": "assets/dogood/photos/52.jpg",
+   "thumb": "assets/dogood/photos/t52.jpg",
+   "name": "Surfers below the National Park",
+   "library": "Noosa_Heads_Escape_Video_19.jpg",
+   "credit": "Escape Video",
+   "licensed": false
+  },
+  {
+   "id": "53",
+   "src": "assets/dogood/photos/53.jpg",
+   "thumb": "assets/dogood/photos/t53.jpg",
+   "name": "Main Beach boardwalk, pandanus and sun",
+   "library": "Noosa_Heads_Main_Beach_Jesse_Lindemann.jpg",
+   "credit": "Jesse Lindemann",
+   "licensed": false
+  },
+  {
+   "id": "54",
+   "src": "assets/dogood/photos/54.jpg",
+   "thumb": "assets/dogood/photos/t54.jpg",
+   "name": "Noosa River mouth sand flats",
+   "library": "Noosa_Heads_drone_Jesse_Lindemann_2.jpg",
+   "credit": "Jesse Lindemann",
+   "licensed": false
+  },
+  {
+   "id": "55",
+   "src": "assets/dogood/photos/55.jpg",
+   "thumb": "assets/dogood/photos/t55.jpg",
+   "name": "Noosa Heads, Main Beach and the groyne",
+   "library": "Noosa_Heads_drone_Jesse_Lindemann_2.jpg",
+   "credit": "Jesse Lindemann",
+   "licensed": false
+  },
+  {
+   "id": "56",
+   "src": "assets/dogood/photos/56.jpg",
+   "thumb": "assets/dogood/photos/t56.jpg",
+   "name": "Surfer on the National Park beach",
+   "library": "Noosa_National_Park_Escape_Video_16.jpg",
+   "credit": "Escape Video",
+   "licensed": false
+  },
+  {
+   "id": "57",
+   "src": "assets/dogood/photos/57.jpg",
+   "thumb": "assets/dogood/photos/t57.jpg",
+   "name": "Surf through the pandanus",
+   "library": "Noosa_National_Park_Escape_Video_16.jpg",
+   "credit": "Escape Video",
+   "licensed": false
+  },
+  {
+   "id": "58",
+   "src": "assets/dogood/photos/58.jpg",
+   "thumb": "assets/dogood/photos/t58.jpg",
+   "name": "Noosa headland from the air",
+   "library": "Noosa_National_Park_Escape_Video_16.jpg",
+   "credit": "Escape Video",
+   "licensed": false
+  },
+  {
+   "id": "59",
+   "src": "assets/dogood/photos/59.jpg",
+   "thumb": "assets/dogood/photos/t59.jpg",
+   "name": "Noosa River mouth at golden hour",
+   "library": "Noosa_River_drone_Escape_Video_9.jpg",
+   "credit": "Escape Video",
+   "licensed": false
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+{
+  "_help": "Noosa Shire boundary for the Do Good Noosa check, as [lng, lat] points. APPROXIMATE, drawn by hand on 6/12/2026 because the official boundary could not be downloaded from the build machine. Before Do Good Noosa is switched on, replace the points with the Noosa Shire polygon from the Queensland Government's open local government boundaries (simplified to about 50 m). The app accepts a reading up to its own accuracy (at most 100 m) outside the line.",
+  "approximate": true,
+  "ring": [
+    [153.100, -26.090], [153.123, -26.300], [153.112, -26.400], [153.104, -26.488],
+    [153.088, -26.487], [153.074, -26.479], [153.060, -26.470], [153.020, -26.478], [152.970, -26.466],
+    [152.900, -26.462], [152.830, -26.452], [152.760, -26.420], [152.718, -26.350],
+    [152.740, -26.250], [152.800, -26.170], [152.920, -26.115], [153.020, -26.080]
+  ]
+}

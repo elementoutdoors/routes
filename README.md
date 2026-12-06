@@ -426,3 +426,13 @@ node scripts/build.mjs --offline   # build from cache/ instead of Ride with GPS
 python3 scripts/test_app.py http://localhost:8765/ <route key> <outdir>   # simulated ride in a phone-sized browser
 ```
 Secrets for local builds live in `.secrets.json` (never committed): `{ "keySalt": "...", "privacy": { "<rwgps id>": "<privacy code>" } }`.
+
+## Do Good Noosa (6/12/2026)
+
+Built but switched off: it shows only on rides with the Do Good switch on (Ride Desk Features, or `features.doGood` in
+`config/settings.json`). Words, deeds, the two projects (Trees for Tourism and Koala Connect, both Noosa Landcare), caps,
+hashtags and the share photos are in `config/do-good.json`; the Noosa boundary is `config/noosa-shire.json` (approximate
+until it is replaced with the official one). The build writes both to `do-good.json`. The intro pops up once per phone after
+Before you start (or first, then Before you start, when the welcome's Do Good Noosa button is tapped). The good deed is
+counted only from the finish card, for 2 hours. Deeds go to the ride counter (`scripts/ride-counts.gs`): the "Good deeds" and
+"Do Good totals" tabs, and `?dogood=1` for the website tickers. Projects are paid every 6 months (`sixMonthReport`).

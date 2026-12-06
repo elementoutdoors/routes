@@ -543,6 +543,17 @@ async function main() {
 
   // Trip ideas first, so their words go through the same translation as the app's own
   const ideasBuilt = await buildIdeas(dist);
+  // Do Good Noosa (Ben, 6/12/2026): the program's words, projects, share photos and the Noosa boundary, read by the app
+  // only on rides with the Do Good switch on. A photo marked licensed:false is left out until its licence is confirmed.
+  {
+    const dg = readJson('config/do-good.json', null), shire = readJson('config/noosa-shire.json', null);
+    if (dg) {
+      const out = Object.fromEntries(Object.entries(dg).filter(([k]) => !k.startsWith('_')));
+      out.photos = (dg.photos || []).filter(p => p.licensed !== false && fs.existsSync(path.join(ROOT, 'site', p.src)));
+      out.ring = shire && shire.ring || null;
+      fs.writeFileSync(path.join(dist, 'do-good.json'), JSON.stringify(out));
+    }
+  }
   // UI translations
   const ui = [...new Set([...uiStrings(), ...ideasBuilt.strings])];
   const uiOut = {};
