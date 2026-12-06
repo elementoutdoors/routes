@@ -113,8 +113,10 @@ function writeTotals_(rows) {
   sh.getRange(1, 1, out.length, 6).setValues(out);
 }
 
-// every 6 months (a time trigger on the 1st of January and July): email what is owed to each project
+// every 6 months: a monthly time trigger on the 1st runs this, and it only emails in January and July
 function sixMonthReport() {
+  var mm = Utilities.formatDate(new Date(), TZ, 'MM');
+  if (mm !== '01' && mm !== '07') return;
   var now = new Date(), to = Utilities.formatDate(now, TZ, 'yyyy-MM'), from = Utilities.formatDate(new Date(now.getFullYear(), now.getMonth() - 6, 1), TZ, 'yyyy-MM');
   var sh = deedSheet_(), n = sh.getLastRow() - 1, rows = n > 0 ? sh.getRange(2, 1, n, 13).getValues() : [];
   var owed = {};
