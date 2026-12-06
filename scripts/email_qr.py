@@ -11,6 +11,10 @@ import qrcode
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 links = json.load(open(os.path.join(ROOT, 'qr', 'links.json')))
+# ride packs (one QR saves several rides, 7/12/2026) get an email QR the same way
+packs_file = os.path.join(ROOT, 'qr', 'packs.json')
+if os.path.exists(packs_file):
+    links.update({'pack-' + k: v for k, v in json.load(open(packs_file)).items()})
 out = os.path.join(ROOT, 'dist', 'q')
 os.makedirs(out, exist_ok=True)
 

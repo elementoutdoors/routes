@@ -151,6 +151,21 @@ if (fs.existsSync('qr/links.json')) {
   }
 }
 
+// every ride pack link opens its pack, and every ride in it opens (7/12/2026)
+if (fs.existsSync('qr/packs.json')) {
+  for (const [id, url] of Object.entries(JSON.parse(fs.readFileSync('qr/packs.json', 'utf8')))) {
+    const key = url.split('#pack=')[1];
+    try {
+      const r = await fetch(`${BASE}p/${key}.json`, { cache: 'no-store' });
+      if (!r.ok) { issues.push(`ride pack ${id} link does not open (${r.status})`); continue; }
+      for (const x of (await r.json()).rides || []) {
+        const s = await status(`${BASE}r/${x.k}.json`, 'GET');
+        if (s.code !== 200) issues.push(`ride pack ${id}: ${x.name} does not open (${s.code})`);
+      }
+    } catch (e) { issues.push(`ride pack ${id} could not be checked`); }
+  }
+}
+
 // every typed route code opens the same route as its QR code
 if (fs.existsSync('qr/codes.json') && fs.existsSync('qr/links.json')) {
   const q = JSON.parse(fs.readFileSync('qr/links.json', 'utf8'));

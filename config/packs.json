@@ -1,0 +1,9 @@
+{
+  "_about": "Ride packs (Ben, 7/12/2026): one link or QR code that saves several rides to Your routes at once, for the Hire app and the booking emails. Each pack has its own secret link; it never changes when the rides in it change (only a rev bump makes a new link). A ride that is switched off or fails to build is left out of the pack until it is back. Every ride keeps its own link as well.",
+  "packs": {
+    "scenic": { "rev": 1, "name": "Scenic rides from the shop", "rides": ["full-noosa", "kids-and-family", "surf-beaches", "mt-tinbeerwah", "north-shore"] },
+    "gravel": { "rev": 1, "name": "Gravel rides from the shop", "rides": ["ringtail-loop", "yurol-forest-loop"] },
+    "mtb": { "rev": 1, "name": "Mountain bike rides from the shop", "rides": ["wooroi-and-wetlands", "tewantin-mtb-trails", "lake-weyba-tewantin-forest-loop"] },
+    "road": { "rev": 1, "name": "Road rides from the shop", "rides": ["noosa-tri-sampler", "coolum-coast-ride", "lakes-ride-garmin-hill", "pomona-loop"] }
+  }
+}
