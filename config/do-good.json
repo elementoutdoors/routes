@@ -150,13 +150,6 @@
    "library": "StingraysEverglades-196.jpg"
   },
   {
-   "id": "10",
-   "src": "assets/dogood/photos/10.jpg",
-   "thumb": "assets/dogood/photos/t10.jpg",
-   "name": "Everglades reflections, tall",
-   "library": "StingraysEverglades-169.jpg"
-  },
-  {
    "id": "11",
    "src": "assets/dogood/photos/11.jpg",
    "thumb": "assets/dogood/photos/t11.jpg",
@@ -176,34 +169,6 @@
    "thumb": "assets/dogood/photos/t13.jpg",
    "name": "Osprey taking off",
    "library": "StingraysEverglades-177.jpg"
-  },
-  {
-   "id": "14",
-   "src": "assets/dogood/photos/14.jpg",
-   "thumb": "assets/dogood/photos/t14.jpg",
-   "name": "Stingray in the shallows",
-   "library": "StingraysEverglades-199.jpg"
-  },
-  {
-   "id": "15",
-   "src": "assets/dogood/photos/15.jpg",
-   "thumb": "assets/dogood/photos/t15.jpg",
-   "name": "Kayaks from above, dark water",
-   "library": "StingraysEverglades-013.jpg"
-  },
-  {
-   "id": "16",
-   "src": "assets/dogood/photos/16.jpg",
-   "thumb": "assets/dogood/photos/t16.jpg",
-   "name": "Kayaks from above, river",
-   "library": "StingraysEverglades-035.jpg"
-  },
-  {
-   "id": "17",
-   "src": "assets/dogood/photos/17.jpg",
-   "thumb": "assets/dogood/photos/t17.jpg",
-   "name": "Kayaks under the old paperbark",
-   "library": "StingraysEverglades-164.jpg"
   },
   {
    "id": "18",
@@ -346,13 +311,6 @@
    "library": "StingraysEverglades-139.jpg"
   },
   {
-   "id": "38",
-   "src": "assets/dogood/photos/38.jpg",
-   "thumb": "assets/dogood/photos/t38.jpg",
-   "name": "Everglades mirror channel",
-   "library": "StingraysEverglades-153.jpg"
-  },
-  {
    "id": "39",
    "src": "assets/dogood/photos/39.jpg",
    "thumb": "assets/dogood/photos/t39.jpg",
@@ -372,27 +330,6 @@
    "thumb": "assets/dogood/photos/t41.jpg",
    "name": "Stingray over rippled sand",
    "library": "StingraysEverglades-2026-10-26-357.jpg"
-  },
-  {
-   "id": "42",
-   "src": "assets/dogood/photos/42.jpg",
-   "thumb": "assets/dogood/photos/t42.jpg",
-   "name": "Red kayak bow, Everglades",
-   "library": "StingraysEverglades-2026-11-25-397.jpg"
-  },
-  {
-   "id": "43",
-   "src": "assets/dogood/photos/43.jpg",
-   "thumb": "assets/dogood/photos/t43.jpg",
-   "name": "Mangrove creek from a kayak",
-   "library": "StingraysEverglades-309.jpg"
-  },
-  {
-   "id": "44",
-   "src": "assets/dogood/photos/44.jpg",
-   "thumb": "assets/dogood/photos/t44.jpg",
-   "name": "River of Mirrors",
-   "library": "StingraysEverglades-V051.jpg"
   },
   {
    "id": "45",
