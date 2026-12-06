@@ -2271,7 +2271,16 @@
       var dn = el('button', { class: 'btn full plain', type: 'button', text: tu('Done') });
       dn.addEventListener('click', function () { openFinishAgain(); });
       acts.appendChild(sh); acts.appendChild(dn); b.appendChild(acts);
+      dgFollow(b);
     }, 'dogood');
+  }
+  // a follow for the brand they rode with (Ben, 6/12/2026): opens its Instagram page
+  function dgFollow(b) {
+    var h = (DG.brandHandles || {})[dgBrandId()]; if (!h) return;
+    var a = el('a', { class: 'dg-follow', href: 'https://www.instagram.com/' + h.replace(/^@/, '') + '/', target: '_blank', rel: 'noopener' }, svg('star'));
+    var sp = el('span'); sp.appendChild(el('b', { text: fmt(tu('Follow {handle} on Instagram'), { handle: h }) }));
+    sp.appendChild(el('small', { text: tu('For more Noosa rides, wildlife and the good deeds riders do.') })); a.appendChild(sp);
+    b.appendChild(a);
   }
   // ----- the caption -----
   function dgCaptionBody(f) {
@@ -2391,6 +2400,7 @@
       cp.addEventListener('click', function () { dgCopy(cap + '\n\n' + tags).then(function (ok) { msg.textContent = ok ? tu('Caption copied.') : tu('Press and hold the caption to copy it.'); }); });
       b.appendChild(acts); b.appendChild(cp); b.appendChild(msg);
       b.appendChild(el('p', { class: 'note dg-small', text: tu('Pick Instagram when your phone asks where to share. To add the caption, press and hold, then Paste.') }));
+      dgFollow(b);
     }, 'dogood');
   }
   function tripIdeasBtn(cls) {
