@@ -2357,8 +2357,9 @@
     // Your routes (Ben, 9/11/2026): always shown on the route page, from the first scan, so riders know every route
     // they open is kept in one list on the phone. The icon carries the count.
     var nRoutes = Math.max(1, Object.keys(routeIndex).length);
+    // 6/12/2026 (Ben): one Your routes button, top right beside language and km: a small map and the number
     $('route-back-count').textContent = String(nRoutes);
-    $('route-library-label').textContent = fmt(tu('Your routes ({n})'), { n: nRoutes });
+    $('route-back').setAttribute('aria-label', fmt(tu('Your routes ({n})'), { n: nRoutes }));
   }
   function refreshAll() {
     applyStaticText();
@@ -2934,7 +2935,6 @@
     $('route-lang').addEventListener('click', openSettings);
     $('route-units').addEventListener('click', function () { S.units = S.units === 'imperial' ? 'metric' : 'imperial'; saveSettings('units'); refreshAll(); });
     $('route-back').addEventListener('click', openHome);
-    $('route-library').addEventListener('click', openHome);
     $('sheet-close').addEventListener('click', closeSheet);
     $('scrim').addEventListener('click', closeSheet);
     $('btn-voice').addEventListener('click', function () { S.voice = !S.voice; saveSettings('voice'); updateVoiceBtn(); if (!S.voice) { stopSpeech(); } else say(tu('Voice on.')); });

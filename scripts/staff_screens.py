@@ -168,6 +168,7 @@ def app_screens(p):
          "The ride's own page, opened from its QR code, link or route code.",
          [(1, '#route-wordmark', "The ride's brand: Bike On or By Earth and Ocean.", 'tl'),
           (2, '#route-lang', 'Language (nine to choose from).', 'tl'),
+          (12, '#route-back', 'Your routes: every ride saved on this phone, with how many.', 'tr'),
           (3, '#route-units', 'Kilometres or miles.', 'tr'),
           (4, '#route-name', 'Ride name.', 'tl'),
           (5, '.stats', 'Distance, climbing and riding time (time on the bike only, not stops).', 'tl'),
