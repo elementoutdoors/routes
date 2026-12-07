@@ -27,6 +27,8 @@ QUIET = """
 Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { speak: function(){}, cancel: function(){}, getVoices: function(){ return [{lang:'en-AU',localService:true,name:'x'}]; }, onvoiceschanged:null } });
 Object.defineProperty(window, 'SpeechSynthesisUtterance', { configurable: true, value: function(t){ this.text=t; } });
 HTMLMediaElement.prototype.play = function(){ return Promise.resolve(); };
+// the Do Good Noosa intro opens full screen once per phone and covers the page (7/12/2026, run #824): mark it seen
+try { if (!localStorage.getItem('rg.dgIntro')) localStorage.setItem('rg.dgIntro', String(Date.now())); } catch (e) {}
 """
 
 # Numbered markers drawn over the page: a black circle with a white ring (Bike On black), and a Bike On blue box round
@@ -96,7 +98,11 @@ def wait_visible(page, sel, timeout=8):
 
 def close_sheet(page):
     if page.is_visible('#sheet'):
-        page.click('#sheet-close'); time.sleep(0.4)
+        if page.is_visible('#sheet-close'):
+            page.click('#sheet-close', timeout=5000)
+        else:
+            page.keyboard.press('Escape')
+        time.sleep(0.4)
 
 
 def set_saver(page, on):
