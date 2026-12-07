@@ -11,7 +11,7 @@ They show a live ride, so they are only ever published locked (scripts/staff_bun
 Groups: setup (getting a customer going), getthere (directions to the route), riding, stops, finish, settings (the phone's settings), desk (the Ride Desk).
 The list of screens is also what the manual's drift check fingerprints (scripts/manual_facts.mjs).
 """
-import json, os, subprocess, sys, tempfile, time
+import json, os, re, subprocess, sys, tempfile, time
 from playwright.sync_api import sync_playwright
 
 base, out = sys.argv[1].rstrip('/') + '/', sys.argv[2]
@@ -315,7 +315,12 @@ def app_screens(p):
           (12, '#b-offers', 'Coupons and Noosa experiences.', 'tl'),
           (13, '#b-more', 'More: directions, saving the route, settings, help.', 'tr')])
 
-    page.click('#b-more'); time.sleep(0.8); page.click('text=Directions'); time.sleep(1)
+    # 'text=Directions' also matched the hidden 'Directions to the route' button and timed out (7/12/2026, build
+    # 47748059544): click the Directions item inside the More sheet itself
+    close_sheet(page)
+    page.click('#b-more'); time.sleep(0.8)
+    page.locator('#sheet-body .more-item', has=page.locator('.mi-t', has_text=re.compile(r'^\s*Directions\s*$'))).first.click(timeout=10000)
+    time.sleep(1)
     shot(page, '09-directions.jpg', 'riding', 'Directions list',
          'Every turn in order. The next one is highlighted and the ones ridden are greyed out.',
          [(1, '.list-item.current', 'The next direction.', 'tl')])
