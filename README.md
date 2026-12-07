@@ -16,6 +16,10 @@ phone's browser with the map, spoken and written directions, stops and partner o
 - Each route lives at a secret address. The QR code carries the key; the app removes it from the address bar,
   so a copied link does not open the route. Search engines are told not to index the site.
 - Opening a route saves it to the phone, with the map around it, so it keeps working with no signal.
+- Ride packs (7/12/2026): one link or QR code that saves several rides to Your routes at once (scenic, gravel, MTB and road
+  from the shop), for the Hire app and the booking emails. The packs and their rides are in `config/packs.json`. Each pack
+  has its own secret link (`#pack=<key>`, opening `p/<key>.json`), which stays the same when its rides change. The build
+  puts pack links in the Ride Desk's routes/links record as `pack-<id>` and makes their email QR codes; ride links are unchanged.
 - Each route also has a 6-character route code (printed on its QR card). Typing it on the home page reopens the route,
   and "Save to my phone" shows the code and adds the route to the home screen.
 - Route page layout (10/11/2026): "Saved to your phone. Works with no signal." sits under the distance, climbing and time,

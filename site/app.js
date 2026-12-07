@@ -382,6 +382,11 @@
     var k = q || h;
     return /^[A-Za-z0-9_-]{8,64}$/.test(k) ? k : null;
   }
+  // a ride pack link (#pack=KEY, Ben 7/12/2026): saves several rides to Your routes at once. Ride links are unchanged.
+  function packFromUrl() {
+    var m = ((location.hash || '') + '&' + location.search).match(/[#?&]pack=([A-Za-z0-9_-]{8,64})/);
+    return m ? m[1] : null;
+  }
   function scrubUrl() {
     // Remove the route key from the address bar so a copied link does not open the route.
     try { history.replaceState(null, '', location.pathname.replace(/index\.html$/, '')); } catch (e) {}
@@ -537,7 +542,15 @@
     if (lsGet(doneKey, false)) { done(true); return; }
     if (!('serviceWorker' in navigator) || !navigator.onLine) { done(false); return; }
     note.classList.remove('done'); txt.textContent = tu('Saving the route to your phone');
-    navigator.serviceWorker.ready.then(function () {
+    cacheRoute(R).then(function (ok) { done(ok); });
+  }
+  // Saves a route's map, photos and logos to the phone (resolves true when it worked). Used for the open route and for
+  // every ride a pack link saves (7/12/2026).
+  function cacheRoute(rt) {
+    var doneKey = 'rg.offline.' + rt.key + '.' + rt.version;
+    if (lsGet(doneKey, false)) return Promise.resolve(true);
+    if (!('serviceWorker' in navigator) || !navigator.onLine) return Promise.resolve(false);
+    return navigator.serviceWorker.ready.then(function () {
       return fetchJson(STYLE);
     }).then(function (style) {
       var urls = [STYLE];
@@ -551,7 +564,7 @@
         urls.push(srcUrl);
         var tpl = tj && tj.tiles && tj.tiles[0];
         if (tpl) {
-          var T = R.track, minLat = 90, maxLat = -90, minLng = 180, maxLng = -180;
+          var T = rt.track, minLat = 90, maxLat = -90, minLng = 180, maxLng = -180;
           for (var i = 0; i < T.lat.length; i++) { minLat = Math.min(minLat, T.lat[i]); maxLat = Math.max(maxLat, T.lat[i]); minLng = Math.min(minLng, T.lng[i]); maxLng = Math.max(maxLng, T.lng[i]); }
           var seen = {};
           for (var z = 9; z <= 14; z++) {
@@ -568,14 +581,15 @@
           }
           Object.keys(seen).forEach(function (k) { var p = k.split('/'); urls.push(tpl.replace('{z}', p[0]).replace('{x}', p[1]).replace('{y}', p[2])); });
         }
-        R.stops.forEach(function (s) { (s.photos || []).forEach(function (u) { urls.push(u); }); });
-        R.offers.forEach(function (o) { if (o.logo) urls.push(o.logo); });
+        (rt.stops || []).forEach(function (s) { (s.photos || []).forEach(function (u) { urls.push(u); }); });
+        (rt.offers || []).forEach(function (o) { if (o.logo) urls.push(o.logo); });
         if (IDEAS) IDEAS.cards.forEach(function (c) { if (c.photo) urls.push(c.photo); if (c.logo) urls.push(c.logo); });
         return fetchAll(urls);
       });
     }).then(function (failed) {
-      if (failed < 5) { lsSet(doneKey, true); done(true); } else done(false);
-    }).catch(function () { done(false); });
+      if (failed < 5) { lsSet(doneKey, true); return true; }
+      return false;
+    }).catch(function () { return false; });
   }
   function fetchAll(urls) {
     var i = 0, failed = 0;
@@ -770,20 +784,21 @@
     b.classList.toggle('playing', !!on);
   }
   // Save this route's recordings and the common lines to the phone so the voice works with no signal.
-  function precacheVoice() {
-    if (!R || !navigator.onLine || !S.natural) return;
+  function precacheVoice(rt) {
+    var Q = rt || R;   // the open route, or a ride a pack link saved
+    if (!Q || !navigator.onLine || !S.natural) return;
     var l = S.lang, vm = VOICE[l], urls = [];
     if (!vm) return;
-    (R.voice && R.voice[l] || []).forEach(function (h) { urls.push('v/' + vm.tag + '/' + h + '.mp3'); });
+    (Q.voice && Q.voice[l] || []).forEach(function (h) { urls.push('v/' + vm.tag + '/' + h + '.mp3'); });
     (vm.pre || []).forEach(function (h) { urls.push('v/' + vm.tag + '/' + h + '.mp3'); });
-    if (l !== 'en' && VOICE.en && R.voice && R.voice.en) {
+    if (l !== 'en' && VOICE.en && Q.voice && Q.voice.en) {
       // English recordings for lines not yet translated
-      var m = (R.i18n && R.i18n[l]) || {};
-      var texts = R.cues.map(function (c) { return c.n; }).concat(R.stops.map(function (x) { return x.name; }), R.stops.map(function (x) { return x.text; }),
-        [].concat.apply([], R.stops.map(function (x) { return x.story || []; })));
+      var m = (Q.i18n && Q.i18n[l]) || {};
+      var texts = Q.cues.map(function (c) { return c.n; }).concat(Q.stops.map(function (x) { return x.name; }), Q.stops.map(function (x) { return x.text; }),
+        [].concat.apply([], Q.stops.map(function (x) { return x.story || []; })));
       texts.forEach(function (t) { if (t && !m[t]) { var u = clipFor('en', t); if (u) urls.push(u); } });
     }
-    var stamp = 'rg.vsave.' + R.key + '.' + R.version + '.' + l + '.' + urls.length + '.' + vm.tag;
+    var stamp = 'rg.vsave.' + Q.key + '.' + Q.version + '.' + l + '.' + urls.length + '.' + vm.tag;
     if (lsGet(stamp, false)) return;
     fetchAll(urls).then(function (failed) { if (failed < 3) lsSet(stamp, true); });
   }
@@ -3416,6 +3431,38 @@
   }
   function openHome() { R = null; renderHome(); applyStaticText(); show('home'); }
 
+  // A pack link: save every ride in it to Your routes, then show the list. Each ride's map, photos and voice save in the
+  // background, one ride at a time, so they work with no signal later.
+  function openPack(pk) {
+    show('loading');
+    fetchJson('p/' + pk + '.json').then(function (pack) {
+      var rides = (pack && pack.rides) || [];
+      if (!rides.length) throw new Error('empty pack');
+      return Promise.all(rides.map(function (x) {
+        return getRoute(x.k).then(function (d) { return { k: x.k, d: d }; }, function () { return null; });
+      })).then(function (got) {
+        got = got.filter(Boolean);
+        if (!got.length) throw new Error('no rides');
+        var now = Date.now();
+        got.forEach(function (g, i) { if (routeIndex[g.k]) routeIndex[g.k].saved = now + got.length - i; });   // pack order, top down
+        lsSet('rg.routes', routeIndex);
+        openHome();
+        var say = function () { notice(fmt(tu('{n} rides saved to your phone'), { n: got.length }), [
+          tu('They are in Your routes. Tap one to open it.'),
+          tu('Keep this page open for a minute while the maps save, so every ride works with no signal.')]); };
+        if (introOpen()) intro.after = say; else say();
+        got.reduce(function (p, g) {
+          return p.then(function () { g.d.key = g.k; precacheVoice(g.d); return cacheRoute(g.d); });
+        }, Promise.resolve()).catch(function () {});
+      });
+    }).catch(function () {
+      openHome();
+      if (Object.keys(routeIndex).length) return;
+      $('home-empty').hidden = false;
+      $('home-empty-title').textContent = tu(navigator.onLine ? 'This route link is no longer active' : 'This link needs mobile signal the first time');
+      $('home-empty-text').textContent = tu(navigator.onLine ? 'Please ask our team for a new QR code.' : 'Open it again when you have signal and your rides will save to your phone.');
+    });
+  }
   function openKey(key) {
     show('loading');
     getRoute(key).then(function (data) { useRoute(key, data); }).catch(function () {
@@ -3463,7 +3510,7 @@
     $('saver').addEventListener('click', wakeSaver);
     ['touchstart', 'mousedown'].forEach(function (ev) { document.addEventListener(ev, function () { ride.lastTouch = Date.now(); requestWake(true); }, { passive: true }); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheetOpen()) closeSheet(); });
-    window.addEventListener('hashchange', function () { if (ride.keepOpen) return; var k = keyFromUrl(); if (k) { scrubUrl(); openKey(k); } });
+    window.addEventListener('hashchange', function () { if (ride.keepOpen) return; var pk = packFromUrl(); if (pk) { scrubUrl(); openPack(pk); return; } var k = keyFromUrl(); if (k) { scrubUrl(); openKey(k); } });
     $('getthere-btn').addEventListener('click', openGetThere);
     $('viewer-back').addEventListener('click', function () { closeViewer(false); });
     window.addEventListener('popstate', function () { closeViewer(true); });
@@ -3530,12 +3577,14 @@
     wire();
     setTimeout(sendCounts, 3000);
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=' + BUILD).catch(function () {});
-    var key = keyFromUrl();
-    if (key) scrubUrl();
+    var pk = packFromUrl();
+    var key = pk ? null : keyFromUrl();
+    if (key || pk) scrubUrl();
     if (!key) { try { var again = sessionStorage.getItem('rg.reopen'); sessionStorage.removeItem('rg.reopen'); if (again && routeIndex[again]) key = again; } catch (e) {} }
     try { introStart(key); } catch (e) { var ie = introEl(); if (ie) ie.hidden = true; intro.on = false; }
     loadUi().then(function () {
       applyStaticText();
+      if (pk) return openPack(pk);
       if (key) return openKey(key);
       var keys = Object.keys(routeIndex);
       if (keys.length === 1) return openKey(keys[0]);

@@ -109,6 +109,10 @@ function gpxFile(route) {
   for (let i = 0; i < T.lat.length; i++) pts.push(`<trkpt lat="${T.lat[i]}" lon="${T.lng[i]}"><ele>${T.ele[i]}</ele></trkpt>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Ride Guide (${esc(route.brand.name)})" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${esc(route.name)}</name></metadata>\n<trk><name>${esc(route.name)}</name><trkseg>\n${pts.join('\n')}\n</trkseg></trk>\n</gpx>\n`;
 }
+// a ride pack's secret key (config/packs.json): its link opens p/<key>.json, the list of the pack's ride keys
+export function packKey(id, rev) {
+  return crypto.createHmac('sha256', secrets.keySalt).update(`pack:${id}:${rev || 1}`).digest('base64url').slice(0, 22);
+}
 export function routeKey(slug, rev) {
   return crypto.createHmac('sha256', secrets.keySalt).update(`${slug}:${rev || 1}`).digest('base64url').slice(0, 22);
 }
@@ -739,6 +743,27 @@ async function main() {
   } catch (e) { health.problems.push('voice step failed: ' + (e.message || e)); fs.writeFileSync(path.join(dist, 'voice.json'), '{}'); }
   for (const b of built) fs.writeFileSync(path.join(dist, 'r', `${b.key}.json`), JSON.stringify(b.route));
 
+  // Ride packs (Ben, 7/12/2026): one link that saves several rides to Your routes. p/<pack key>.json lists the keys of the
+  // pack's rides that built; a ride that is off or failed is left out (and reported) until it is back. Pack links go in
+  // qr/packs.json (email QR codes) and, as "pack-<id>", in the Ride Desk's routes/links record. Ride links are untouched.
+  const packLinks = {};
+  {
+    const packsCfg = readJson('config/packs.json', {}).packs || {};
+    const builtOf = Object.fromEntries(built.map(({ key, route: r }) => [r.slug, { key, r }]));
+    fs.mkdirSync(path.join(dist, 'p'), { recursive: true });
+    health.packs = {};
+    for (const [id, p] of Object.entries(packsCfg)) {
+      const rides = (p.rides || []).filter(s => builtOf[s]).map(s => ({ k: builtOf[s].key, name: builtOf[s].r.name }));
+      const left = (p.rides || []).filter(s => !builtOf[s]);
+      if (left.length) health.problems.push(`ride pack "${id}": ${left.join(', ')} not built, left out of the pack`);
+      health.packs[id] = { rides: rides.length, left };
+      if (!rides.length) continue;
+      const key = packKey(id, p.rev);
+      fs.writeFileSync(path.join(dist, 'p', `${key}.json`), JSON.stringify({ name: p.name || id, rides }));
+      packLinks[id] = `${SITE_BASE}#pack=${key}`;
+    }
+  }
+
   // rides.json: a public, staff facing list of every live ride (no keys, codes or track), read by the
   // EO Crew staff app's Ride Guide manual (EO-HI-10) so a new ride shows up there by itself.
   // Only rides switched on for the hire desk iPad and the booklet on the Ride Desk (18/10/2026); every live ride stays in
@@ -787,7 +812,8 @@ async function main() {
     // every live ride's customer link, route code and staff check link, sealed to the Ride Desk's key, so the settings task
     // can fill the page's routes/links record (a new ride's link appears there by itself)
     if (desk.deskPub) fs.writeFileSync(path.join(dist, 'links.enc.json'), JSON.stringify(deskSeal({ built: health.built,
-      links: Object.fromEntries(built.map(({ route: r }) => [r.slug, { link: links[r.slug], code: codes[r.slug] }])) }, desk.deskPub)));
+      links: Object.assign(Object.fromEntries(built.map(({ route: r }) => [r.slug, { link: links[r.slug], code: codes[r.slug] }])),
+        Object.fromEntries(Object.entries(packLinks).map(([id, l]) => ['pack-' + id, { link: l, code: '' }]))) }, desk.deskPub)));
     health.desk = { rev: desk.deskRev, staffOk: desk.sealedOk, problems: desk.problems,
       missing: Object.fromEntries(Object.entries(cards).filter(([s, c]) => c.missing.length && c.live && !isTest(s)).map(([s, c]) => [s, c.missing])) };
   }
@@ -867,6 +893,7 @@ async function main() {
   fs.mkdirSync(path.join(ROOT, 'qr'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'qr', 'links.json'), JSON.stringify(links, null, 1));
   fs.writeFileSync(path.join(ROOT, 'qr', 'codes.json'), JSON.stringify(codes, null, 1));
+  fs.writeFileSync(path.join(ROOT, 'qr', 'packs.json'), JSON.stringify(packLinks, null, 1));
   // locked staff file for EO Crew (route codes and links; only EO Crew's server can open it, see staff_bundle.mjs)
   { const why = writeStaffFile(dist, built, links, codes, health.built, slug => ({ ipad: !!(deskOf[slug] || {}).ipad, title: (deskOf[slug] || {}).title || '', staff: desk.staff[slug] || null })); if (why) console.warn(why); }
   // (the locked staff screenshots are added to dist by the workflow, from the staff-screens branch)
