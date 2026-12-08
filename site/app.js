@@ -2010,7 +2010,8 @@
   // - Thank you, then the share screen: our Noosa photos in a random order, or their own, with the caption copied.
   var DG = lsGet('rg.dg', null), dgPending = false;
   function loadDoGood() {
-    return fetchJson('do-good.json?v=' + BUILD).then(function (x) { DG = x; lsSet('rg.dg', x); }).catch(function () {});
+    // on a phone's first scan the words arrive after the ride may already be open: switch the buttons on then (Ben, 8/12/2026)
+    return fetchJson('do-good.json?v=' + BUILD).then(function (x) { DG = x; lsSet('rg.dg', x); if (R) applyDoGood(); else dgPill(); }).catch(function () {});
   }
   function doGoodOn() { return !!(R && R.doGood && DG && DG.deeds && DG.projects); }
   // the intro can also open with no ride open (the welcome's pill over the saved routes list), if the last ride had Do Good on
@@ -2019,9 +2020,16 @@
     if (!DG || !DG.deeds || !DG.projects) return false;
     return R ? !!R.doGood : !!lsGet('rg.doGood', false);
   }
+  // the welcome's Do Good pill. A new phone knows nothing until the ride (or pack) has loaded, so this runs again
+  // then, while the welcome is still up (Ben, 8/12/2026: a customer's first scan showed no Do Good on the welcome)
+  function dgPill() {
+    var b = document.getElementById('intro-dogood');
+    if (b && intro.welcome) b.hidden = !dgCanIntro();
+  }
   function applyDoGood() {
     var on = doGoodOn();
     lsSet('rg.doGood', on);   // the opening shows its Do Good pill only while the last route had it on
+    dgPill();
     $('route-dogood').hidden = !on; $('b-dogood').hidden = !on;
     $('route-quick').classList.toggle('three', on);
     $('bottom-btns').classList.toggle('four', on);
@@ -3446,6 +3454,9 @@
         var now = Date.now();
         got.forEach(function (g, i) { if (routeIndex[g.k]) routeIndex[g.k].saved = now + got.length - i; });   // pack order, top down
         lsSet('rg.routes', routeIndex);
+        // the welcome shows Do Good when any ride in the pack has it (Ben, 8/12/2026)
+        lsSet('rg.doGood', got.some(function (g) { return g.d && g.d.doGood; }));
+        dgPill();
         openHome();
         var say = function () { notice(fmt(tu('{n} rides saved to your phone'), { n: got.length }), [
           tu('They are in Your routes. Tap one to open it.'),
@@ -3546,7 +3557,7 @@
     i.classList.add('first');
     var first = !lsGet('rg.welcomed', 0);
     i.querySelector('.intro-kick').hidden = !first;
-    $('intro-dogood').hidden = !lsGet('rg.doGood', false);
+    dgPill();
     // the name shows for a moment, then the welcome builds over the photo
     setTimeout(function () {
       if (!intro.on) return;
