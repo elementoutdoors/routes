@@ -2002,5 +2002,10 @@
  "Your good deed is safe on your phone. As soon as you have signal it comes through to us.": "良い行いはスマートフォンに安全に保存されています。電波が届きしだい、私たちに送信されます。",
  "Your post is ready to go. Share it on Instagram so more visitors join in.": "投稿の準備ができました。Instagram でシェアして、参加する観光客を増やしましょう。",
  "{brand} is giving $1 to {project} because of you.": "あなたのおかげで、{brand} が {project} に $1 を寄付します。",
- "{count} good deeds done already this month. We've hit our ${cap} donation limit for this month, but there's no reason to stop. Every good deed still counts, and donations start again on the 1st.": "今月はすでに {count} 件の良い行いがありました。今月の寄付上限 ${cap} に達しましたが、やめる理由はありません。どんな良い行いも記録され、寄付は1日（ついたち）から再開します。"
+ "{count} good deeds done already this month. We've hit our ${cap} donation limit for this month, but there's no reason to stop. Every good deed still counts, and donations start again on the 1st.": "今月はすでに {count} 件の良い行いがありました。今月の寄付上限 ${cap} に達しましたが、やめる理由はありません。どんな良い行いも記録され、寄付は1日（ついたち）から再開します。",
+ "Keep this page open for a minute while the maps save, so every ride works with no signal.": "地図を保存している間、このページを1分ほど開いたままにしてください。電波がなくてもすべてのルートが使えるようになります。",
+ "Open it again when you have signal and your rides will save to your phone.": "電波があるときにもう一度開くと、ルートがスマートフォンに保存されます。",
+ "They are in Your routes. Tap one to open it.": "「あなたのルート」にあります。タップすると開きます。",
+ "This link needs mobile signal the first time": "このリンクは初回のみモバイル通信が必要です",
+ "{n} rides saved to your phone": "{n}件のルートをスマートフォンに保存しました"
 }

@@ -2002,5 +2002,10 @@
  "Your good deed is safe on your phone. As soon as you have signal it comes through to us.": "您的好事已安全保存在手机上。一有信号就会发送给我们。",
  "Your post is ready to go. Share it on Instagram so more visitors join in.": "您的帖子已准备好。分享到 Instagram，让更多游客加入。",
  "{brand} is giving $1 to {project} because of you.": "因为您，{brand} 将向 {project} 捐出 $1。",
- "{count} good deeds done already this month. We've hit our ${cap} donation limit for this month, but there's no reason to stop. Every good deed still counts, and donations start again on the 1st.": "本月已完成 {count} 件好事。我们已达到本月 ${cap} 的捐款上限，但没有理由停下来。每一件好事仍然算数，捐款将于下月 1 日重新开始。"
+ "{count} good deeds done already this month. We've hit our ${cap} donation limit for this month, but there's no reason to stop. Every good deed still counts, and donations start again on the 1st.": "本月已完成 {count} 件好事。我们已达到本月 ${cap} 的捐款上限，但没有理由停下来。每一件好事仍然算数，捐款将于下月 1 日重新开始。",
+ "Keep this page open for a minute while the maps save, so every ride works with no signal.": "地图保存期间请让此页面保持打开一分钟，这样每条路线在没有信号时也能使用。",
+ "Open it again when you have signal and your rides will save to your phone.": "有信号时请再次打开，您的路线就会保存到手机上。",
+ "They are in Your routes. Tap one to open it.": "它们在“您的路线”中。点击其中一条即可打开。",
+ "This link needs mobile signal the first time": "首次打开此链接需要移动网络信号",
+ "{n} rides saved to your phone": "已有 {n} 条路线保存到您的手机"
 }

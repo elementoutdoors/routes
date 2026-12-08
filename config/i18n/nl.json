@@ -2002,5 +2002,10 @@
  "Your good deed is safe on your phone. As soon as you have signal it comes through to us.": "Je goede daad is veilig opgeslagen op je telefoon. Zodra je bereik hebt, komt hij bij ons binnen.",
  "Your post is ready to go. Share it on Instagram so more visitors join in.": "Je post is klaar. Deel hem op Instagram zodat meer bezoekers meedoen.",
  "{brand} is giving $1 to {project} because of you.": "{brand} geeft dankzij jou $1 aan {project}.",
- "{count} good deeds done already this month. We've hit our ${cap} donation limit for this month, but there's no reason to stop. Every good deed still counts, and donations start again on the 1st.": "Deze maand zijn er al {count} goede daden gedaan. We hebben onze donatielimiet van ${cap} voor deze maand bereikt, maar dat is geen reden om te stoppen. Elke goede daad telt nog steeds, en de donaties beginnen weer op de 1e van de maand."
+ "{count} good deeds done already this month. We've hit our ${cap} donation limit for this month, but there's no reason to stop. Every good deed still counts, and donations start again on the 1st.": "Deze maand zijn er al {count} goede daden gedaan. We hebben onze donatielimiet van ${cap} voor deze maand bereikt, maar dat is geen reden om te stoppen. Elke goede daad telt nog steeds, en de donaties beginnen weer op de 1e van de maand.",
+ "Keep this page open for a minute while the maps save, so every ride works with no signal.": "Laat deze pagina een minuut open terwijl de kaarten worden opgeslagen, zodat elke rit werkt zonder bereik.",
+ "Open it again when you have signal and your rides will save to your phone.": "Open hem opnieuw als je bereik hebt, dan worden je ritten op je telefoon opgeslagen.",
+ "They are in Your routes. Tap one to open it.": "Ze staan in Jouw routes. Tik op een rit om hem te openen.",
+ "This link needs mobile signal the first time": "Deze link heeft de eerste keer mobiel bereik nodig",
+ "{n} rides saved to your phone": "{n} ritten opgeslagen op je telefoon"
 }

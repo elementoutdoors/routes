@@ -2002,5 +2002,10 @@
  "Your good deed is safe on your phone. As soon as you have signal it comes through to us.": "La tua buona azione è al sicuro sul telefono. Appena avrai campo, ci arriverà.",
  "Your post is ready to go. Share it on Instagram so more visitors join in.": "Il tuo post è pronto. Condividilo su Instagram così si uniscono più visitatori.",
  "{brand} is giving $1 to {project} because of you.": "{brand} dona $1 a {project} grazie a te.",
- "{count} good deeds done already this month. We've hit our ${cap} donation limit for this month, but there's no reason to stop. Every good deed still counts, and donations start again on the 1st.": "Questo mese sono già state fatte {count} buone azioni. Abbiamo raggiunto il nostro limite di donazioni di ${cap} per questo mese, ma non c'è motivo di fermarsi. Ogni buona azione conta comunque e le donazioni ripartono dal giorno 1."
+ "{count} good deeds done already this month. We've hit our ${cap} donation limit for this month, but there's no reason to stop. Every good deed still counts, and donations start again on the 1st.": "Questo mese sono già state fatte {count} buone azioni. Abbiamo raggiunto il nostro limite di donazioni di ${cap} per questo mese, ma non c'è motivo di fermarsi. Ogni buona azione conta comunque e le donazioni ripartono dal giorno 1.",
+ "Keep this page open for a minute while the maps save, so every ride works with no signal.": "Tieni aperta questa pagina per un minuto mentre le mappe vengono salvate, così ogni giro funziona anche senza segnale.",
+ "Open it again when you have signal and your rides will save to your phone.": "Riaprila quando hai segnale e i tuoi giri verranno salvati sul telefono.",
+ "They are in Your routes. Tap one to open it.": "Si trovano in I tuoi percorsi. Toccane uno per aprirlo.",
+ "This link needs mobile signal the first time": "Questo link richiede il segnale mobile la prima volta",
+ "{n} rides saved to your phone": "{n} giri salvati sul tuo telefono"
 }
