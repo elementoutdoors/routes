@@ -2428,29 +2428,31 @@
       var c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
       var s = Math.max(W / img.naturalWidth, H / img.naturalHeight), w = img.naturalWidth * s, h = img.naturalHeight * s;
       g.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
-      var bottom = H - (story ? 250 : 48);   // clear of Instagram's reply bar on a story
+      var bottom = H - (story ? 250 : 66);   // clear of Instagram's reply bar on a story
       var gr = g.createLinearGradient(0, bottom - 360, 0, H);
       gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.6, 'rgba(0,0,0,.38)'); gr.addColorStop(1, 'rgba(0,0,0,.5)');
       g.fillStyle = gr; g.fillRect(0, bottom - 360, W, H - bottom + 360);
       var font = 'DGMont, Montserrat, system-ui, sans-serif', x = 56, maxW = W - x * 2 - 40;
-      var hf = story ? 50 : 46, lh = story ? 60 : 56, sf = story ? 31 : 29, sh = story ? 40 : 38, ls = story ? 50 : 46;
+      var hf = story ? 50 : 46, lh = story ? 60 : 56, sf = story ? 31 : 29, sh = story ? 40 : 38, ls = 60;
+      // sized to read on a phone, where the image shows about a third of its size (Ben, 8/12/2026: small but legible)
       g.fillStyle = '#fff'; g.textBaseline = 'alphabetic'; g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 12;
       // the small lockup
-      var l2y = bottom, l1y = bottom - (story ? 30 : 28), tx = x + ls + 14;
-      g.drawImage(dgLeafCanvas(ls), x, l1y - ls + (story ? 14 : 13), ls, ls);
-      g.font = '700 ' + (story ? 27 : 25) + 'px ' + font; g.fillText(DG.overlayBrand || 'DO GOOD NOOSA', tx, l1y);
-      g.font = '500 ' + (story ? 21 : 19) + 'px ' + font; g.globalAlpha = 0.88; g.fillText(DG.overlayInitiative || '', tx, l2y); g.globalAlpha = 1;
+      var l2y = bottom, l1y = bottom - 36, tx = x + ls + 16;
+      g.drawImage(dgLeafCanvas(ls), x, l1y - ls + 22, ls, ls);
+      g.font = '700 34px ' + font; g.fillText(DG.overlayBrand || 'DO GOOD NOOSA', tx, l1y);
+      g.font = '500 26px ' + font; g.globalAlpha = 0.92; g.fillText(DG.overlayInitiative || '', tx, l2y); g.globalAlpha = 1;
       // heading and project line above it; a long heading wraps into even lines
       g.font = '700 ' + hf + 'px ' + font;
       var one = g.measureText(head || '').width, hw = one > maxW ? Math.min(maxW, one / Math.ceil(one / maxW) * 1.18) : maxW;
       var L = dgWrap(g, head || '', hw);
       g.font = '500 ' + sf + 'px ' + font; var S = sub ? dgWrap(g, sub, maxW) : [];
-      var y = l1y - ls - (story ? 40 : 36) - S.length * sh, hy = y - (L.length - 1) * lh;
+      var y = l1y - ls - 30 - S.length * sh, hy = y - (L.length - 1) * lh;
       g.font = '700 ' + hf + 'px ' + font; L.forEach(function (t, i) { g.fillText(t, x, hy + i * lh); });
       g.font = '500 ' + sf + 'px ' + font; g.globalAlpha = 0.95; S.forEach(function (t, i) { g.fillText(t, x, y + (story ? 48 : 46) + i * sh); }); g.globalAlpha = 1;
-      // the credit, tiny, bottom right (on a story, level with the lockup so the reply bar never covers it)
+      // the credit, small, bottom right: in the corner of a post; on a story level with DO GOOD NOOSA, so the reply bar
+      // never covers it and it stays clear of the initiative line
       var cr = dgCredit(ph);
-      if (cr) { g.shadowBlur = 6; g.font = '500 ' + (story ? 18 : 17) + 'px ' + font; g.globalAlpha = 0.75; g.textAlign = 'right'; g.fillText(cr, W - 36, story ? l2y : H - 22); g.globalAlpha = 1; g.textAlign = 'left'; }
+      if (cr) { g.shadowBlur = 6; g.font = '500 21px ' + font; g.globalAlpha = 0.8; g.textAlign = 'right'; g.fillText(cr, W - 36, story ? l1y : H - 22); g.globalAlpha = 1; g.textAlign = 'left'; }
       c.toBlob(function (bl) { cb(bl); }, 'image/jpeg', 0.9);
     }); };
     img.onerror = function () { cb(null); };
