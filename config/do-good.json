@@ -1,5 +1,5 @@
 {
- "_help": "Do Good Noosa in the Ride Guide (Ben, 6/12/2026). Shown only on rides with the Do Good switch on (Ride Desk Features, or features.doGood in config/settings.json). The build writes this file, with the Noosa boundary, to the site as do-good.json. perRiderDay, perRiderMonth and monthlyCap are dollars; windowHours is how long after the finish the good deed button stays open; payEveryMonths is how often each project is paid. A photo with licensed:false is left out of the share screen. The Noosa Heads and National Park shots credited Escape Video and Jesse Lindemann are licensed through VSC (Ben, 6/12/2026). hashtags and handles go at the end of the caption; brandHandles follows the ride's brand. Share photo text (Ben, 8/12/2026): a heading from the rider's own words when they typed a note (tidied, at most noteMax characters, no whole word from noteBlock, and no web or @ address), otherwise a random one from headings for their deed or the 'any' list; then overlaySub, the small leaf with overlayBrand and overlayInitiative, and a tiny credit bottom right: creditPrefix + the photo's owner, else creditDefault. Visit Sunshine Coast photos must be credited to Visit Sunshine Coast (corporate.visitsunshinecoast.com/assets); owner marks them (35 and 47 to 59). credit is the photographer, kept for our records.",
+ "_help": "Do Good Noosa in the Ride Guide (Ben, 6/12/2026). Shown only on rides with the Do Good switch on (Ride Desk Features, or features.doGood in config/settings.json). The build writes this file, with the Noosa boundary, to the site as do-good.json. perRiderDay, perRiderMonth and monthlyCap are dollars; windowHours is how long after the finish the good deed button stays open; payEveryMonths is how often each project is paid. A photo with licensed:false is left out of the share screen. The Noosa Heads and National Park shots credited Escape Video and Jesse Lindemann are licensed through VSC (Ben, 6/12/2026). hashtags and handles go at the end of the caption; brandHandles follows the ride's brand. Share photo text (Ben, 8/12/2026): a heading from the rider's own words when they typed a note (tidied, at most noteMax characters, no whole word from noteBlock, and no web or @ address), otherwise a random one from headings for their deed or the 'any' list; then overlaySub, the small leaf with overlayBrand and overlayInitiative, and a tiny credit bottom right: creditPrefix + the photo's owner, else creditDefault. Visit Sunshine Coast photos must be credited to Visit Sunshine Coast (corporate.visitsunshinecoast.com/assets); owner marks them (35, 46 and 47 to 59). credit is the photographer, kept for our records.",
  "start": "2026-12-06",
  "perRiderDay": 1,
  "perRiderMonth": 5,
@@ -356,7 +356,8 @@
    "src": "assets/dogood/photos/46.jpg",
    "thumb": "assets/dogood/photos/t46.jpg",
    "name": "Beach through the pandanus",
-   "library": "NoosaScenery-007.jpg"
+   "library": "NoosaScenery-007.jpg",
+   "owner": "Visit Sunshine Coast"
   },
   {
    "id": "47",
