@@ -4,6 +4,8 @@
     "scenic": { "rev": 1, "name": "Scenic rides from the shop", "rides": ["full-noosa", "kids-and-family", "surf-beaches", "mt-tinbeerwah", "north-shore"] },
     "gravel": { "rev": 1, "name": "Gravel rides from the shop", "rides": ["ringtail-loop", "yurol-forest-loop"] },
     "mtb": { "rev": 1, "name": "Mountain bike rides from the shop", "rides": ["wooroi-and-wetlands", "tewantin-mtb-trails", "lake-weyba-tewantin-forest-loop"] },
-    "road": { "rev": 1, "name": "Road rides from the shop", "rides": ["noosa-tri-sampler", "coolum-coast-ride", "lakes-ride-garmin-hill", "pomona-loop"] }
+    "road": { "rev": 1, "name": "Road rides from the shop", "rides": ["noosa-tri-sampler", "coolum-coast-ride", "lakes-ride-garmin-hill", "pomona-loop"] },
+    "hinterlandmtb": { "rev": 1, "name": "Self guided hinterland mountain bike rides", "rides": ["peak-to-peak", "country-towns-and-canopies", "everglades-vistas", "forest-farms-and-noosa", "rockpools-and-ridgelines-mtb"] },
+    "hinterlandgravel": { "rev": 1, "name": "Self guided hinterland gravel rides", "rides": ["pomona-to-noosa", "treetops-to-tewantin", "the-cooroora-traverse", "mary-valley-bound", "magic-mary", "forests-farms-and-foreshore", "through-lake-country", "valleys-and-vistas", "rockpools-and-ridgelines-gravel"] }
   }
 }
