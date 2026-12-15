@@ -1,8 +1,8 @@
 {
  "note": "Written by scripts/toilets.mjs from the base map tiles. Do not edit by hand; change area or nearMetres and rerun with --force.",
  "source": "Base map (OpenFreeMap, OpenStreetMap contributors), poi layer class toilets",
- "mapVersion": "https://tiles.openfreemap.org/planet/20261122_124456_pt/{z}/{x}/{y}.pbf",
- "fetched": "2026-11-24",
+ "mapVersion": "https://tiles.openfreemap.org/planet/20261214_190122_pt/{z}/{x}/{y}.pbf",
+ "fetched": "2026-12-15",
  "tiles": 2184,
  "area": {
   "south": -26.85,
@@ -294,8 +294,8 @@
   },
   {
    "n": "",
-   "lat": -26.764895,
-   "lng": 152.961681
+   "lat": -26.764967,
+   "lng": 152.961901
   },
   {
    "n": "",
