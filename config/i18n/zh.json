@@ -1919,7 +1919,6 @@
  "${n} per rider a day, for good deeds in Noosa. Conditions": "每位骑行者每天 ${n}，用于在 Noosa 做的好事。条款",
  "All we ask is a quick share on Instagram, so more people join in.": "我们只请您在 Instagram 上简单分享一下，让更多人加入。",
  "At the finish, tap \"I did a good deed\".": "到达终点时，点击“我做了一件好事”。",
- "Both are Noosa Landcare projects. Tap one.": "两个都是 Noosa Landcare 的项目。请点击其中一个。",
  "Call Wildlife Noosa": "致电 Wildlife Noosa",
  "Caption and hashtags copied. Paste them in when you post.": "配文和话题标签已复制。发帖时粘贴即可。",
  "Caption and hashtags copied. Pick Instagram, then paste them in.": "配文和话题标签已复制。选择 Instagram，然后粘贴。",
@@ -1952,10 +1951,8 @@
  "No proof needed. You tell us, we give.": "无需证明。您告诉我们，我们就捐。",
  "Not now": "暂不",
  "One small ask: let others know": "一个小小的请求：让更多人知道",
- "Our part on self-guided rides: do a good deed on your ride and we give $1 to a Noosa conservation project. You choose: {projects} (Noosa Landcare).": "我们在自助骑行中的心意：您在骑行中做一件好事，我们就向 Noosa 的一个自然保护项目捐出 $1。由您选择：{projects}（Noosa Landcare）。",
  "Pick Instagram. Our hashtags are in the box above.": "选择 Instagram。我们的话题标签在上方的框中。",
  "Pick up rubbish, clear a path, report injured wildlife.": "捡拾垃圾、清理小路、报告受伤的野生动物。",
- "Picked up rubbish, cleared a path, reported injured wildlife? Tell us and we give $1 to a Noosa Landcare project.": "捡了垃圾、清理了小路、报告了受伤的野生动物？告诉我们，我们就向一个 Noosa Landcare 项目捐出 $1。",
  "Post it in Instagram the usual way. We copy our hashtags and tags so you can paste them in.": "按平常的方式在 Instagram 上发帖。我们会复制我们的话题标签和标记，方便您粘贴。",
  "Press and hold the hashtags above to copy them.": "长按上方的话题标签即可复制。",
  "Saved. It sends when you have signal.": "已保存。有信号时将自动发送。",
@@ -2007,5 +2004,9 @@
  "Open it again when you have signal and your rides will save to your phone.": "有信号时请再次打开，您的路线就会保存到手机上。",
  "They are in Your routes. Tap one to open it.": "它们在“您的路线”中。点击其中一条即可打开。",
  "This link needs mobile signal the first time": "首次打开此链接需要移动网络信号",
- "{n} rides saved to your phone": "已有 {n} 条路线保存到您的手机"
+ "{n} rides saved to your phone": "已有 {n} 条路线保存到您的手机",
+ "Our part on self-guided rides: do a good deed on your ride and we give $1 to a Noosa conservation project. You choose: {projects}.": "我们在自助骑行中的心意：您在骑行中做一件好事，我们就向 Noosa 的一个自然保护项目捐出 $1。由您选择：{projects}。",
+ "Picked up rubbish, cleared a path, reported injured wildlife? Tell us and we give $1 to a Noosa conservation project.": "捡了垃圾、清理了小路、报告了受伤的野生动物？告诉我们，我们就向 Noosa 的一个自然保护项目捐出 $1。",
+ "Each is a Noosa conservation project. Tap one.": "每个都是 Noosa 的自然保护项目。请点击其中一个。",
+ "or": "或"
 }

@@ -433,8 +433,8 @@ Secrets for local builds live in `.secrets.json` (never committed): `{ "keySalt"
 
 ## Do Good Noosa (6/12/2026)
 
-Built but switched off: it shows only on rides with the Do Good switch on (Ride Desk Features, or `features.doGood` in
-`config/settings.json`). Words, deeds, the two projects (Trees for Tourism and Koala Connect, both Noosa Landcare), caps,
+It shows only on rides with the Do Good switch on (Ride Desk Features, or `features.doGood` in
+`config/settings.json`; switched on for riders since 6/12/2026). Words, deeds, the three projects (Trees for Tourism and Koala Connect, both Noosa Landcare, and since 17/12/2026 Noosa River care, run by NICA), caps,
 hashtags and the share photos are in `config/do-good.json`; the Noosa boundary is `config/noosa-shire.json` (approximate
 until it is replaced with the official one). The build writes both to `do-good.json`. The intro pops up once per phone after
 Before you start (or first, then Before you start, when the welcome's Do Good Noosa button is tapped). The good deed is

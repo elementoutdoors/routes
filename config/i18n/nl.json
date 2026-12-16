@@ -1919,7 +1919,6 @@
  "${n} per rider a day, for good deeds in Noosa. Conditions": "${n} per rijder per dag, voor goede daden in Noosa. Voorwaarden",
  "All we ask is a quick share on Instagram, so more people join in.": "We vragen alleen dat je het even deelt op Instagram, zodat meer mensen meedoen.",
  "At the finish, tap \"I did a good deed\".": "Tik bij de finish op \"Ik heb een goede daad gedaan\".",
- "Both are Noosa Landcare projects. Tap one.": "Beide zijn projecten van Noosa Landcare. Tik er een aan.",
  "Call Wildlife Noosa": "Bel Wildlife Noosa",
  "Caption and hashtags copied. Paste them in when you post.": "Bijschrift en hashtags gekopieerd. Plak ze erin als je post.",
  "Caption and hashtags copied. Pick Instagram, then paste them in.": "Bijschrift en hashtags gekopieerd. Kies Instagram en plak ze erin.",
@@ -1952,10 +1951,8 @@
  "No proof needed. You tell us, we give.": "Geen bewijs nodig. Jij vertelt het ons, wij geven.",
  "Not now": "Niet nu",
  "One small ask: let others know": "Eén klein verzoek: laat het anderen weten",
- "Our part on self-guided rides: do a good deed on your ride and we give $1 to a Noosa conservation project. You choose: {projects} (Noosa Landcare).": "Onze bijdrage bij ritten op eigen gelegenheid: doe een goede daad tijdens je rit en wij geven $1 aan een natuurbeschermingsproject in Noosa. Jij kiest: {projects} (Noosa Landcare).",
  "Pick Instagram. Our hashtags are in the box above.": "Kies Instagram. Onze hashtags staan in het vak hierboven.",
  "Pick up rubbish, clear a path, report injured wildlife.": "Raap afval op, maak een pad vrij, meld gewonde wilde dieren.",
- "Picked up rubbish, cleared a path, reported injured wildlife? Tell us and we give $1 to a Noosa Landcare project.": "Afval opgeraapt, een pad vrijgemaakt, gewonde wilde dieren gemeld? Laat het ons weten en wij geven $1 aan een project van Noosa Landcare.",
  "Post it in Instagram the usual way. We copy our hashtags and tags so you can paste them in.": "Post het op de gewone manier op Instagram. Wij kopiëren onze hashtags en tags zodat je ze erin kunt plakken.",
  "Press and hold the hashtags above to copy them.": "Houd de hashtags hierboven ingedrukt om ze te kopiëren.",
  "Saved. It sends when you have signal.": "Opgeslagen. Het wordt verstuurd zodra je bereik hebt.",
@@ -2007,5 +2004,9 @@
  "Open it again when you have signal and your rides will save to your phone.": "Open hem opnieuw als je bereik hebt, dan worden je ritten op je telefoon opgeslagen.",
  "They are in Your routes. Tap one to open it.": "Ze staan in Jouw routes. Tik op een rit om hem te openen.",
  "This link needs mobile signal the first time": "Deze link heeft de eerste keer mobiel bereik nodig",
- "{n} rides saved to your phone": "{n} ritten opgeslagen op je telefoon"
+ "{n} rides saved to your phone": "{n} ritten opgeslagen op je telefoon",
+ "Our part on self-guided rides: do a good deed on your ride and we give $1 to a Noosa conservation project. You choose: {projects}.": "Onze bijdrage bij ritten op eigen gelegenheid: doe een goede daad tijdens je rit en wij geven $1 aan een natuurbeschermingsproject in Noosa. Jij kiest: {projects}.",
+ "Picked up rubbish, cleared a path, reported injured wildlife? Tell us and we give $1 to a Noosa conservation project.": "Afval opgeraapt, een pad vrijgemaakt, gewonde wilde dieren gemeld? Laat het ons weten en wij geven $1 aan een natuurbeschermingsproject in Noosa.",
+ "Each is a Noosa conservation project. Tap one.": "Elk is een natuurbeschermingsproject in Noosa. Tik er een aan.",
+ "or": "of"
 }

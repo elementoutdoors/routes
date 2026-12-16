@@ -2068,8 +2068,10 @@
       }
       dgHead(b, tu('Leave Noosa better than you found it'), true);
       b.appendChild(el('p', { text: tu('That\'s the heart of regenerative tourism: the operators and everyone visiting leave a place better than they found it.') }));
-      var names = DG.projects.filter(function (p) { return p.on !== false; }).map(function (p) { return tc(p.name); });
-      b.appendChild(el('p', { text: fmt(tu('Our part on self-guided rides: do a good deed on your ride and we give $1 to a Noosa conservation project. You choose: {projects} (Noosa Landcare).'), { projects: names.join(' ' + tu('or') + ' ') }) }));
+      // each project with its own group, so a partner that isn't Noosa Landcare names itself (Ben, 17/12/2026: NICA added)
+      var names = DG.projects.filter(function (p) { return p.on !== false; }).map(function (p) { return tc(p.name) + (p.org ? ' (' + tc(p.org) + ')' : ''); });
+      var list = names.length > 1 ? names.slice(0, -1).join(', ') + ' ' + tu('or') + ' ' + names[names.length - 1] : names.join('');
+      b.appendChild(el('p', { text: fmt(tu('Our part on self-guided rides: do a good deed on your ride and we give $1 to a Noosa conservation project. You choose: {projects}.'), { projects: list }) }));
       var steps = el('ol', { class: 'dg-steps' });
       [[tu('Do something good on your ride.'), tu('Pick up rubbish, clear a path, report injured wildlife.')],
        [tu('At the finish, tap "I did a good deed".'), tu('It shows once you\'ve ridden the route.')],
@@ -2139,7 +2141,7 @@
       box.appendChild(sh);
     } else if (dgWindowOpen(f)) {
       tt.appendChild(el('div', { class: 'dg-card-t', text: tu('Did a good deed on your ride? We\'ll give $1') }));
-      box.appendChild(el('p', { text: tu('Picked up rubbish, cleared a path, reported injured wildlife? Tell us and we give $1 to a Noosa Landcare project.') }));
+      box.appendChild(el('p', { text: tu('Picked up rubbish, cleared a path, reported injured wildlife? Tell us and we give $1 to a Noosa conservation project.') }));
       var go = el('button', { class: 'btn full dg-light', type: 'button' }, dgLeaf() + '<span></span>');
       go.querySelector('span').textContent = tu('I did a good deed');
       go.addEventListener('click', function () { dgPick(f); });
@@ -2189,7 +2191,7 @@
   function dgChooseProject(f, deed, note) {
     openSheet(function (b) {
       dgHead(b, tu('Where should your $1 go?'));
-      b.appendChild(el('p', { text: tu('Both are Noosa Landcare projects. Tap one.') }));
+      b.appendChild(el('p', { text: tu('Each is a Noosa conservation project. Tap one.') }));
       var last = lsGet('rg.dgProject', '');
       DG.projects.filter(function (p) { return p.on !== false; }).forEach(function (p) {
         var c = el('button', { class: 'dg-proj' + (p.id === last ? ' last' : ''), type: 'button' });

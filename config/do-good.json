@@ -49,6 +49,7 @@
  "safety": "Stay safe. Never put yourself or others at risk to fix something. Don't touch wildlife. For sick or injured wildlife in Noosa, call Wildlife Noosa on 0419 046 999.",
  "wildlifePhone": "0419 046 999",
  "wildlifeHref": "tel:+61419046999",
+ "_projects": "Partners riders can pick (Ben). Trees for Tourism and Koala Connect are Noosa and District Landcare programs (6/12/2026). Noosa River care is NICA, the Noosa Integrated Catchment Association, added 17/12/2026 after NICA said yes; text only, no NICA logo until NICA sends one and agrees. Every project is counted and paid every payEveryMonths from the ride counter's six monthly report; NICA takes donations through Give Now or bank transfer (noosariver.com.au/donate-to-nica).",
  "projects": [
   {
    "id": "trees",
@@ -66,6 +67,15 @@
    "what": "Restoring koala habitat across Noosa.",
    "photo": "assets/dogood/photos/08.jpg",
    "caption": "Noosa Landcare for koala habitat",
+   "on": true
+  },
+  {
+   "id": "river",
+   "name": "Noosa River care",
+   "org": "NICA",
+   "what": "Looking after the Noosa River: river clean ups, bushcare and water testing.",
+   "photo": "assets/dogood/photos/05.jpg",
+   "caption": "NICA's Noosa River care",
    "on": true
   }
  ],

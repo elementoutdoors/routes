@@ -1919,7 +1919,6 @@
  "${n} per rider a day, for good deeds in Noosa. Conditions": "Noosa での良い行いに、ライダー1人につき1日 ${n}。条件",
  "All we ask is a quick share on Instagram, so more people join in.": "お願いは、Instagram で手早くシェアしていただくことだけです。参加する人が増えるように。",
  "At the finish, tap \"I did a good deed\".": "ゴールで「良い行いをしました」をタップしてください。",
- "Both are Noosa Landcare projects. Tap one.": "どちらも Noosa Landcare のプロジェクトです。1つタップしてください。",
  "Call Wildlife Noosa": "Wildlife Noosa に電話",
  "Caption and hashtags copied. Paste them in when you post.": "キャプションとハッシュタグをコピーしました。投稿するときに貼り付けてください。",
  "Caption and hashtags copied. Pick Instagram, then paste them in.": "キャプションとハッシュタグをコピーしました。Instagram を選んでから貼り付けてください。",
@@ -1952,10 +1951,8 @@
  "No proof needed. You tell us, we give.": "証明は不要です。教えていただければ、寄付します。",
  "Not now": "今はしない",
  "One small ask: let others know": "ひとつだけお願い：みんなに知らせてください",
- "Our part on self-guided rides: do a good deed on your ride and we give $1 to a Noosa conservation project. You choose: {projects} (Noosa Landcare).": "セルフガイドライドでの私たちの取り組み：ライド中に良い行いをすると、Noosa の自然保護プロジェクトに $1 を寄付します。寄付先はお選びいただけます：{projects}（Noosa Landcare）。",
  "Pick Instagram. Our hashtags are in the box above.": "Instagram を選んでください。ハッシュタグは上のボックスにあります。",
  "Pick up rubbish, clear a path, report injured wildlife.": "ごみを拾う、道をきれいにする、けがをした野生動物を通報する。",
- "Picked up rubbish, cleared a path, reported injured wildlife? Tell us and we give $1 to a Noosa Landcare project.": "ごみを拾った、道をきれいにした、けがをした野生動物を通報した？教えていただければ、Noosa Landcare のプロジェクトに $1 を寄付します。",
  "Post it in Instagram the usual way. We copy our hashtags and tags so you can paste them in.": "いつもの方法で Instagram に投稿してください。ハッシュタグとタグをコピーするので、貼り付けてください。",
  "Press and hold the hashtags above to copy them.": "上のハッシュタグを長押ししてコピーしてください。",
  "Saved. It sends when you have signal.": "保存しました。電波が届いたら送信されます。",
@@ -2007,5 +2004,9 @@
  "Open it again when you have signal and your rides will save to your phone.": "電波があるときにもう一度開くと、ルートがスマートフォンに保存されます。",
  "They are in Your routes. Tap one to open it.": "「あなたのルート」にあります。タップすると開きます。",
  "This link needs mobile signal the first time": "このリンクは初回のみモバイル通信が必要です",
- "{n} rides saved to your phone": "{n}件のルートをスマートフォンに保存しました"
+ "{n} rides saved to your phone": "{n}件のルートをスマートフォンに保存しました",
+ "Our part on self-guided rides: do a good deed on your ride and we give $1 to a Noosa conservation project. You choose: {projects}.": "セルフガイドライドでの私たちの取り組み：ライド中に良い行いをすると、Noosa の自然保護プロジェクトに $1 を寄付します。寄付先はお選びいただけます：{projects}。",
+ "Picked up rubbish, cleared a path, reported injured wildlife? Tell us and we give $1 to a Noosa conservation project.": "ごみを拾った、道をきれいにした、けがをした野生動物を通報した？教えていただければ、Noosa の自然保護プロジェクトに $1 を寄付します。",
+ "Each is a Noosa conservation project. Tap one.": "どれも Noosa の自然保護プロジェクトです。1つタップしてください。",
+ "or": "または"
 }

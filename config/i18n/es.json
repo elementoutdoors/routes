@@ -1919,7 +1919,6 @@
  "${n} per rider a day, for good deeds in Noosa. Conditions": "${n} por ciclista al día, por buenas acciones en Noosa. Condiciones",
  "All we ask is a quick share on Instagram, so more people join in.": "Solo te pedimos que lo compartas en Instagram, para que se sume más gente.",
  "At the finish, tap \"I did a good deed\".": "Al terminar, toca \"Hice una buena acción\".",
- "Both are Noosa Landcare projects. Tap one.": "Los dos son proyectos de Noosa Landcare. Toca uno.",
  "Call Wildlife Noosa": "Llamar a Wildlife Noosa",
  "Caption and hashtags copied. Paste them in when you post.": "Texto y hashtags copiados. Pégalos al publicar.",
  "Caption and hashtags copied. Pick Instagram, then paste them in.": "Texto y hashtags copiados. Elige Instagram y pégalos.",
@@ -1952,10 +1951,8 @@
  "No proof needed. You tell us, we give.": "No hace falta ninguna prueba. Tú nos lo cuentas, nosotros damos.",
  "Not now": "Ahora no",
  "One small ask: let others know": "Una pequeña petición: cuéntaselo a otros",
- "Our part on self-guided rides: do a good deed on your ride and we give $1 to a Noosa conservation project. You choose: {projects} (Noosa Landcare).": "Nuestra parte en los recorridos autoguiados: haz una buena acción en tu recorrido y damos $1 a un proyecto de conservación de Noosa. Tú eliges: {projects} (Noosa Landcare).",
  "Pick Instagram. Our hashtags are in the box above.": "Elige Instagram. Nuestros hashtags están en el cuadro de arriba.",
  "Pick up rubbish, clear a path, report injured wildlife.": "Recoge basura, despeja un camino, avisa de animales heridos.",
- "Picked up rubbish, cleared a path, reported injured wildlife? Tell us and we give $1 to a Noosa Landcare project.": "¿Recogiste basura, despejaste un camino, avisaste de un animal herido? Cuéntanoslo y damos $1 a un proyecto de Noosa Landcare.",
  "Post it in Instagram the usual way. We copy our hashtags and tags so you can paste them in.": "Publícalo en Instagram como siempre. Copiamos nuestros hashtags y etiquetas para que puedas pegarlos.",
  "Press and hold the hashtags above to copy them.": "Mantén pulsados los hashtags de arriba para copiarlos.",
  "Saved. It sends when you have signal.": "Guardado. Se enviará cuando tengas cobertura.",
@@ -2007,5 +2004,9 @@
  "Open it again when you have signal and your rides will save to your phone.": "Vuelve a abrirla cuando tengas cobertura y tus rutas se guardarán en tu teléfono.",
  "They are in Your routes. Tap one to open it.": "Están en Tus rutas. Toca una para abrirla.",
  "This link needs mobile signal the first time": "Este enlace necesita cobertura móvil la primera vez",
- "{n} rides saved to your phone": "{n} rutas guardadas en tu teléfono"
+ "{n} rides saved to your phone": "{n} rutas guardadas en tu teléfono",
+ "Our part on self-guided rides: do a good deed on your ride and we give $1 to a Noosa conservation project. You choose: {projects}.": "Nuestra parte en los recorridos autoguiados: haz una buena acción en tu recorrido y damos $1 a un proyecto de conservación de Noosa. Tú eliges: {projects}.",
+ "Picked up rubbish, cleared a path, reported injured wildlife? Tell us and we give $1 to a Noosa conservation project.": "¿Recogiste basura, despejaste un camino, avisaste de un animal herido? Cuéntanoslo y damos $1 a un proyecto de conservación de Noosa.",
+ "Each is a Noosa conservation project. Tap one.": "Cada uno es un proyecto de conservación de Noosa. Toca uno.",
+ "or": "o"
 }

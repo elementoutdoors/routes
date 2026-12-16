@@ -1,0 +1,18 @@
+{
+ "key": "nica",
+ "kind": "info",
+ "group": "noosa-facts",
+ "order": 7,
+ "title": "NICA, caring for the Noosa River",
+ "status": "live",
+ "updated": "2026-12-17",
+ "info": {
+  "points": [
+   "NICA, the Noosa Integrated Catchment Association, is the local community group working to protect the Noosa River and its catchment.",
+   "Its volunteers run River Rangers, Bushcare, Water Monitoring and Shorebirds programs.",
+   "Do a good deed on a self guided ride with the Ride Guide and you can pick NICA's Noosa River care: we give $1."
+  ],
+  "detail_blocks": []
+ },
+ "sources": "NICA and its programs: noosariver.com.au/donate-to-nica (read 17/12/2026). Do Good Noosa partner: config/do-good.json, added 17/12/2026 at Ben's request after NICA's Office Manager said NICA is supportive."
+}
