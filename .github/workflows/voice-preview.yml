@@ -6,7 +6,7 @@ on:
     branches: [claude/deadly-espresso]
     paths: [library/places/deadly-espresso.json, 'config/i18n/**', config/speech.json, scripts/voice-preview.mjs, .github/workflows/voice-preview.yml]
 permissions:
-  contents: read
+  contents: write
 jobs:
   record:
     runs-on: ubuntu-24.04
@@ -18,8 +18,10 @@ jobs:
       - run: node scripts/voice-preview.mjs deadly-espresso /tmp/voice-preview
         env:
           GOOGLE_TTS_KEY: ${{ secrets.GOOGLE_TTS_KEY }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: voice-preview
-          path: /tmp/voice-preview
-          retention-days: 14
+      - name: Keep the recordings on the voice-preview branch (deleted after Ben has listened)
+        run: |
+          cd /tmp/voice-preview
+          git init -q -b voice-preview
+          git config user.name "Ride Guide build"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Deadly Espresso voice preview"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" HEAD:voice-preview
