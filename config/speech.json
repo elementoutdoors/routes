@@ -360,7 +360,7 @@
    }
   },
   "SevGen": {
-   "_note": "Ben, 18/12/2026: SevGen (Deadly Espresso's organisation, short for Seven Generations) is said SEV-jen, soft G as in Generations.",
+   "_note": "Ben, 18/12/2026: SevGen (Deadly Espresso's organisation, short for Seven Generations) is said SEV-jen, soft G as in Generations. Spanish uses the respelling (Google refused the IPA, 18/12/2026).",
    "ipa": "ˈsɛvdʒɛn",
    "respell": "Sevjen",
    "lang": {
@@ -373,7 +373,7 @@
      "respell": "Sevdjenne"
     },
     "es": {
-     "ipa": "ˈsevdʒen",
+     "ipa": null,
      "respell": "Sev yen"
     },
     "it": {
