@@ -1,0 +1,61 @@
+{
+ "key": "deadly-espresso",
+ "chars": 10943,
+ "voices": {
+  "en": {
+   "lang": "en",
+   "code": "en-AU",
+   "name": "en-AU-Chirp3-HD-Aoede",
+   "tag": "58aac7"
+  },
+  "de": {
+   "lang": "de",
+   "code": "de-DE",
+   "name": "de-DE-Chirp3-HD-Aoede",
+   "tag": "6b5e88"
+  },
+  "fr": {
+   "lang": "fr",
+   "code": "fr-FR",
+   "name": "fr-FR-Chirp3-HD-Aoede",
+   "tag": "69c0a2"
+  },
+  "es": {
+   "lang": "es",
+   "code": "es-ES",
+   "name": "es-ES-Chirp3-HD-Aoede",
+   "tag": "c33a38"
+  },
+  "it": {
+   "lang": "it",
+   "code": "it-IT",
+   "name": "it-IT-Chirp3-HD-Aoede",
+   "tag": "cda82c"
+  },
+  "nl": {
+   "lang": "nl",
+   "code": "nl-NL",
+   "name": "nl-NL-Chirp3-HD-Aoede",
+   "tag": "ddf856"
+  },
+  "zh": {
+   "lang": "zh",
+   "code": "cmn-CN",
+   "name": "cmn-CN-Chirp3-HD-Aoede",
+   "tag": "dfd660"
+  },
+  "ja": {
+   "lang": "ja",
+   "code": "ja-JP",
+   "name": "ja-JP-Chirp3-HD-Aoede",
+   "tag": "c9ffd3"
+  },
+  "ko": {
+   "lang": "ko",
+   "code": "ko-KR",
+   "name": "ko-KR-Chirp3-HD-Aoede",
+   "tag": "7505da"
+  }
+ },
+ "notes": []
+}
