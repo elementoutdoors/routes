@@ -211,6 +211,10 @@ function attachStories(route, report) {
     const st = (storiesCfg.pinStories || {})[s.name] || (storiesCfg.stories || {})[k.key];   // a pin's own version first
     if (st && Array.isArray(st.paras) && st.paras.length) s.story = st.paras.map(p => String(p).trim()).filter(Boolean);
     else report.missing.add(k.place);
+    // a story told with a partner (Deadly Espresso: SevGen, Ben 18/12/2026) shows the teller's logo on the stop card
+    delete s.credit;
+    const cr = library && library[k.key] && library[k.key].credit;
+    if (cr && cr.name) s.credit = { name: String(cr.name), line: cr.line ? String(cr.line) : null, logo: cr.logo ? String(cr.logo) : null };
   }
 }
 // Fingerprint each blog section against the story written from it. Returns what was read, for the places record.

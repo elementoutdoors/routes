@@ -197,7 +197,7 @@ body.saver-on #map,body.saver-on .cue-card,body.saver-on .side-btns,body.saver-o
 a.btn{text-decoration:none}
 .voucher .v-about{font-size:14px;line-height:1.45;color:var(--muted);margin:8px 0 0}
 .voucher .v-partner{font-weight:700;color:var(--muted);font-size:15px}
-.voucher .v-logo{display:block;max-width:220px;width:70%;height:auto;margin:0 auto 4px}
+.voucher .v-logo{display:block;max-width:220px;width:70%;height:auto;max-height:140px;object-fit:contain;margin:0 auto 4px}
 .voucher .v-conds{font-size:14px;display:flex;flex-direction:column;gap:4px}
 .voucher .v-conds-k{color:var(--muted);font-weight:500}
 .voucher .v-cond{font-weight:700;line-height:1.4}
@@ -783,3 +783,7 @@ body.view-route{--map-h:max(34vh,calc(100vh - 430px))}
 .dg-follow b{display:block;font-size:14.5px}.dg-follow small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
 
 .dg-ph .dg-ph-badge{position:absolute;left:6px;bottom:6px;width:16px;height:16px;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));pointer-events:none}.dg-ph .dg-ph-badge .dg-leaf{width:16px;height:16px;display:block}
+.stop-credit{display:flex;align-items:center;gap:12px;margin:12px 0 4px;padding:10px 14px;background:var(--sand);border-radius:12px}
+.stop-credit img{height:52px;width:auto;flex:none}
+.stop-credit .sc-t{display:flex;flex-direction:column;font-size:14px;line-height:1.35}
+.stop-credit .sc-t span{color:var(--muted);font-weight:500}

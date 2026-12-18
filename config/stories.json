@@ -145,6 +145,18 @@
     "bikeon": "4f47abe4e37d"
    }
   },
+  "deadly-espresso": {
+   "title": "Deadly Espresso",
+   "paras": [
+    "Deadly Espresso is more than a coffee stop. It is run by SevGen, an Indigenous community organisation based here on Kabi Kabi Country. SevGen is short for Seven Generations. It is an Indigenous way of thinking that asks how today's choices will affect people seven generations from now, while drawing on the wisdom of seven generations past.",
+    "The café and the kiosk are training grounds. Young people learn to make lots of great coffee, fast, and for many it is a first step into work. The motto is simple. Great coffee, great cause. Every cup helps fund SevGen's community programs.",
+    "SevGen also looks after Galeru, a native food orchard near Cooroy. It grows bush fruits, berries, nuts and flowers, and it is a living classroom and a place for healing. Their coffee, seasonings and bush foods are sold at their outlets and online.",
+    "SevGen's guide is Ngatijirri, the bright green budgie. On Kabi Kabi Country, Elders tell how its arrival on the wind signals the turning of the seasons. Budgies fly in flocks, never alone, and SevGen runs its projects the same way. Separate wings, shared direction."
+   ],
+   "src": {
+    "bikeon": "6da0bbdd425c"
+   }
+  },
   "emu-mountain": {
    "title": "Emu Mountain and the Peregian heath",
    "paras": [
