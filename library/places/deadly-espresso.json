@@ -1,0 +1,37 @@
+{
+ "key": "deadly-espresso",
+ "kind": "place",
+ "title": "Deadly Espresso",
+ "status": "live",
+ "updated": "2026-12-18",
+ "credit": {
+  "name": "SevGen",
+  "line": "Seven Generations",
+  "logo": "assets/credit-sevgen.png"
+ },
+ "blog": {
+  "bikeon": {
+   "heading": "Deadly Espresso",
+   "area": "noosaville",
+   "after": "gympie-terrace",
+   "paras": [
+    "Great coffee, great cause. Deadly Espresso is an Indigenous social enterprise run by SevGen, a community organisation on Kabi Kabi Country. SevGen is short for Seven Generations, a way of thinking that asks how today's choices will affect people seven generations from now. Young people train as baristas at the Gympie Terrace café and the kiosk in the Noosa National Park car park, and every cup helps fund SevGen's community programs, including Galeru, their native food orchard near Cooroy. Riders get a discount with the Ride Guide: see the Rider offers on your map."
+   ]
+  }
+ },
+ "pins": {
+  "bikeon": [
+   {
+    "name": "Deadly Espresso",
+    "text": "Deadly Espresso is run by SevGen, an Indigenous community organisation on Kabi Kabi Country. Young people train as baristas here, and every coffee helps fund their community work."
+   }
+  ]
+ },
+ "story": [
+  "Deadly Espresso is more than a coffee stop. It is run by SevGen, an Indigenous community organisation based here on Kabi Kabi Country. SevGen is short for Seven Generations. It is an Indigenous way of thinking that asks how today's choices will affect people seven generations from now, while drawing on the wisdom of seven generations past.",
+  "The café and the kiosk are training grounds. Young people learn to make lots of great coffee, fast, and for many it is a first step into work. The motto is simple. Great coffee, great cause. Every cup helps fund SevGen's community programs.",
+  "SevGen also looks after Galeru, a native food orchard near Cooroy. It grows bush fruits, berries, nuts and flowers, and it is a living classroom and a place for healing. Their coffee, seasonings and bush foods are sold at their outlets and online.",
+  "SevGen's guide is Ngatijirri, the bright green budgie. On Kabi Kabi Country, Elders tell how its arrival on the wind signals the turning of the seasons. Budgies fly in flocks, never alone, and SevGen runs its projects the same way. Separate wings, shared direction."
+ ],
+ "sources": "Approved by Deadly Espresso (SevGen), December 2026. From d-time.com.au and sevgen.com.au (Our Story, Community Led Development, Social Enterprise Ventures). Never use the word Aboriginal for this entry; use Indigenous (Ben, 08/12/2026)."
+}

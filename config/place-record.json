@@ -151,6 +151,11 @@
    "hash": "4f47abe4e37d",
    "agreed": "2026-10-11"
   },
+  "bikeon#deadly-espresso": {
+   "text": "Great coffee, great cause. Deadly Espresso is an Indigenous social enterprise run by SevGen, a community organisation on Kabi Kabi Country. SevGen is short for Seven Generations, a way of thinking that asks how today's choices will affect people seven generations from now. Young people train as baristas at the Gympie Terrace café and the kiosk in the Noosa National Park car park, and every cup helps fund SevGen's community programs, including Galeru, their native food orchard near Cooroy. Riders get a discount with the Ride Guide: see the Rider offers on your map.",
+   "hash": "6da0bbdd425c",
+   "agreed": "2026-12-18"
+  },
   "bikeon#emu-mountain": {
    "text": "Between Peregian and Coolum the road crosses open wallum, the low, sandy heath that once covered much of this coast. Rising out of it is Emu Mountain, also known as Mount Peregian, an unusual rocky knoll of rhyolite left from a once larger volcanic mass. A short, steep walk (1.1 km return, about 45 minutes to an hour) climbs through montane and coastal heath to an old trig point with views from Noosa to Maroochydore, the Glass House Mountains and Mount Tuchekoi, and humpback whales offshore from June to November. The mountain shares its name with the endangered Mt Emu she-oak, a wiry shrub found only along a 55 km strip between Beerburrum and Noosa. The surrounding heath is home to the threatened ground parrot and wallum froglet, and the walk is known for its wildflowers.",
    "hash": "d26a4edee2c9",
@@ -477,6 +482,11 @@
    "text": "This coast road is named after David Low, the Yandina-born MP and Maroochy Shire chairman who pushed for it. The first section, Sunshine Beach to Peregian, opened in April 1960.",
    "hash": "623f90df1cdc",
    "agreed": "2026-10-11"
+  },
+  "bikeon#deadly-espresso|Deadly Espresso": {
+   "text": "Deadly Espresso is run by SevGen, an Indigenous community organisation on Kabi Kabi Country. Young people train as baristas here, and every coffee helps fund their community work.",
+   "hash": "ca883cf65567",
+   "agreed": "2026-12-18"
   },
   "bikeon#emu-mountain|Emu Mountain and the Peregian heath": {
    "text": "The rocky knoll nearby is Emu Mountain, also called Mount Peregian, a remnant of an ancient volcano. Its heath shelters the endangered Mt Emu she-oak, which grows only between Beerburrum and Noosa.",

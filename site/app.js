@@ -1648,6 +1648,14 @@
       b.appendChild(el('div', { class: 'kicker', text: kindLabel(s.kind) + (s.d > 0 ? '  ·  ' + distText(s.d) : '') }));
       b.appendChild(el('h2', { id: 'sheet-title', text: tc(s.name) }));
       if (s.text) b.appendChild(el('p', { text: tc(s.text) }));
+      // the story's teller, with their logo (Deadly Espresso's story is shared by SevGen, Ben 18/12/2026)
+      if (s.credit && s.credit.name) {
+        var cr = el('div', { class: 'stop-credit' });
+        if (s.credit.logo) cr.appendChild(el('img', { src: s.credit.logo, alt: '' }));
+        var ct = el('div', { class: 'sc-t' }); ct.appendChild(el('strong', { text: fmt(tu('Story shared by {name}'), { name: s.credit.name }) }));
+        if (s.credit.line) ct.appendChild(el('span', { text: s.credit.line }));
+        cr.appendChild(ct); b.appendChild(cr);
+      }
       var acts = el('div', { class: 'sheet-actions' });
       if (s.text || s.name) {
         var listen = el('button', { class: 'btn primary full', type: 'button' }, svg('vol') + '<span></span>');
