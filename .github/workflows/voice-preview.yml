@@ -1,0 +1,25 @@
+name: Voice preview (Deadly Espresso)
+# One-off: records the Deadly Espresso story in every app language so Ben can hear it before it goes live (18/12/2026).
+# Runs only on this branch; remove before merging.
+on:
+  push:
+    branches: [claude/deadly-espresso]
+    paths: [library/places/deadly-espresso.json, 'config/i18n/**', config/speech.json, scripts/voice-preview.mjs, .github/workflows/voice-preview.yml]
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/voice-preview.mjs deadly-espresso /tmp/voice-preview
+        env:
+          GOOGLE_TTS_KEY: ${{ secrets.GOOGLE_TTS_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-preview
+          path: /tmp/voice-preview
+          retention-days: 14

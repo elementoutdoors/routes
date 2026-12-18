@@ -169,7 +169,7 @@ async function api(url, body, key) {
 }
 
 // Chosen voice per language: the configured Chirp 3 HD voice, or the first Chirp 3 HD voice Google offers for it.
-async function pickVoices(key, want, notes) {
+export async function pickVoices(key, want, notes) {
   const out = {};
   for (const [l, code] of Object.entries(VOICE_LANGS)) {
     try {
@@ -192,7 +192,7 @@ async function pickVoices(key, want, notes) {
 
 // One recording. Google refuses very long sentences in some languages; those are recorded a sentence (or clause) at a time
 // and the pieces joined, which MP3 allows.
-async function synth(text, vc, key, depth = 0, prons = null, stat = null) {
+export async function synth(text, vc, key, depth = 0, prons = null, stat = null) {
   const all = prons || pronunciations(vc.lang, text);
   text = respelled(text, all.filter(p => !p.ipa));   // respelling only, for this language
   prons = all.filter(p => p.ipa);

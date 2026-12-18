@@ -123,9 +123,8 @@
       "partner": "Deadly Espresso",
       "address": "23/187 Gympie Terrace, Noosaville",
       "where": "23/187 Gympie Terrace, Noosaville",
-      "lat": -26.398697,
-      "lng": 153.061242,
-      "reach": 150
+      "lat": -26.39856,
+      "lng": 153.06121
     },
     {
       "active": true,
@@ -150,8 +149,7 @@
       "address": "Noosa National Park car park, Noosa Heads",
       "where": "Noosa National Park car park, Noosa Heads",
       "lat": -26.38166,
-      "lng": 153.09898,
-      "reach": 150
+      "lng": 153.09898
     }
   ]
 }
