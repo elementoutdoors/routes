@@ -164,7 +164,7 @@ function offersFor(T, slug, couponM = COUPON_METRES) {
     if (!o.active || (o.validUntil && new Date(o.validUntil + 'T23:59:59+10:00') < new Date())) continue;
     if ((o.hideOn || []).includes(slug)) continue;
     if (typeof o.lat !== 'number' || typeof o.lng !== 'number') continue;   // location not worked out yet (flagged in health)
-    const { runs } = passes(T, o.lat, o.lng, o.showAt === 'list' || o.allRoutes ? (o.radius || 400) : couponM);
+    const { runs } = passes(T, o.lat, o.lng, o.showAt === 'list' || o.allRoutes ? (o.radius || 400) : Math.max(couponM, o.reach || 0));   // reach: a partner set back from the path (Deadly Espresso, 18/12/2026)
     if (!runs.length && !o.allRoutes) continue;
     const cond = [].concat(o.conditions || []).filter(Boolean);
     out.push({ id: o.id, partner: o.partner, logo: o.logo || null, headline: o.headline, alt: o.alt || null, about: o.about || null, how: o.how || null, phone: o.phone || null,
