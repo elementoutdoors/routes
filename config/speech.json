@@ -358,6 +358,45 @@
      "respell": "金皮"
     }
    }
+  },
+  "SevGen": {
+   "_note": "Ben, 18/12/2026: SevGen (Deadly Espresso's organisation, short for Seven Generations) is said SEV-jen, soft G as in Generations.",
+   "ipa": "ˈsɛvdʒɛn",
+   "respell": "Sevjen",
+   "lang": {
+    "de": {
+     "ipa": null,
+     "respell": "Sewdschenn"
+    },
+    "fr": {
+     "ipa": "sɛvdʒɛn",
+     "respell": "Sevdjenne"
+    },
+    "es": {
+     "ipa": "ˈsevdʒen",
+     "respell": "Sev yen"
+    },
+    "it": {
+     "ipa": "ˈsɛvdʒen",
+     "respell": "Sevgen"
+    },
+    "nl": {
+     "ipa": null,
+     "respell": "Sevdzjen"
+    },
+    "ko": {
+     "ipa": null,
+     "respell": "세브젠"
+    },
+    "ja": {
+     "ipa": null,
+     "respell": "セブジェン"
+    },
+    "zh": {
+     "ipa": null,
+     "respell": "塞夫真"
+    }
+   }
   }
  }
 }
