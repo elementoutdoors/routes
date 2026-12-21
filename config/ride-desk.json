@@ -1,7 +1,7 @@
 {
  "_about": "The Ride Desk's cards (https://claude.ai/artifact/9XG8MDnUm5k5RCFyXUko18), copied here by the \"Ride Guide settings apply\" scheduled task. Never edit by hand: change the card on the Ride Desk. The build and ride-sheets/ read every ride's fields from here (staff sections and privacy codes are in config/ride-desk-private.enc.json). Claude's fields per ride: rwgps, rev (bump to replace a ride's link, route code and QR code), activity, websitePage (the Bike On website page whose photo is the default), found and rwgpsName. Read scripts/ride-desk.mjs.",
  "deskRev": 14,
- "updated": "2026-12-07T04:09:08.915Z",
+ "updated": "2026-12-21T08:49:57.383Z",
  "rides": {
   "full-noosa": {
    "rwgps": 52186029,
@@ -1098,6 +1098,40 @@
    "bike": "",
    "bikeNote": "",
    "sheetNote": "",
+   "description": "",
+   "photo": {
+    "source": "website"
+   }
+  },
+  "biosphere-nmfc": {
+   "rwgps": 58106167,
+   "rev": 1,
+   "activity": "ebike",
+   "found": "2026-12-14",
+   "rwgpsName": "Biosphere NMFC",
+   "live": false,
+   "ipad": false,
+   "status": "new",
+   "brand": "",
+   "type": "",
+   "stories": false,
+   "gpx": true,
+   "appName": "Biosphere NMFC",
+   "title": "",
+   "category": "",
+   "sellLine": "",
+   "highlights": [
+    "",
+    "",
+    "",
+    ""
+   ],
+   "level": "",
+   "surface": "",
+   "terrain": "",
+   "bike": "",
+   "bikeNote": "",
+   "sheetNote": "Riding time is time on the bike. Allow extra for stops and breaks.",
    "description": "",
    "photo": {
     "source": "website"
