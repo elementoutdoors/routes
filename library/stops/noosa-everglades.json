@@ -3,7 +3,7 @@
  "kind": "stop",
  "title": "The Noosa Everglades system",
  "status": "live",
- "updated": "2026-11-11",
+ "updated": "2026-12-21",
  "tours": {
   "stingrays-everglades": 3
  },
@@ -11,7 +11,7 @@
   "points": [
    "The Noosa Everglades system is often described as one of only two everglades systems in the world: mirrored waterways, wetlands and lakes, unlike Florida's sawgrass marshes.",
    "A waterway system of about 65 km from Rainbow Beach to Lake Weyba, with six major lakes: Weyba, Doonella, Cooroibah, Cootharaba, Cooloola and Como.",
-   "Over 65% of the catchment lies inside Great Sandy National Park. Slow-moving water lets sediment settle, so it's crystal clear except after heavy rain.",
+   "About a third of the catchment lies inside Great Sandy National Park. Slow-moving water lets sediment settle, so it's crystal clear except after heavy rain.",
    "The wider Noosa Biosphere is home to 343 bird species, about 44% of Australia's, including egrets, herons and the white-bellied sea eagle; plus barramundi, stingrays and mangrove jack.",
    "The Noosa Biosphere Reserve is part of UNESCO's global network, and one of three connected biospheres with Great Sandy and the Sunshine Coast.",
    "Iconic and vulnerable species: koala, glossy black cockatoo, greater glider, Australian lungfish and the rare Mary River cod. 42% of the Noosa Biosphere is national park, conservation park, state forest, lakes and wetlands."
@@ -45,7 +45,7 @@
    },
    {
     "type": "text",
-    "text": "The Noosa Everglades system functions as a natural filter, with over 65% of the total catchment area inside the Great Sandy National Park. Being national park ensures minimal agricultural runoff, helping to maintain water clarity, particularly in the lower reaches of the everglades. The slow movement of water through the system contributes to the formation of its mirrored waterways, making it one of the most pristine and unique ecosystems in Australia."
+    "text": "The Noosa Everglades system functions as a natural filter, with about a third of the total catchment area inside the Great Sandy National Park. Being national park ensures minimal agricultural runoff, helping to maintain water clarity, particularly in the lower reaches of the everglades. The slow movement of water through the system contributes to the formation of its mirrored waterways, making it one of the most pristine and unique ecosystems in Australia."
    },
    {
     "type": "text",
