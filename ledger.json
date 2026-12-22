@@ -1,0 +1,63 @@
+{
+ "months": {
+  "2026-10": 1606002,
+  "2026-11": 0,
+  "2026-12": 15218
+ },
+ "voices": {
+  "en": {
+   "lang": "en",
+   "code": "en-AU",
+   "name": "en-AU-Chirp3-HD-Aoede",
+   "tag": "bacceb"
+  },
+  "de": {
+   "lang": "de",
+   "code": "de-DE",
+   "name": "de-DE-Chirp3-HD-Aoede",
+   "tag": "56827a"
+  },
+  "fr": {
+   "lang": "fr",
+   "code": "fr-FR",
+   "name": "fr-FR-Chirp3-HD-Aoede",
+   "tag": "a966c2"
+  },
+  "es": {
+   "lang": "es",
+   "code": "es-ES",
+   "name": "es-ES-Chirp3-HD-Aoede",
+   "tag": "96b839"
+  },
+  "it": {
+   "lang": "it",
+   "code": "it-IT",
+   "name": "it-IT-Chirp3-HD-Aoede",
+   "tag": "c7f43c"
+  },
+  "nl": {
+   "lang": "nl",
+   "code": "nl-NL",
+   "name": "nl-NL-Chirp3-HD-Aoede",
+   "tag": "875a68"
+  },
+  "zh": {
+   "lang": "zh",
+   "code": "cmn-CN",
+   "name": "cmn-CN-Chirp3-HD-Aoede",
+   "tag": "06903f"
+  },
+  "ja": {
+   "lang": "ja",
+   "code": "ja-JP",
+   "name": "ja-JP-Chirp3-HD-Aoede",
+   "tag": "cbd3a5"
+  },
+  "ko": {
+   "lang": "ko",
+   "code": "ko-KR",
+   "name": "ko-KR-Chirp3-HD-Aoede",
+   "tag": "6a01cf"
+  }
+ }
+}
