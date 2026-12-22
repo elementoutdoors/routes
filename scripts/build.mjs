@@ -491,21 +491,6 @@ async function livePrice(cf, item, param) {
   }
   return { error: 'no bookable date with a price in the next three weeks' };
 }
-// A tour page's HTML, tried three times. Only a page with the Checkfront booking widget counts as read, so an error page
-// or a "checking your browser" page is not mistaken for a tour page that has lost its booking section.
-async function tourPage(url, wait = 5000) {
-  let error = '';
-  for (let i = 0; i < 3; i++) {
-    if (i) await new Promise(res => setTimeout(res, wait * i));
-    try {
-      const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 Ride Guide build' }, signal: AbortSignal.timeout(30000) });
-      const html = await r.text();
-      if (r.ok && /checkfront/i.test(html)) return { html };
-      error = r.ok ? `HTTP ${r.status} without the booking widget, ${html.length} characters` : `HTTP ${r.status}`;
-    } catch (e) { error = String(e.message || e); }
-  }
-  return { error };
-}
 async function buildIdeas(dist) {
   const cfg = readJson('config/experiences.json', null);
   const rep = { cards: [], problems: [], discount: null };
@@ -530,20 +515,9 @@ async function buildIdeas(dist) {
     if (c.type === 'tour') {
       const bad = c.bookItems.filter(i => !D.items.includes(i));
       if (bad.length) rep.problems.push(`trip ideas: ${c.id} sells items ${bad.join(', ')} that the ${D.code} discount does not cover, so its card shows no offer`);
-      // Book now opens the tour page at its booking widget (Ben, 18/11/2026: the Checkfront page was not a clean look).
-      // The widget has a Promo box but cannot take the code from a link, so the app shows the code with a Copy button.
-      // The first anchor in bookAnchors that the page actually has wins: "book" (the CSS ID on the phone calendar block,
-      // lands on "1. Choose a date") once it is set in Elementor, else "check" (top of the booking section).
-      // The website sometimes doesn't give the build the real page (at least 7 builds in December 2026). That says nothing
-      // about the anchors, so the link keeps the first one: a missing anchor only opens the top of the page anyway.
-      const anchors = cfg.bookAnchors || [], tp = await tourPage(c.page);
-      let anchor;
-      if (tp.html) {
-        anchor = anchors.find(a => tp.html.includes(`id="${a}"`)) || '';
-        if (!anchor) rep.problems.push(`trip ideas: ${c.id} tour page has none of the booking anchors ${anchors.join(', ')}; Book now opens the top of the page`);
-      } else { anchor = anchors[0] || ''; r.anchorUnread = tp.error; console.log(`trip ideas: ${c.id} tour page not read (${tp.error}); Book now keeps #${anchor}`); }
-      r.anchor = anchor;
-      card.book = c.page + (c.page.includes('?') ? '&' : '?') + 'utm_source=ride-guide&utm_medium=app&utm_campaign=trip-ideas' + (anchor ? '#' + anchor : '');
+      // Book now opens the top of the tour page, with no jump to the calendar (Ben, 23/12/2026). The page's widget has a
+      // Promo box but cannot take the code from a link, so the app shows the code with a Copy button.
+      card.book = c.page + (c.page.includes('?') ? '&' : '?') + 'utm_source=ride-guide&utm_medium=app&utm_campaign=trip-ideas';
       card.frame = await frameable(c.page);
       const lp = await livePrice(cfg.checkfront, c.priceItem, c.priceParam);
       if (lp.price) { card.price = lp.price; r.live = true; r.priceDay = lp.day; if (lp.price !== c.price) r.note = `live price $${lp.price} differs from the config's $${c.price}`; }
