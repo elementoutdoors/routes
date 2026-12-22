@@ -376,9 +376,9 @@ The experiences list riders see after a ride, from Ben's mock (https://claude.ai
   (a tinted brand colour button so it stands out) and at the bottom of the Offers list (which now always lists).
 - Rider code: Checkfront discount 465, RIDEAPP10, 10% per booking, on the guided tour items listed in the config. Shown
   only on the cards it covers, with a Copy button (Ben, 18/11/2026: keep it simple, the offer is listed on each card;
-  a card whose items the code does not cover shows no offer). Book now opens the tour page on the By
-  Earth and Ocean site at the first anchor in bookAnchors the page has (#book on the phone calendar once set in
-  Elementor, else #check, the top of the booking section), inside the app viewer, with utm tags
+  a card whose items the code does not cover shows no offer). Book now opens the top of the tour page on the By
+  Earth and Ocean site (no jump to the calendar, Ben 23/12/2026),
+  inside the app viewer, with utm tags
   (source ride-guide); the rider pastes the code in the widget's Promo box (Ben, 18/11/2026: the Checkfront page was
   not a clean look). With no signal the buttons are greyed and say so.
 - Build: buildIdeas() writes dist/ideas.json, reads each tour's per person price live from Checkfront's public item API
@@ -387,7 +387,7 @@ The experiences list riders see after a ride, from Ben's mock (https://claude.ai
 - Photos: site/assets/ideas/ (720 x 405, from the By Earth and Ocean and Bike On websites). Saved to the phone with the
   route.
 - Weekly check (scripts/check.mjs v13): ideas.json published, images and pages answer, each tour page still has its
-  #check booking section and a Promo box,
+  Promo box,
   live prices that differ from the config fallback are noted.
 
 ## Changing things

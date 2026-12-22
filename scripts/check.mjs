@@ -181,15 +181,14 @@ if (fs.existsSync('qr/codes.json') && fs.existsSync('qr/links.json')) {
 // Ride Desk (18/10/2026): the build opened the sealed staff section and published what the Ride Desk reads
 // Version 13 (18/11/2026): trip ideas. health.json "ideas" from the build (config/experiences.json): every card built, tour
 // prices read live from Checkfront, every tour's booking items covered by the rider discount. Here: ideas.json is published,
-// each card's photo or logo loads, each tour page and Book now link answers, the page still has its #check booking section
-// and a Promo box for the code (Book now opens the tour page's widget since the second pass, 18/11/2026).
+// each card's photo or logo loads, each tour page and Book now link answers, the page still has a
+// Promo box for the code (Book now opens the top of the tour page, Ben 23/12/2026).
 // The discount itself (Checkfront discount 465, RIDEAPP10) can only be seen signed in; the build reads prices only.
 {
   const ir = h.ideas;
   if (!ir) issues.push('trip ideas: health.json has no "ideas" report (the build is not reading config/experiences.json)');
   else {
     (ir.cards || []).filter(c => c.note).forEach(c => notes.push(`trip ideas: ${c.id} ${c.note}; update the fallback price in config/experiences.json`));
-    (ir.cards || []).filter(c => c.anchorUnread).forEach(c => notes.push(`trip ideas: the last build could not read the ${c.id} tour page (${c.anchorUnread}); Book now keeps the usual booking link`));
     try {
       const ideas = await (await fetch(BASE + 'ideas.json', { cache: 'no-store' })).json();
       if (!ideas.cards || !ideas.cards.length) issues.push('trip ideas: ideas.json has no cards');
@@ -200,8 +199,6 @@ if (fs.existsSync('qr/codes.json') && fs.existsSync('qr/links.json')) {
           if (!ideas.code) issues.push('trip ideas: ideas.json has no rider code');
           const st = await status(c.book.split('#')[0]); if (st.code >= 400 || st.code === 0) issues.push(`trip ideas: ${c.id} Book now page answers ${st.code}`);
           const html = await (await fetch(c.page, { headers: { 'User-Agent': UA } })).text().catch(() => '');
-          if (html && !/id="(book|check)"/.test(html)) issues.push(`trip ideas: ${c.id} tour page has no #book or #check booking anchor any more (Book now lands at the top of the page); see bookAnchors in config/experiences.json`);
-          else if (html && !/id="book"/.test(html)) notes.push(`trip ideas: ${c.id} tour page has no #book CSS ID on its phone calendar, so Book now lands at the top of the booking section, not the calendar (see bookAnchors in config/experiences.json)`);
           if (html && !/promo/i.test(html)) issues.push(`trip ideas: ${c.id} tour page booking widget shows no Promo box; riders cannot use ${ideas.code}`);
         }
       }
