@@ -189,6 +189,7 @@ if (fs.existsSync('qr/codes.json') && fs.existsSync('qr/links.json')) {
   if (!ir) issues.push('trip ideas: health.json has no "ideas" report (the build is not reading config/experiences.json)');
   else {
     (ir.cards || []).filter(c => c.note).forEach(c => notes.push(`trip ideas: ${c.id} ${c.note}; update the fallback price in config/experiences.json`));
+    (ir.cards || []).filter(c => c.anchorUnread).forEach(c => notes.push(`trip ideas: the last build could not read the ${c.id} tour page (${c.anchorUnread}); Book now keeps the usual booking link`));
     try {
       const ideas = await (await fetch(BASE + 'ideas.json', { cache: 'no-store' })).json();
       if (!ideas.cards || !ideas.cards.length) issues.push('trip ideas: ideas.json has no cards');
