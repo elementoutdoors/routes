@@ -1,6 +1,6 @@
 """The living document rules for the ride sheets and booklet, and the photo lookup (see build.py).
 Standard library only, so the hourly build can decide whether anything changed without installing anything."""
-import hashlib, html, io, json, math, os, re, subprocess, tempfile, urllib.request
+import functools, hashlib, html, io, json, math, os, re, subprocess, tempfile, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAP_VERSION = 1            # bump when the map look changes: every map is drawn again once
@@ -159,8 +159,11 @@ def fetch(url, timeout=40):
         return r.read()
 
 
+@functools.lru_cache(maxsize=1)
 def website_pages():
-    """{wp slug: {title, link, image, text}} from the Bike On website ride pages, or None if it could not be read"""
+    """{wp slug: {title, link, image, text}} from the Bike On website ride pages, or None if it could not be read.
+    Asked once a run, even when it fails: build.py asks for every ride, and waiting 40 s each time while the website did
+    not answer ran the step out of time and left the site with no ride sheets (24/12/2026)."""
     try:
         items = json.loads(fetch(WEBSITE_API))
     except Exception as e:

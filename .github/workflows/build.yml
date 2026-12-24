@@ -127,6 +127,12 @@ jobs:
             python3 -m playwright install --with-deps chromium > /dev/null
           fi
           python3 ride-sheets/build.py
+      # If the step above fails or runs out of time, the last good sheets still go out (without them EO Crew says the ride
+      # sheets index has not been published, and staff can't open a sheet or its QR code).
+      - name: Keep the last ride sheets if that did not finish
+        if: always() && steps.booklet.outcome != 'success'
+        continue-on-error: true
+        run: cd ride-sheets && python3 -c "import build as b; b.publish(b.DIST); b.publish_photos(b.DIST)"
       - name: Save ride sheet maps and photos
         if: always() && steps.booklet.outputs.changed == 'true'
         continue-on-error: true
