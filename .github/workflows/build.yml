@@ -118,6 +118,7 @@ jobs:
         timeout-minutes: 45
         env:
           BOOKLET_MAP_BUDGET: 1200
+          RIDE_SHEETS_WEBSITE: ${{ github.event_name == 'schedule' && 'no' || 'yes' }}   # hourly updates use the saved sheets and photos
           ROUTE_SECRETS: ${{ secrets.ROUTE_SECRETS }}   # only to lock the last good sheets kept in the cache
         run: |
           PLAN=$(python3 ride-sheets/build.py --plan | tail -1)
@@ -152,6 +153,8 @@ jobs:
       - name: Check the build has every route
         run: |
           test -f dist/index.html
+          # never replace the live site with one that has no ride sheets: stop here and the last version stays up (24/12/2026)
+          test -f dist/ride-sheets/index.enc.json && test -f dist/booklet.key.json || { echo "::error::No ride sheets in this build, so the live site was left as it is"; exit 1; }
           node -e "const h=require('./dist/health.json'); const bad=h.routes.filter(r=>!r.ok); if(!h.routes.length||bad.length===h.routes.length){console.error('No routes built');process.exit(1)}"
       - uses: actions/upload-pages-artifact@v3
         with:
