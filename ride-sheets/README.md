@@ -56,6 +56,10 @@ sha256 compared. The old `booklet.enc.json` is no longer published.
 | QR and route code | Always the ride's current link and code. A change (after a `rev` bump) is logged. |
 | Everything else | Title, category, sell line, highlights, level, surface, terrain, bike and note from the Ride Desk card (`desk.py`); map place names and camera from `rides.py`. |
 
+Hourly updates publish the saved sheets and never ask the Bike On website. The website is looked at only when a change is
+merged (a Ride Desk change included) or an update is run by hand; if it does not answer, each sheet keeps its photo. A
+build with no ride sheets is stopped, so the live site stays as it was.
+
 The sheets and booklet are made again whenever anything on a sheet changes, or this folder's sheet code changes. A new
 map draws within a time budget (20 minutes a run); any left wait for the next hourly run and show "3D map to come".
 Every sheet is checked before anything is published (`check.py`): its QR code opens that ride, there is no other QR

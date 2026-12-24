@@ -163,7 +163,11 @@ def fetch(url, timeout=40):
 def website_pages():
     """{wp slug: {title, link, image, text}} from the Bike On website ride pages, or None if it could not be read.
     Asked once a run, even when it fails: build.py asks for every ride, and waiting 40 s each time while the website did
-    not answer ran the step out of time and left the site with no ride sheets (24/12/2026)."""
+    not answer ran the step out of time and left the site with no ride sheets (24/12/2026).
+    The hourly updates don't ask at all (RIDE_SHEETS_WEBSITE=no in build.yml): every sheet keeps the photo it has. Only a
+    change (the Ride Desk, or a merge) or an update run by hand looks at the website."""
+    if os.environ.get('RIDE_SHEETS_WEBSITE') == 'no':
+        return None
     try:
         items = json.loads(fetch(WEBSITE_API))
     except Exception as e:
