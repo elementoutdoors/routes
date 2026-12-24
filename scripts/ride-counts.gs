@@ -7,7 +7,7 @@
  *
  * @OnlyCurrentDoc  (the script can reach this one sheet and nothing else in Drive)
  *
- * POST: phones send a JSON list of ticks {s: route slug, e: "open" | "finish", d: "YYYY-MM-DD", id}. Each valid tick is
+ * POST: phones send a JSON list of ticks {s: route slug, e: "open" | "start" | "finish" | "end" (ended early), d: "YYYY-MM-DD", id}. Each valid tick is
  *       added as one row. Nothing else can be written, and nothing is ever read back through POST.
  * Do Good Noosa (6/12/2026): phones also send {e: "deed", s, b brand, d, id "d...", ph phone id, fin finish id, k deed,
  *       p project, n note (optional, up to 80 characters)} and {e: "share", s, d, id "s..." or "u..."}. A deed is answered
@@ -145,9 +145,9 @@ function doPost(e) {
       return;
     }
     if (!/^[a-z0-9-]{1,60}$/.test(t.s || '')) return;
-    if (t.e !== 'open' && t.e !== 'finish') return;
+    if (['open', 'start', 'finish', 'end'].indexOf(t.e) < 0) return;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(t.d || '')) return;
-    if (!/^[of][a-z0-9]{6,30}$/.test(t.id || '')) return;
+    if (!/^[obfe][a-z0-9]{6,30}$/.test(t.id || '')) return;
     rows.push([now, t.d, t.s, t.e, t.id]);
   });
   if (!rows.length && !deeds.length) return out_('"ok"');
@@ -192,8 +192,10 @@ function doGet(e) {
     var d = String(r[1] instanceof Date ? Utilities.formatDate(r[1], tz, 'yyyy-MM-dd') : r[1]);
     var got = r[0] instanceof Date ? Utilities.formatDate(r[0], tz, 'yyyy-MM-dd') : todayStr;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d > tomorrow || d < '2026-10-01') d = got;
-    var c = routes[slug] || (routes[slug] = { phones: 0, phones30: 0, rides: 0, rides30: 0, lastRide: '' });
+    var c = routes[slug] || (routes[slug] = { phones: 0, phones30: 0, starts: 0, starts30: 0, rides: 0, rides30: 0, ended: 0, ended30: 0, lastRide: '' });
     if (ev === 'open') { c.phones++; if (d >= since) c.phones30++; }
+    if (ev === 'start') { c.starts++; if (d >= since) c.starts30++; }
+    if (ev === 'end') { c.ended++; if (d >= since) c.ended30++; }
     if (ev === 'finish') { c.rides++; if (d >= since) c.rides30++; if (d > c.lastRide) c.lastRide = d; }
   });
   return out_({ asOf: new Date().toISOString(), ticks: vals.length, routes: routes });

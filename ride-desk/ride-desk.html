@@ -721,20 +721,20 @@ footer{margin-top:22px;font-size:13px;color:var(--muted)}
     var bad = (draft.offers || []).filter(function (o) { return o.active && (!String(o.partner || "").trim() || !String(o.headline || "").trim() || !String(o.where || "").trim()); })[0];
     return bad ? "Each offer that is switched on needs a partner, a deal and where it is." : "";
   }
-  // Ride counts (17/10/2026): indicative only. Rides = reached the finish card (75% ridden); phones = phones the map was opened on.
+  // Ride counts (17/10/2026): indicative only. Starts (from 24/12/2026) = 50 m ridden on the route; rides = reached the finish card; phones = phones the map was opened on.
   function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
   function rideCount(slug) {
     if (!counts) return "";
     var c = (counts.routes || {})[slug] || { rides: 0, rides30: 0, phones: 0 };
-    return "Ridden " + plural(c.rides || 0, "time", "times") + " (" + (c.rides30 || 0) + " in the last 30 days). Opened on " + plural(c.phones || 0, "phone", "phones") + ".";
+    return (c.starts ? "Started " + plural(c.starts, "time", "times") + " (" + (c.starts30 || 0) + " in the last 30 days), ended early " + plural(c.ended || 0, "time", "times") + ". " : "") + "Finished " + plural(c.rides || 0, "time", "times") + " (" + (c.rides30 || 0) + " in the last 30 days). Opened on " + plural(c.phones || 0, "phone", "phones") + ".";
   }
   function renderCountsTotal() {
     var box = document.getElementById("countsTotal"); if (!box) return;
     if (!counts) { box.textContent = ""; box.hidden = true; return; }
-    var r = 0, r30 = 0, ph = 0;
-    liveMaps().forEach(function (m) { var c = (counts.routes || {})[m.slug]; if (!c) return; r += c.rides || 0; r30 += c.rides30 || 0; ph += c.phones || 0; });
+    var r = 0, r30 = 0, ph = 0, st = 0, st30 = 0;
+    liveMaps().forEach(function (m) { var c = (counts.routes || {})[m.slug]; if (!c) return; r += c.rides || 0; r30 += c.rides30 || 0; ph += c.phones || 0; st += c.starts || 0; st30 += c.starts30 || 0; });
     var when = counts.asOf ? new Date(counts.asOf).toLocaleString("en-AU", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "";
-    box.textContent = "All maps: ridden " + plural(r, "time", "times") + ", " + r30 + " in the last 30 days, opened on " + plural(ph, "phone", "phones") + ". A ride counts once the rider reaches the finish (75% of the ride). Indicative only" + (when ? "; counted " + when : "") + ".";
+    box.textContent = "All maps: " + (st ? "started " + plural(st, "time", "times") + ", " + st30 + " in the last 30 days; " : "") + "finished " + plural(r, "time", "times") + ", " + r30 + " in the last 30 days, opened on " + plural(ph, "phone", "phones") + ". A start counts after 50 metres on the route (counted since 24 December 2026), a finish once the rider is back at the end. Indicative only" + (when ? "; counted " + when : "") + ".";
     box.hidden = false;
   }
   function when(iso) { try { return new Date(iso).toLocaleString("en-AU", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); } catch (e) { return iso; } }
