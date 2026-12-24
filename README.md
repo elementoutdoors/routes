@@ -317,8 +317,11 @@ joining part way rides on to the finish. Test drive and staff check links always
 ## Ride counts
 
 An indicative count of how often each map is used, shown on the Ride Desk (17/10/2026). The app sends one
-anonymous tick the first time a route is opened on a phone, and one when a ride reaches the finish card (75% of the ride
-ridden on that phone). A tick is the route, the event, the date and a random id: nothing about the rider. Ticks wait on
+anonymous tick the first time a route is opened on a phone, one when a ride starts (50 m from where the rider joined the
+route, on two good readings, so a phone drifting at the shop doesn't count), one when it reaches the finish card, and one
+when a started ride is ended early (24/12/2026). The finish card comes up at the end of the route once 75% has been ridden.
+Stretches missed while the phone was locked count towards that (their real length, or the time away at the ride's normal
+speed) when the rider is back within 40 m of the finish; that card also has Keep riding, in case the app is wrong. A tick is the route, the event, the date and a random id: nothing about the rider. Ticks wait on
 the phone until there is signal; staff check links and test drives never count. They go to the Apps Script counter in
 `config/counter.json` (code: `scripts/ride-counts.gs`), which writes them to the Google Sheet "Ride Guide ride counts"
 and counts each id once. The counter's web address gives the totals per route (open on purpose, Ben 17/10/2026: route names

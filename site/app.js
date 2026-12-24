@@ -819,8 +819,8 @@
   // When the app comes back to the screen (a home screen app can sit in the background for days), and no ride is under
   // way, fetch the latest route and recordings, and load a new version of the app if one has been published.
   // ---------- ride counts (Ben, 17/10/2026) ----------
-  // An indicative count for the Ride Guide Settings page: one tick the first time a route is opened on a phone, and one
-  // when a ride reaches the finish card (75% ridden). Each tick is the route, the event, the date and a random id only:
+  // An indicative count for the Ride Guide Settings page: one tick the first time a route is opened on a phone, one when
+  // a ride really starts (START_M ridden on the route), and one when it reaches the finish card or is ended early. Each tick is the route, the event, the date and a random id only:
   // nothing about the rider. Ticks wait on the phone until there is signal. Staff check links and test drives never count.
   // The counter (a Google Apps Script bound to one sheet) counts each id once, so a resent tick is harmless.
   var COUNT_URL = '__COUNT_URL__';
@@ -836,7 +836,7 @@
       var ids = batch.map(function (t) { return t.id; });
       lsSet('rg.countq', lsGet('rg.countq', []).filter(function (t) { return ids.indexOf(t.id) < 0; }));
       countBusy = false;
-      if (q.length > batch.length) sendCounts();
+      if (lsGet('rg.countq', []).length) sendCounts();   // the rest, and any tick added while this was sending
     }, function () { countBusy = false; });
   }
   function countTick(event, id) {
@@ -942,7 +942,7 @@
     var sig = JSON.stringify([ride.cueState, ride.shown, ride.paused]);
     if (!now && sig === savedSig && Date.now() - savedAt < SAVE_EVERY_MS) return;
     savedAt = Date.now(); savedSig = sig;
-    lsSet(progressKey(), { d: ride.d, ts: Date.now(), shown: ride.shown, cueState: ride.cueState, version: R.version, paused: ride.paused, ridden: ride.ridden || 0, rid: ride.rid, join: R.joined || 0 });
+    lsSet(progressKey(), { d: ride.d, ts: Date.now(), shown: ride.shown, cueState: ride.cueState, version: R.version, paused: ride.paused, ridden: ride.ridden || 0, missed: ride.missed || 0, started: ride.started || 0, rid: ride.rid, join: R.joined || 0 });
   }
   window.addEventListener('pagehide', function () { if (ride.active) saveProgress(true); });
 
@@ -953,8 +953,9 @@
     var p = resume ? lsGet(progressKey(), null) : null;
     ride.prevD = null; ride.saidStart = false; ride.paused = false;
     if (p && p.version === R.version && p.join > 0 && isLoop(R)) useJoin(p.join);   // a ride joined part way round the loop
-    if (p && p.version === R.version) { ride.d = p.d; ride.shown = p.shown || {}; ride.cueState = p.cueState || {}; ride.locked = false; ride.paused = !!p.paused; ride.ridden = p.ridden || 0; ride.resumed = true; ride.rid = p.rid || rid(); }
-    else { ride.d = 0; ride.shown = {}; ride.cueState = {}; ride.locked = false; ride.ridden = 0; ride.resumed = false; ride.rid = rid(); }
+    if (p && p.version === R.version) { ride.d = p.d; ride.shown = p.shown || {}; ride.cueState = p.cueState || {}; ride.locked = false; ride.paused = !!p.paused; ride.ridden = p.ridden || 0; ride.missed = p.missed || 0; ride.started = p.started || 0; ride.resumed = true; ride.rid = p.rid || rid(); }
+    else { ride.d = 0; ride.shown = {}; ride.cueState = {}; ride.locked = false; ride.ridden = 0; ride.missed = 0; ride.started = 0; ride.resumed = false; ride.rid = rid(); }
+    ride.gapEst = 0; ride.startFrom = null; ride.startFar = 0; ride.keepOn = false;
     ride.backRun = 0; ride.saidBack = false; ride.lastPos = null; ride.lastFixT = 0; ride.mb = null; ride.jump = null; ride.tipHold = 0;
     ride.pastCue = null; ride.anchor = null; ride.lastTouch = Date.now();
     show('ride');
@@ -988,8 +989,11 @@
   }
   function endRide(opts) {
     var early = !!(opts && opts.early);
-    // how much of the route was really ridden, for Do Good on an early end (a test drive's ride is simulated, so its place counts)
-    var share = R && R.distance ? Math.min(1, (ride.dgTest ? ride.d : (ride.ridden || 0)) / R.distance) : 0;
+    // how much of the route was ridden, for Do Good on an early end, stretches the phone missed included (a test drive's
+    // ride is simulated, so its place counts)
+    if (early && !ride.paused) noteGap();
+    var share = R && R.distance ? Math.min(1, (ride.dgTest ? ride.d : riddenAll()) / R.distance) : 0;
+    if (early && ride.started && !ride.finished) countTick('end', 'e' + ride.rid);
     ride.active = false; ride.paused = false; stopGps(); stopSim(); releaseWake(); hideSaver(); updatePauseBtn(); exitFullscreen();
     stopSpeech();
     if (R.base) useJoin(0);
@@ -1002,6 +1006,7 @@
   // but directions, off route warnings, stops, offers and the finish are all held, and the screen may sleep.
   function pauseRide() {
     if (!ride.active || ride.paused) return;
+    noteGap();
     ride.paused = true; ride.off = false; ride.offCount = 0; ride.onCount = 0;
     stopSpeech();
     say(tu('Ride paused. Directions are off until you tap Resume.'), { interrupt: true });
@@ -1010,6 +1015,7 @@
   function resumeRide() {
     if (!ride.active || !ride.paused) return;
     ride.paused = false; ride.off = false; ride.offCount = 0; ride.onCount = 0; ride.backCount = 0; ride.lastTouch = Date.now(); ride.anchor = null;
+    ride.lastFixT = 0;   // time spent paused is not a stretch of riding the phone missed
     say(tu('Ride resumed.'), { interrupt: true });
     requestWake(true); updatePauseBtn(); renderRide(); saveProgress(true);
     ride.follow = true; updateFollowBtn();
@@ -1075,14 +1081,16 @@
     // Resumed an earlier ride but standing at the start (a loop's start and finish are the same spot): start fresh,
     // so an old ride left near the finish can never end the new one straight away (Ben, 16/10/2026).
     if (ride.resumed && !ride.locked && ride.d > R.distance * 0.5 && cands().list.length && cands().list.some(function (p) { return p.d < 300; })) {
-      ride.d = 0; ride.shown = {}; ride.cueState = {}; ride.ridden = 0; ride.resumed = false; ride.rid = rid();
+      ride.d = 0; ride.shown = {}; ride.cueState = {}; ride.ridden = 0; ride.missed = 0; ride.started = 0; ride.resumed = false; ride.rid = rid();
     }
     // Once riding, the next position is looked for first just behind and ahead of the last one (Ben, 26/10/2026: on the
     // Mt Tinbeerwah up and back, one wobbly fix near the top matched the way up instead of the way down and the app then
     // said "riding backwards" all the way down). Only when the rider is not on that stretch is the whole route searched,
     // and a jump to a far part of the route is taken only once a second fix agrees.
     // expected advance since the last fix: the phone's speed (or about 4 m a second) for the time since, at least 5 m
-    var dt = ride.lastFixT ? Math.min(30, (Date.now() - ride.lastFixT) / 1000) : 1; ride.lastFixT = Date.now();
+    var dt = ride.lastFixT ? Math.min(30, (Date.now() - ride.lastFixT) / 1000) : 1;
+    noteGap();
+    ride.lastFixT = Date.now();
     var adv = Math.max(5, Math.min(250, (c.speed != null && c.speed >= 0 ? c.speed : 4) * dt));
     var mb = null;
     if (ride.lastPos) {
@@ -1091,7 +1099,11 @@
       else mb = moved >= 3 ? ride.mb : null;
     } else ride.lastPos = [c.latitude, c.longitude];
     var held = false, cont = ride.locked ? nearIn(c.latitude, c.longitude, ride.d - 30, ride.d + Math.max(150, adv * 3), tol, ride.d + adv, mb) : null;
-    if (cont) { pick = cont; ride.jump = null; }
+    if (cont) {
+      pick = cont; ride.jump = null;
+      // back after a gap at the spot the rider left off (a cafe stop): nothing was missed. Not near the finish, where a loop also starts.
+      if (ride.gapEst && finishAway() > BACK_M * 2) { ride.missed = Math.max(0, ride.missed - ride.gapEst); ride.gapEst = 0; }
+    }
     else if (cands().list.length) {
       var expect = ride.d + 15;
       cands().list.forEach(function (p) {
@@ -1122,7 +1134,12 @@
       if (ride.locked && !trail && pick.d < ride.d - 2) ride.backRun += ride.d - pick.d;
       else if (pick.d > ride.d + 5) { ride.backRun = 0; ride.saidBack = false; }
       // distance actually ridden on this phone: forward progress only, ignoring jumps
-      if (ride.locked && pick.d > ride.d && pick.d - ride.d < 250) ride.ridden = (ride.ridden || 0) + (pick.d - ride.d);
+      if (ride.locked && pick.d > ride.d) {
+        var fwd = pick.d - ride.d;
+        if (fwd < 250) ride.ridden = (ride.ridden || 0) + fwd;
+        else { ride.missed = Math.max(0, (ride.missed || 0) - (ride.gapEst || 0)) + fwd; ride.gapEst = 0; }   // the real length of the stretch, in place of the guess from the time
+      }
+      noteStart(c, acc);
       ride.d = pick.d; ride.locked = true;
       ride.offCount = 0;
       if (ride.off) { ride.onCount++; if (ride.onCount >= 2) { ride.off = false; ride.onCount = 0; say(tu('Back on route.'), { interrupt: true }); } }
@@ -1376,15 +1393,51 @@
       }
     });
   }
+  // ----- what the phone missed (Ben, 24/12/2026) -----
+  // A locked phone, or another app on top, stops the readings, so a rider could get back to the shop with too little of
+  // the ride tracked for the finish card. The missed stretch is worked out when readings come back: its real length when
+  // the rider is further along the route, otherwise the time away at this ride's normal speed.
+  var GAP_MS = 30000, START_M = 50, START_ACC = 30, BACK_M = 40;
+  function noteGap() {
+    var away = ride.lastFixT ? Date.now() - ride.lastFixT : 0;
+    if (away < GAP_MS || ride.sim) return;
+    ride.gapEst = away / 1000 * rideSpeed();
+    ride.missed = (ride.missed || 0) + ride.gapEst;
+    ride.lastFixT = Date.now();
+  }
+  function riddenAll() { return (ride.ridden || 0) + (ride.started ? (ride.missed || 0) : 0); }
+  // A ride has started once the rider is START_M in a straight line from where they joined the route, still on it, on two
+  // good readings running. A phone standing still drifts 10 m or more, so a shorter distance would count rides that
+  // never left the shop.
+  function noteStart(c, acc) {
+    if (ride.started || acc > START_ACC) return;
+    if (!ride.startFrom) { ride.startFrom = [c.latitude, c.longitude]; return; }
+    ride.startFar = hav(ride.startFrom[0], ride.startFrom[1], c.latitude, c.longitude) >= START_M ? ride.startFar + 1 : 0;
+    if (ride.startFar < 2) return;
+    ride.started = Date.now();
+    countTick('start', 'b' + ride.rid);
+  }
+  // Back at the finish of a started ride with gaps in the tracking: the ridden and missed stretches together make up
+  // most of the route, and enough time has passed to have ridden at least half of it.
+  function finishAway() { var n = R.track.lat.length - 1; return ride.fix ? hav(ride.fix.lat, ride.fix.lng, R.track.lat[n], R.track.lng[n]) : Infinity; }
+  function backWithGaps() {
+    if (!ride.started || !ride.missed || !ride.fix || ride.fix.acc > BACK_M) return false;
+    var away = finishAway();
+    if (away > 300) ride.keepOn = false;   // they carried on after Keep riding: the next time back counts again
+    return !ride.keepOn && away <= BACK_M && riddenAll() >= R.distance * 0.75 &&
+      (Date.now() - ride.started) / 1000 * rideSpeed() >= R.distance * 0.5;
+  }
   function checkFinish() {
     // only once most of the ride has actually been ridden on this phone (Ben, 16/10/2026): a loop's finish is at the start,
     // and some finish points sit on the first few hundred metres
-    if (ride.finished || R.distance - ride.d > 40 || ride.d < R.distance * 0.6 || (ride.ridden || 0) < R.distance * 0.75) return;
+    if (ride.finished) return;
+    var whole = R.distance - ride.d <= 40 && ride.d >= R.distance * 0.6 && (ride.ridden || 0) >= R.distance * 0.75;
+    if (!whole && !backWithGaps()) return;
     ride.finished = true;
     releaseWake();   // navigation is over: a phone left showing the finish card can lock as usual (13/11/2026, battery)
     say(tu('You have finished the ride. Thanks for riding with us.'), { interrupt: true });
     var f = R.stops.filter(function (s) { return s.kind === 'finish'; })[0];
-    openFinish(f);
+    openFinish(f, !whole);
     countTick('finish', 'f' + (ride.rid || rid()));
     lsDel(progressKey());
   }
@@ -1740,7 +1793,8 @@
     if (t) box.appendChild(linkRow(t, tu('Review us on Tripadvisor'), 'star'));
     return !!(g || t);
   }
-  function openFinish(f) {
+  function openFinish(f, gaps) {
+    if (gaps != null) ride.finGaps = gaps;
     var key = 'rg.rating.' + R.key + '.' + R.version;
     openSheet(function (b) {
       var fph = ridePhoto(R.slug, R.hero);
@@ -1808,6 +1862,11 @@
       var end = el('button', { class: 'btn outline full', type: 'button', text: tu('End ride') });
       end.addEventListener('click', function () { closeSheet(); endRide(); });
       acts.appendChild(end);
+      if (ride.finGaps && ride.active) {   // the app filled in a gap, so it may be wrong (a route that passes the shop part way): carry on
+        var on = el('button', { class: 'btn outline full', type: 'button', text: tu('Keep riding') });
+        on.addEventListener('click', function () { ride.finished = false; ride.finGaps = false; ride.keepOn = true; closeSheet(); requestWake(true); saveProgress(true); renderRide(); });
+        acts.appendChild(on);
+      }
       b.appendChild(acts);
     }, 'finish');
   }
