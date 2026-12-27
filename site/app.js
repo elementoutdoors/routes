@@ -955,7 +955,7 @@
     if (p && p.version === R.version && p.join > 0 && isLoop(R)) useJoin(p.join);   // a ride joined part way round the loop
     if (p && p.version === R.version) { ride.d = p.d; ride.shown = p.shown || {}; ride.cueState = p.cueState || {}; ride.locked = false; ride.paused = !!p.paused; ride.ridden = p.ridden || 0; ride.missed = p.missed || 0; ride.started = p.started || 0; ride.resumed = true; ride.rid = p.rid || rid(); }
     else { ride.d = 0; ride.shown = {}; ride.cueState = {}; ride.locked = false; ride.ridden = 0; ride.missed = 0; ride.started = 0; ride.resumed = false; ride.rid = rid(); }
-    ride.gapEst = 0; ride.startFrom = null; ride.startFar = 0; ride.keepOn = false;
+    ride.gapEst = 0; ride.startFrom = null; ride.startFar = 0; ride.keepOn = false; clearTimeout(ride.homeTimer);
     ride.backRun = 0; ride.saidBack = false; ride.lastPos = null; ride.lastFixT = 0; ride.mb = null; ride.jump = null; ride.tipHold = 0;
     ride.pastCue = null; ride.anchor = null; ride.lastTouch = Date.now();
     show('ride');
@@ -1057,7 +1057,7 @@
   }
   var LOC_QUIET_MS = 8000;
   function locBanner(text) { ride.locBanner = true; banner(text, 'caution', 0, function () { ride.locBanner = false; openLocHelp(); }); }
-  function stopGps() { clearTimeout(ride.noFixTimer); clearTimeout(ride.locOffTimer); ride.locQuiet = null; if (ride.watch != null) { try { navigator.geolocation.clearWatch(ride.watch); } catch (e) {} ride.watch = null; } }
+  function stopGps() { clearTimeout(ride.noFixTimer); clearTimeout(ride.homeTimer); clearTimeout(ride.locOffTimer); ride.locQuiet = null; if (ride.watch != null) { try { navigator.geolocation.clearWatch(ride.watch); } catch (e) {} ride.watch = null; } }
 
   function onFix(pos) {
     if (!ride.active) return;
@@ -1137,7 +1137,8 @@
       if (ride.locked && pick.d > ride.d) {
         var fwd = pick.d - ride.d;
         if (fwd < 250) ride.ridden = (ride.ridden || 0) + fwd;
-        else { ride.missed = Math.max(0, (ride.missed || 0) - (ride.gapEst || 0)) + fwd; ride.gapEst = 0; }   // the real length of the stretch, in place of the guess from the time
+        // turned back early on an up and back: the way back starts here, and the part never ridden is not a missed stretch
+        else if (!pick.mirrored) { ride.missed = Math.max(0, (ride.missed || 0) - (ride.gapEst || 0)) + fwd; ride.gapEst = 0; }   // the real length of the stretch, in place of the guess from the time
       }
       noteStart(c, acc);
       ride.d = pick.d; ride.locked = true;
@@ -1427,18 +1428,39 @@
     return !ride.keepOn && away <= BACK_M && riddenAll() >= R.distance * 0.75 &&
       (Date.now() - ride.started) / 1000 * rideSpeed() >= R.distance * 0.5;
   }
+  // A shorter ride (Ben, 28/12/2026: the finish card should show up more easily). A rider who turned back early or cut
+  // the ride short still gets the card once they are back at the shop: SHORT_M ridden (or half of a short route), back at
+  // the start or finish and stopped there for HOME_MS. Stopping matters: some routes pass the shop part way. The card has Keep riding.
+  var SHORT_M = 3000, HOME_MS = 15000;
+  function backEarly() {
+    clearTimeout(ride.homeTimer);
+    if (!ride.active || ride.paused || ride.sim || !ride.started || !ride.fix || ride.fix.acc > BACK_M) return false;
+    // back at the finish, or at the start of a one way ride
+    var away = Math.min(finishAway(), hav(ride.fix.lat, ride.fix.lng, R.track.lat[0], R.track.lng[0])), need = Math.min(SHORT_M, R.distance * 0.5);
+    if (away > 300) ride.keepOn = false;
+    if (ride.keepOn || away > BACK_M || riddenAll() < need || (Date.now() - ride.started) / 1000 * rideSpeed() < need * 0.5) return false;
+    var still = ride.anchor ? Date.now() - ride.anchor.t : 0;
+    if (still >= HOME_MS) return true;
+    // a phone standing still may send no more readings: look again once the time is up
+    ride.homeTimer = setTimeout(function () { if (ride.active && !ride.finished) checkFinish(); }, HOME_MS - still + 200);
+    return false;
+  }
   function checkFinish() {
     // only once most of the ride has actually been ridden on this phone (Ben, 16/10/2026): a loop's finish is at the start,
     // and some finish points sit on the first few hundred metres
     if (ride.finished) return;
     var whole = R.distance - ride.d <= 40 && ride.d >= R.distance * 0.6 && (ride.ridden || 0) >= R.distance * 0.75;
-    if (!whole && !backWithGaps()) return;
+    var gaps = !whole && backWithGaps();
+    if (!whole && !gaps && !backEarly()) return;
+    clearTimeout(ride.homeTimer);
     ride.finished = true;
     releaseWake();   // navigation is over: a phone left showing the finish card can lock as usual (13/11/2026, battery)
     say(tu('You have finished the ride. Thanks for riding with us.'), { interrupt: true });
     var f = R.stops.filter(function (s) { return s.kind === 'finish'; })[0];
     openFinish(f, !whole);
-    countTick('finish', 'f' + (ride.rid || rid()));
+    // a shorter ride counts as ended early, so the ride counts still say how many rode the whole route
+    if (whole || gaps) countTick('finish', 'f' + (ride.rid || rid()));
+    else countTick('end', 'e' + ride.rid);
     lsDel(progressKey());
   }
 

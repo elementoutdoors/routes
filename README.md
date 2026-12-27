@@ -321,7 +321,10 @@ anonymous tick the first time a route is opened on a phone, one when a ride star
 route, on two good readings, so a phone drifting at the shop doesn't count), one when it reaches the finish card, and one
 when a started ride is ended early (24/12/2026). The finish card comes up at the end of the route once 75% has been ridden.
 Stretches missed while the phone was locked count towards that (their real length, or the time away at the ride's normal
-speed) when the rider is back within 40 m of the finish; that card also has Keep riding, in case the app is wrong. A tick is the route, the event, the date and a random id: nothing about the rider. Ticks wait on
+speed) when the rider is back within 40 m of the finish; that card also has Keep riding, in case the app is wrong.
+A shorter ride gets the card too (Ben, 28/12/2026, `backEarly`): 3 km ridden (or half of a route under 6 km), back within 40 m of
+the start or finish and stopped there for 15 seconds, since some routes pass the shop part way. It also has Keep riding, and it is
+counted as ended early, not as a finish. A tick is the route, the event, the date and a random id: nothing about the rider. Ticks wait on
 the phone until there is signal; staff check links and test drives never count. They go to the Apps Script counter in
 `config/counter.json` (code: `scripts/ride-counts.gs`), which writes them to the Google Sheet "Ride Guide ride counts"
 and counts each id once. The counter's web address gives the totals per route (open on purpose, Ben 17/10/2026: route names
