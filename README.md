@@ -16,6 +16,8 @@ phone's browser with the map, spoken and written directions, stops and partner o
 - Each route lives at a secret address. The QR code carries the key; the app removes it from the address bar,
   so a copied link does not open the route. Search engines are told not to index the site.
 - Opening a route saves it to the phone, with the map around it, so it keeps working with no signal.
+  The free map service (OpenFreeMap) allows at most 4 downloads at once, 3,000 map pieces and 50 MB per save, so all map
+  saving goes through one queue of 4 in `app.js` (`mapFetch`). Never fetch map pieces for saving outside it.
 - Ride packs (7/12/2026): one link or QR code that saves several rides to Your routes at once (scenic, gravel, MTB and road
   from the shop), for the Hire app and the booking emails. The packs and their rides are in `config/packs.json`. Each pack
   has its own secret link (`#pack=<key>`, opening `p/<key>.json`), which stays the same when its rides change. The build
