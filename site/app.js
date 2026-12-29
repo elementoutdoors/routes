@@ -551,7 +551,7 @@
     if (lsGet(doneKey, false)) return Promise.resolve(true);
     if (!('serviceWorker' in navigator) || !navigator.onLine) return Promise.resolve(false);
     return navigator.serviceWorker.ready.then(function () {
-      return fetchJson(STYLE);
+      return mapJson(STYLE);
     }).then(function (style) {
       var urls = [STYLE];
       var srcUrl = style.sources && style.sources.openmaptiles && style.sources.openmaptiles.url;
@@ -560,7 +560,7 @@
       if (style.glyphs) ['Noto Sans Regular', 'Noto Sans Bold', 'Noto Sans Italic'].forEach(function (f) {
         ['0-255', '256-511', '8192-8447'].forEach(function (rg) { urls.push(style.glyphs.replace('{fontstack}', encodeURIComponent(f)).replace('{range}', rg)); });
       });
-      return (srcUrl ? fetchJson(srcUrl) : Promise.resolve(null)).then(function (tj) {
+      return (srcUrl ? mapJson(srcUrl) : Promise.resolve(null)).then(function (tj) {
         urls.push(srcUrl);
         var tpl = tj && tj.tiles && tj.tiles[0];
         if (tpl) {
@@ -591,15 +591,46 @@
       return false;
     }).catch(function () { return false; });
   }
-  function fetchAll(urls) {
-    var i = 0, failed = 0;
-    function next() {
-      if (i >= urls.length) return Promise.resolve();
-      var u = urls[i++];
-      return fetch(u, { mode: /arcgisonline|ridewithgps/.test(u) ? 'no-cors' : 'cors' }).then(function (r) { if (!r.ok && r.type !== 'opaque') failed++; }, function () { failed++; }).then(next);
+  // OpenFreeMap (the free map service) allows a phone saving a map at most 4 downloads at once (Ben, 29/12/2026). One
+  // queue for the whole app, so a second ride opened while the first is still saving waits its turn. A place in the queue
+  // is held until the whole piece has arrived, not just the start of it. Its terms also ask a web page to say which site
+  // is asking: 'origin' sends the site's address only, never the ride's key.
+  var MAP_HOST = 'https://tiles.openfreemap.org/', MAP_MAX = 4, mapBusy = 0, mapQueue = [];
+  function mapFetch(u, opts) {
+    return new Promise(function (resolve, reject) {
+      mapQueue.push(function () {
+        return fetch(u, Object.assign({ referrerPolicy: 'origin' }, opts)).then(function (r) {
+          return r.arrayBuffer().then(function (body) { resolve({ ok: r.ok, status: r.status, body: body }); });
+        }).catch(reject);
+      });
+      mapPump();
+    });
+  }
+  function mapPump() {
+    while (mapBusy < MAP_MAX && mapQueue.length) {
+      mapBusy++;
+      mapQueue.shift()().then(function () { mapBusy--; mapPump(); });
     }
-    var workers = []; for (var w = 0; w < 6; w++) workers.push(next());
-    return Promise.all(workers).then(function () { return failed; });
+  }
+  function mapJson(u) {
+    return mapFetch(u, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return JSON.parse(new TextDecoder().decode(r.body));
+    });
+  }
+  // Map pieces go through the queue above; everything else (photos, logos, voice) downloads beside them, 6 at a time.
+  function fetchAll(urls) {
+    var failed = 0, others = [], i = 0;
+    function count(p) { return p.then(function (r) { if (!r.ok && r.type !== 'opaque') failed++; }, function () { failed++; }); }
+    var jobs = [];
+    urls.forEach(function (u) { if (u && u.indexOf(MAP_HOST) === 0) jobs.push(count(mapFetch(u))); else others.push(u); });
+    function next() {
+      if (i >= others.length) return Promise.resolve();
+      var u = others[i++];
+      return count(fetch(u, { mode: /arcgisonline|ridewithgps/.test(u) ? 'no-cors' : 'cors' })).then(next);
+    }
+    for (var w = 0; w < 6; w++) jobs.push(next());
+    return Promise.all(jobs).then(function () { return failed; });
   }
 
   // ---------- speech ----------
