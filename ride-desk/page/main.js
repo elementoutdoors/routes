@@ -189,6 +189,7 @@
       body.appendChild(el("p", "help", "From the route line in Ride with GPS and the riding speed for its type."));
     } else body.appendChild(el("p", "help", c.live ? "Shown after the next Ride Guide build." : "Shown once the ride is live in the Ride Guide."));
     var rc = rideCount(slug); if (rc && pr) body.appendChild(el("p", "ridecount", rc));
+    var dl = dropLine(slug); if (dl && pr) body.appendChild(el("p", "ridecount", dl));
 
     body.appendChild(el("h3", null, "Places the ride passes"));
     if (pr && pr.places && pr.places.length) {

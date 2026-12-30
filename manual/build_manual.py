@@ -355,7 +355,8 @@ PARTS = [
         ('Ride counts', [
             T('Each ride card shows how many times it has been started, ended early and finished (and in the last 30 days) and on how many phones it was opened, with a total at the top of the Rides section. Counting started on 17 October 2026.'),
             L('Opened: the first time a ride is opened on a phone. Started: the rider moved 50 metres along the route (counted since 24 December 2026). Finished: the finish card came up. Ended early: they tapped End ride before the finish.',
-              'Nothing about the rider is sent: only the ride, the date and a random number.',
+              'Where rides drop off: a table under the totals shows how far the rides with no ending had got (before 25%, 25 to 50%, 50 to 75% or after 75%) and how many left the app and did not come back. It covers rides started in the last 30 days. A ride heard from in the last 12 hours shows as Still out.',
+              'Nothing about the rider is sent: only the ride, what happened, the date and a random number.',
               'Indicative only: clearing the browser counts as a new phone, and two people on one phone count as one ride. Staff check links never count.'),
         ]),
         ("What the Ride Guide can't do", [

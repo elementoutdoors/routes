@@ -854,6 +854,8 @@
   // a ride really starts (START_M ridden on the route), and one when it reaches the finish card or is ended early. Each tick is the route, the event, the date and a random id only:
   // nothing about the rider. Ticks wait on the phone until there is signal. Staff check links and test drives never count.
   // The counter (a Google Apps Script bound to one sheet) counts each id once, so a resent tick is harmless.
+  // Where rides drop off (Ben, 30/12/2026): a started ride also sends pass25, pass50 and pass75, and leave and back each
+  // time the rider leaves the app or comes back. Their ids carry the same random ride number after the first letter.
   var COUNT_URL = '__COUNT_URL__';
   function rid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
   function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -875,6 +877,8 @@
     var q = lsGet('rg.countq', []);
     if (q.some(function (t) { return t.id === id; })) return;
     q.push({ s: R.slug, e: event, d: today(), id: id });
+    // a long queue (no signal for a long time) drops the leave and back ticks first, never the starts and finishes
+    for (var i = 0; q.length > 200 && i < q.length;) { if (q[i].e === 'leave' || q[i].e === 'back') q.splice(i, 1); else i++; }
     lsSet('rg.countq', q.slice(-200));
     sendCounts();
   }
@@ -951,7 +955,8 @@
   // Back from a locked screen or another app mid ride: say plainly that directions stopped while it was away.
   var hiddenAt = 0;
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); if (ride.active) saveProgress(true); return; }
+    if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); noteLeave(); if (ride.active) saveProgress(true); return; }
+    noteBack();
     if (hiddenAt && ride.active && !ride.paused && !ride.finished && Date.now() - hiddenAt > 15000) {
       var t = tu('Directions stopped while your phone was locked. Keep this screen open while you ride.');
       banner(t, 'caution', 12000); say(t, { interrupt: true });
@@ -973,9 +978,10 @@
     var sig = JSON.stringify([ride.cueState, ride.shown, ride.paused]);
     if (!now && sig === savedSig && Date.now() - savedAt < SAVE_EVERY_MS) return;
     savedAt = Date.now(); savedSig = sig;
-    lsSet(progressKey(), { d: ride.d, ts: Date.now(), shown: ride.shown, cueState: ride.cueState, version: R.version, paused: ride.paused, ridden: ride.ridden || 0, missed: ride.missed || 0, started: ride.started || 0, rid: ride.rid, join: R.joined || 0 });
+    lsSet(progressKey(), { d: ride.d, ts: Date.now(), shown: ride.shown, cueState: ride.cueState, version: R.version, paused: ride.paused, ridden: ride.ridden || 0, missed: ride.missed || 0, started: ride.started || 0, quarter: ride.quarter || 0, trips: ride.trips || 0, away: !!ride.away, skipped: ride.skipped || 0, rid: ride.rid, join: R.joined || 0 });
   }
-  window.addEventListener('pagehide', function () { if (ride.active) saveProgress(true); });
+  window.addEventListener('pagehide', function () { noteLeave(); if (ride.active) saveProgress(true); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted && document.visibilityState === 'visible') noteBack(); });
 
   function startRide(resume) {
     if (R.base) useJoin(0);
@@ -984,8 +990,8 @@
     var p = resume ? lsGet(progressKey(), null) : null;
     ride.prevD = null; ride.saidStart = false; ride.paused = false;
     if (p && p.version === R.version && p.join > 0 && isLoop(R)) useJoin(p.join);   // a ride joined part way round the loop
-    if (p && p.version === R.version) { ride.d = p.d; ride.shown = p.shown || {}; ride.cueState = p.cueState || {}; ride.locked = false; ride.paused = !!p.paused; ride.ridden = p.ridden || 0; ride.missed = p.missed || 0; ride.started = p.started || 0; ride.resumed = true; ride.rid = p.rid || rid(); }
-    else { ride.d = 0; ride.shown = {}; ride.cueState = {}; ride.locked = false; ride.ridden = 0; ride.missed = 0; ride.started = 0; ride.resumed = false; ride.rid = rid(); }
+    if (p && p.version === R.version) { ride.d = p.d; ride.shown = p.shown || {}; ride.cueState = p.cueState || {}; ride.locked = false; ride.paused = !!p.paused; ride.ridden = p.ridden || 0; ride.missed = p.missed || 0; ride.started = p.started || 0; ride.quarter = p.quarter || 0; ride.trips = p.trips || 0; ride.away = !!p.away; ride.skipped = p.skipped || 0; ride.resumed = true; ride.rid = p.rid || rid(); }
+    else { ride.d = 0; ride.shown = {}; ride.cueState = {}; ride.locked = false; ride.ridden = 0; ride.missed = 0; ride.started = 0; ride.quarter = 0; ride.trips = 0; ride.away = false; ride.skipped = 0; ride.resumed = false; ride.rid = rid(); }
     ride.gapEst = 0; ride.startFrom = null; ride.startFar = 0; ride.keepOn = false; clearTimeout(ride.homeTimer);
     ride.backRun = 0; ride.saidBack = false; ride.lastPos = null; ride.lastFixT = 0; ride.mb = null; ride.jump = null; ride.tipHold = 0;
     ride.pastCue = null; ride.anchor = null; ride.lastTouch = Date.now();
@@ -1112,8 +1118,9 @@
     // Resumed an earlier ride but standing at the start (a loop's start and finish are the same spot): start fresh,
     // so an old ride left near the finish can never end the new one straight away (Ben, 16/10/2026).
     if (ride.resumed && !ride.locked && ride.d > R.distance * 0.5 && cands().list.length && cands().list.some(function (p) { return p.d < 300; })) {
-      ride.d = 0; ride.shown = {}; ride.cueState = {}; ride.ridden = 0; ride.missed = 0; ride.started = 0; ride.resumed = false; ride.rid = rid();
+      ride.d = 0; ride.shown = {}; ride.cueState = {}; ride.ridden = 0; ride.missed = 0; ride.started = 0; ride.quarter = 0; ride.trips = 0; ride.away = false; ride.skipped = 0; ride.resumed = false; ride.rid = rid();
     }
+    noteBack();   // the app was closed part way and the rider has carried on with the same ride
     // Once riding, the next position is looked for first just behind and ahead of the last one (Ben, 26/10/2026: on the
     // Mt Tinbeerwah up and back, one wobbly fix near the top matched the way up instead of the way down and the app then
     // said "riding backwards" all the way down). Only when the rider is not on that stretch is the whole route searched,
@@ -1171,6 +1178,8 @@
         // turned back early on an up and back: the way back starts here, and the part never ridden is not a missed stretch
         else if (!pick.mirrored) { ride.missed = Math.max(0, (ride.missed || 0) - (ride.gapEst || 0)) + fwd; ride.gapEst = 0; }   // the real length of the stretch, in place of the guess from the time
       }
+      // carried on after the app was closed: the stretch ridden with it closed counts towards the quarters only
+      if (!ride.locked && ride.resumed && pick.d > ride.d) ride.skipped = (ride.skipped || 0) + pick.d - ride.d;
       noteStart(c, acc);
       ride.d = pick.d; ride.locked = true;
       ride.offCount = 0;
@@ -1201,7 +1210,7 @@
       }
       ride.offAway = away;
     }
-    checkCues(); checkStops(); checkOffers(); checkFinish();
+    checkCues(); checkStops(); checkOffers(); noteQuarters(); checkFinish();
     renderRide();
     followMap(c.latitude, c.longitude);
     saveProgress();
@@ -1448,6 +1457,33 @@
     if (ride.startFar < 2) return;
     ride.started = Date.now();
     countTick('start', 'b' + ride.rid);
+    countTick('track', 't' + ride.rid);   // this phone's app sends the ticks below (an older one doesn't, so its rides are left out of them)
+  }
+  // ----- where rides drop off (Ben, 30/12/2026) -----
+  // Which quarter of the route a started ride has got to. The place on the route and the distance ridden must both agree,
+  // so a cafe stop (time away guessed as riding) or turning back early (the place jumps to the way back) never counts as
+  // a quarter ridden. Stretches the phone missed count only once enough time has passed to have ridden half of it all.
+  function noteQuarters() {
+    if (ride.sim || !ride.started || ride.finished || !(R.distance > 0)) return;
+    var done = ride.ridden || 0, all = riddenAll() + (ride.skipped || 0);
+    if ((Date.now() - ride.started) / 1000 * rideSpeed() >= all * 0.5) done = all;
+    var q = Math.min(3, Math.floor(Math.min(ride.d, done) / R.distance * 4));
+    while ((ride.quarter || 0) < q) {
+      ride.quarter = (ride.quarter || 0) + 1;
+      countTick('pass' + ride.quarter * 25, ['q', 'h', 'r'][ride.quarter - 1] + ride.rid);
+    }
+  }
+  // Leaving the app (another app, a locked phone or closing it) and coming back to the ride, on a started ride that has not
+  // finished. Numbered, so the counter can tell a ride that was left and never came back.
+  function noteLeave() {
+    if (!ride.active || ride.sim || !ride.started || ride.finished || ride.away) return;
+    ride.away = true; ride.trips = (ride.trips || 0) + 1;
+    if (ride.trips <= 99) countTick('leave', 'l' + ride.rid + '-' + ride.trips);
+  }
+  function noteBack() {
+    if (!ride.active || ride.sim || !ride.away) return;
+    ride.away = false;
+    if (ride.trips <= 99) countTick('back', 'k' + ride.rid + '-' + ride.trips);
   }
   // Back at the finish of a started ride with gaps in the tracking: the ridden and missed stretches together make up
   // most of the route, and enough time has passed to have ridden at least half of it.

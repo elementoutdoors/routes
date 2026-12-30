@@ -333,6 +333,20 @@ and counts each id once. The counter's web address gives the totals per route (o
 and numbers only, the sheet stays private); the "Ride Guide settings apply" task copies them to the Ride Desk nightly. The weekly route check (`scripts/check.mjs`) confirms the counter is in the app
 and answering.
 
+Where rides drop off (Ben, 30/12/2026). A started ride also sends `track` (this phone's app sends the rest), `pass25`, `pass50`
+and `pass75`, and `leave` and `back` each time the rider leaves the app (another app, a locked phone, closing it) and comes back to
+the ride. Same five columns, nothing new about the rider. Ids are one letter (`t q h r l k`) then the ride's random number, as with
+`b`, `e` and `f`; `leave` and `back` end in `-1`, `-2` and so on. A quarter counts when the place on the route and the distance
+ridden both reach it (`noteQuarters`), so a long stop or turning back early never counts as a quarter ridden. If more than 200
+ticks are waiting for signal, `leave` and `back` are dropped first.
+The counter leaves these events out of the totals and gives them apart, as `progress` per route: rides started in the last 30 days
+by finished, ended early, still out (heard from in the last 12 hours) and no ending, with the last quarter passed (`at`) and how
+many left the app and never came back (`left`). Rides on a phone that still has the older app have no `track` and are not in it.
+The nightly task has to copy `progress` into `routes/counts`; the Ride Desk then shows the "Where rides drop off" table, and
+hides it until there is something in it. A phone with no signal sends its ticks later, so a "no ending" can still turn into a
+finish. Order to go live: the counter, the nightly copy, the Ride Desk, then the app (an older counter throws the new events away).
+Tests: `node scripts/test_counter.mjs` and `node scripts/test_dropoff.mjs <route key>`.
+
 ## Ride sheets and rides booklet
 
 `ride-sheets/` makes the printed ride sheets: one A4 landscape sheet per live ride, Bike On and By Earth and Ocean, with

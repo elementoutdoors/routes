@@ -9,11 +9,15 @@
  *
  * POST: phones send a JSON list of ticks {s: route slug, e: "open" | "start" | "finish" | "end" (ended early), d: "YYYY-MM-DD", id}. Each valid tick is
  *       added as one row. Nothing else can be written, and nothing is ever read back through POST.
+ * Where rides drop off (30/12/2026): a started ride also sends "track" (id "t..."), "pass25" ("q..."), "pass50" ("h...") and
+ *       "pass75" ("r..."), and "leave" ("l...-1") and "back" ("k...-1") each time the rider leaves the app and comes back,
+ *       numbered. After the first letter every id of one ride is the same random ride number (up to the dash).
  * Do Good Noosa (6/12/2026): phones also send {e: "deed", s, b brand, d, id "d...", ph phone id, fin finish id, k deed,
  *       p project, n note (optional, up to 80 characters)} and {e: "share", s, d, id "s..." or "u..."}. A deed is answered
  *       with paid, today, month or full (the caps below), decided here in the order deeds arrive. Deeds go on the
  *       "Good deeds" tab, share taps on "Ticks", and the "Do Good totals" tab is rewritten after each deed.
  *       GET ?dogood=1 gives the public totals per brand (good deeds, dollars, since) for the website tickers.
+ *       GET also gives "progress" per route: how far the rides of the last 30 days got (progress_ below).
  * GET: the totals per route only (unique ids only, so resent ticks never count twice). Open on purpose (Ben, 17/10/2026):
  *      route names and ride numbers, nothing about any rider, and the sheet itself stays private.
  */
@@ -126,6 +130,44 @@ function sixMonthReport() {
     'Owed for ' + from + ' up to ' + to + ':\n\n' + (lines.join('\n') || 'Nothing this time.') + '\n\nRecord each payment on the Payments tab.');
 }
 
+// how far a ride got (30/12/2026): the events and the ids each may have
+var PROGRESS = {
+  track: /^t[a-z0-9]{6,30}$/, pass25: /^q[a-z0-9]{6,30}$/, pass50: /^h[a-z0-9]{6,30}$/, pass75: /^r[a-z0-9]{6,30}$/,
+  leave: /^l[a-z0-9]{6,30}-\d{1,2}$/, back: /^k[a-z0-9]{6,30}-\d{1,2}$/
+};
+var STILL_OUT_MS = 12 * 3600000;   // a ride with no ending counts as dropped off once nothing has come from it for this long
+
+// Per route, the rides started in the last 30 days on a phone whose app sends these ticks: finished, ended early, still
+// out, or no ending. at = the no ending rides by the last quarter they passed (under 25%, 25%, 50%, 75%); left = those
+// whose last word was leaving the app. Worked out apart from the totals, which never see these events.
+function progress_(vals, since, tz) {
+  var rides = {}, by = {}, now = Date.now();
+  vals.forEach(function (r) {
+    var ev = String(r[3]), id = String(r[4]);
+    if (!PROGRESS.hasOwnProperty(ev) && ['start', 'finish', 'end'].indexOf(ev) < 0) return;
+    var p = id.slice(1).split('-'), g = rides[p[0]] || (rides[p[0]] = { q: 0, leave: 0, back: 0, last: 0 });
+    var got = r[0] instanceof Date ? r[0].getTime() : 0;
+    if (got > g.last) g.last = got;
+    if (ev === 'start') { g.slug = String(r[2]); g.day = got ? Utilities.formatDate(r[0], tz, 'yyyy-MM-dd') : ''; }
+    else if (ev === 'track') g.track = true;
+    else if (ev === 'finish') g.finish = true;
+    else if (ev === 'end') g.end = true;
+    else if (ev === 'leave' || ev === 'back') g[ev] = Math.max(g[ev], Number(p[1]) || 0);
+    else g.q = Math.max(g.q, Number(ev.slice(4)) / 25);
+  });
+  Object.keys(rides).forEach(function (k) {
+    var g = rides[k];
+    if (!g.slug || !g.track || g.day < since) return;
+    var c = by[g.slug] || (by[g.slug] = { started: 0, finished: 0, ended: 0, out: 0, none: 0, at: [0, 0, 0, 0], left: 0 });
+    c.started++;
+    if (g.finish) c.finished++;
+    else if (g.end) c.ended++;
+    else if (now - g.last < STILL_OUT_MS) c.out++;
+    else { c.none++; c.at[g.q]++; if (g.leave > g.back) c.left++; }
+  });
+  return by;
+}
+
 function doPost(e) {
   var body = (e && e.postData && e.postData.contents) || '';
   if (!body || body.length > 20000) return out_('"ignored"');
@@ -142,6 +184,10 @@ function doPost(e) {
     }
     if (t.e === 'share') {
       if (/^[a-z0-9-]{1,60}$/.test(t.s || '') && /^\d{4}-\d{2}-\d{2}$/.test(t.d || '') && /^[su][a-z0-9]{6,30}$/.test(t.id || '')) rows.push([now, t.d, t.s, 'share', t.id]);
+      return;
+    }
+    if (typeof t.e === 'string' && PROGRESS.hasOwnProperty(t.e)) {
+      if (/^[a-z0-9-]{1,60}$/.test(t.s || '') && /^\d{4}-\d{2}-\d{2}$/.test(t.d || '') && PROGRESS[t.e].test(t.id || '')) rows.push([now, t.d, t.s, t.e, t.id]);
       return;
     }
     if (!/^[a-z0-9-]{1,60}$/.test(t.s || '')) return;
@@ -186,6 +232,7 @@ function doGet(e) {
   var seen = {}, routes = {};
   vals.forEach(function (r) {
     var id = String(r[4]), ev = String(r[3]), slug = String(r[2]);
+    if (PROGRESS.hasOwnProperty(ev)) return;   // how far rides got is worked out apart (progress_), so the totals stay as they were
     if (seen[id]) return;
     seen[id] = true;
     // the date the phone gave, unless it is clearly wrong (then the date it arrived)
@@ -198,5 +245,7 @@ function doGet(e) {
     if (ev === 'end') { c.ended++; if (d >= since) c.ended30++; }
     if (ev === 'finish') { c.rides++; if (d >= since) c.rides30++; if (d > c.lastRide) c.lastRide = d; }
   });
+  var prog = progress_(vals, since, tz);
+  Object.keys(prog).forEach(function (s) { if (routes[s]) routes[s].progress = prog[s]; });
   return out_({ asOf: new Date().toISOString(), ticks: vals.length, routes: routes });
 }
