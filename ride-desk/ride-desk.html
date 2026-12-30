@@ -163,6 +163,16 @@ footer{margin-top:22px;font-size:13px;color:var(--muted)}
 .ride .act{justify-self:start}
 [hidden]{display:none!important}
 .ride input[type=number]{max-width:180px}
+.dropoff{padding:4px 18px 14px}
+.dropoff h3{font:700 16px var(--display);margin:0 0 2px}
+.dropwrap{overflow-x:auto;margin-top:8px}
+.dropoff table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.dropoff th,.dropoff td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line)}
+.dropoff thead th{font-size:12.5px;line-height:1.2;vertical-align:bottom;color:var(--muted)}
+.dropoff th:first-child{text-align:left;min-width:128px;position:sticky;left:0;background:var(--surface)}
+.dropoff .at{background:rgba(20,60,90,.06)}
+.dropoff .none,.dropoff .all th,.dropoff .all td{font-weight:700}
+.dropoff .zero{color:var(--muted);font-weight:400}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Source+Sans+3:wght@400;600&display=swap">
 
@@ -177,6 +187,7 @@ footer{margin-top:22px;font-size:13px;color:var(--muted)}
     <h2 id="h-rides">Rides</h2>
     <p class="sect">A new route in the By Earth and Ocean account on Ride with GPS appears here as New by itself, hidden until you switch it on. Open a card to change it.</p>
     <p class="sect counts" id="countsTotal" hidden></p>
+    <div class="dropoff" id="dropOff" hidden></div>
     <div class="tools" id="rideTools">
       <button class="chip" type="button" data-f="all" data-label="All" aria-pressed="true">All</button>
       <button class="chip" type="button" data-f="new" data-label="New" aria-pressed="false">New</button>
@@ -515,6 +526,7 @@ footer{margin-top:22px;font-size:13px;color:var(--muted)}
       body.appendChild(el("p", "help", "From the route line in Ride with GPS and the riding speed for its type."));
     } else body.appendChild(el("p", "help", c.live ? "Shown after the next Ride Guide build." : "Shown once the ride is live in the Ride Guide."));
     var rc = rideCount(slug); if (rc && pr) body.appendChild(el("p", "ridecount", rc));
+    var dl = dropLine(slug); if (dl && pr) body.appendChild(el("p", "ridecount", dl));
 
     body.appendChild(el("h3", null, "Places the ride passes"));
     if (pr && pr.places && pr.places.length) {
@@ -728,7 +740,41 @@ footer{margin-top:22px;font-size:13px;color:var(--muted)}
     var c = (counts.routes || {})[slug] || { rides: 0, rides30: 0, phones: 0 };
     return (c.starts ? "Started " + plural(c.starts, "time", "times") + " (" + (c.starts30 || 0) + " in the last 30 days), ended early " + plural(c.ended || 0, "time", "times") + ". " : "") + "Finished " + plural(c.rides || 0, "time", "times") + " (" + (c.rides30 || 0) + " in the last 30 days). Opened on " + plural(c.phones || 0, "phone", "phones") + ".";
   }
+  // Where rides drop off (Ben, 30/12/2026): the counter's "progress" per ride, rides started in the last 30 days. Hidden until
+  // the counter has some. A ride with no ending is placed by the last quarter it passed.
+  function progressOf(slug) { var c = counts && (counts.routes || {})[slug]; return c && c.progress && c.progress.started ? c.progress : null; }
+  function dropLine(slug) {
+    var p = progressOf(slug); if (!p || !p.none) return "";
+    var at = p.at || [], bits = [];
+    ["before 25%", "between 25% and 50%", "between 50% and 75%", "after 75%"].forEach(function (t, i) { if (at[i]) bits.push(at[i] + " " + t); });
+    return "No ending: " + p.none + " of " + plural(p.started, "start", "starts") + " in the last 30 days. Last seen: " + bits.join(", ") + "." +
+      (p.left ? " " + p.left + " of them left the app and didn't come back." : "");
+  }
+  function renderDropOff() {
+    var box = document.getElementById("dropOff"); if (!box) return;
+    box.textContent = "";
+    var rows = liveMaps().map(function (m) { return { name: m.name, p: progressOf(m.slug) }; }).filter(function (r) { return r.p; });
+    box.hidden = !rows.length; if (!rows.length) return;
+    rows.sort(function (a, b) { return b.p.none - a.p.none || b.p.started - a.p.started; });
+    var sum = { started: 0, finished: 0, ended: 0, out: 0, none: 0, at: [0, 0, 0, 0], left: 0 };
+    rows.forEach(function (r) { ["started", "finished", "ended", "out", "none", "left"].forEach(function (k) { sum[k] += r.p[k] || 0; }); sum.at.forEach(function (_, i) { sum.at[i] += (r.p.at || [])[i] || 0; }); });
+    box.appendChild(el("h3", null, "Where rides drop off"));
+    box.appendChild(el("p", "help", "Rides started in the last 30 days. No ending means the ride was started but never finished or ended in the app. The shaded columns show how far those rides had got when last heard from."));
+    var wrap = el("div", "dropwrap"), t = el("table"), hd = el("thead"), hr = el("tr"), tb = el("tbody");
+    wrap.tabIndex = 0; wrap.setAttribute("role", "region"); wrap.setAttribute("aria-label", "Where rides drop off");
+    ["Ride", "Started", "Finished", "Ended early", "Still out", "No ending", "Before 25%", "25 to 50%", "50 to 75%", "After 75%", "Left the app, not back"].forEach(function (h, i) { var th = el("th", i > 5 ? "at" : null, h); th.scope = "col"; hr.appendChild(th); });
+    hd.appendChild(hr); t.appendChild(hd);
+    function line(name, p, cls) {
+      var tr = el("tr", cls), th = el("th", null, name); th.scope = "row"; tr.appendChild(th);
+      [p.started, p.finished, p.ended, p.out, p.none].concat(p.at || [0, 0, 0, 0], [p.left]).forEach(function (n, i) { tr.appendChild(el("td", (i > 4 ? "at" : i === 4 ? "none" : "") + (n ? "" : " zero"), String(n || 0))); });
+      tb.appendChild(tr);
+    }
+    if (rows.length > 1) line("All rides", sum, "all");
+    rows.forEach(function (r) { line(r.name, r.p); });
+    t.appendChild(tb); wrap.appendChild(t); box.appendChild(wrap);
+  }
   function renderCountsTotal() {
+    renderDropOff();
     var box = document.getElementById("countsTotal"); if (!box) return;
     if (!counts) { box.textContent = ""; box.hidden = true; return; }
     var r = 0, r30 = 0, ph = 0, st = 0, st30 = 0;

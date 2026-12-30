@@ -101,7 +101,41 @@
     var c = (counts.routes || {})[slug] || { rides: 0, rides30: 0, phones: 0 };
     return (c.starts ? "Started " + plural(c.starts, "time", "times") + " (" + (c.starts30 || 0) + " in the last 30 days), ended early " + plural(c.ended || 0, "time", "times") + ". " : "") + "Finished " + plural(c.rides || 0, "time", "times") + " (" + (c.rides30 || 0) + " in the last 30 days). Opened on " + plural(c.phones || 0, "phone", "phones") + ".";
   }
+  // Where rides drop off (Ben, 30/12/2026): the counter's "progress" per ride, rides started in the last 30 days. Hidden until
+  // the counter has some. A ride with no ending is placed by the last quarter it passed.
+  function progressOf(slug) { var c = counts && (counts.routes || {})[slug]; return c && c.progress && c.progress.started ? c.progress : null; }
+  function dropLine(slug) {
+    var p = progressOf(slug); if (!p || !p.none) return "";
+    var at = p.at || [], bits = [];
+    ["before 25%", "between 25% and 50%", "between 50% and 75%", "after 75%"].forEach(function (t, i) { if (at[i]) bits.push(at[i] + " " + t); });
+    return "No ending: " + p.none + " of " + plural(p.started, "start", "starts") + " in the last 30 days. Last seen: " + bits.join(", ") + "." +
+      (p.left ? " " + p.left + " of them left the app and didn't come back." : "");
+  }
+  function renderDropOff() {
+    var box = document.getElementById("dropOff"); if (!box) return;
+    box.textContent = "";
+    var rows = liveMaps().map(function (m) { return { name: m.name, p: progressOf(m.slug) }; }).filter(function (r) { return r.p; });
+    box.hidden = !rows.length; if (!rows.length) return;
+    rows.sort(function (a, b) { return b.p.none - a.p.none || b.p.started - a.p.started; });
+    var sum = { started: 0, finished: 0, ended: 0, out: 0, none: 0, at: [0, 0, 0, 0], left: 0 };
+    rows.forEach(function (r) { ["started", "finished", "ended", "out", "none", "left"].forEach(function (k) { sum[k] += r.p[k] || 0; }); sum.at.forEach(function (_, i) { sum.at[i] += (r.p.at || [])[i] || 0; }); });
+    box.appendChild(el("h3", null, "Where rides drop off"));
+    box.appendChild(el("p", "help", "Rides started in the last 30 days. No ending means the ride was started but never finished or ended in the app. The shaded columns show how far those rides had got when last heard from."));
+    var wrap = el("div", "dropwrap"), t = el("table"), hd = el("thead"), hr = el("tr"), tb = el("tbody");
+    wrap.tabIndex = 0; wrap.setAttribute("role", "region"); wrap.setAttribute("aria-label", "Where rides drop off");
+    ["Ride", "Started", "Finished", "Ended early", "Still out", "No ending", "Before 25%", "25 to 50%", "50 to 75%", "After 75%", "Left the app, not back"].forEach(function (h, i) { var th = el("th", i > 5 ? "at" : null, h); th.scope = "col"; hr.appendChild(th); });
+    hd.appendChild(hr); t.appendChild(hd);
+    function line(name, p, cls) {
+      var tr = el("tr", cls), th = el("th", null, name); th.scope = "row"; tr.appendChild(th);
+      [p.started, p.finished, p.ended, p.out, p.none].concat(p.at || [0, 0, 0, 0], [p.left]).forEach(function (n, i) { tr.appendChild(el("td", (i > 4 ? "at" : i === 4 ? "none" : "") + (n ? "" : " zero"), String(n || 0))); });
+      tb.appendChild(tr);
+    }
+    if (rows.length > 1) line("All rides", sum, "all");
+    rows.forEach(function (r) { line(r.name, r.p); });
+    t.appendChild(tb); wrap.appendChild(t); box.appendChild(wrap);
+  }
   function renderCountsTotal() {
+    renderDropOff();
     var box = document.getElementById("countsTotal"); if (!box) return;
     if (!counts) { box.textContent = ""; box.hidden = true; return; }
     var r = 0, r30 = 0, ph = 0, st = 0, st30 = 0;

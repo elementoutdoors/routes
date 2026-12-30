@@ -57,3 +57,13 @@
 .ride .act{justify-self:start}
 [hidden]{display:none!important}
 .ride input[type=number]{max-width:180px}
+.dropoff{padding:4px 18px 14px}
+.dropoff h3{font:700 16px var(--display);margin:0 0 2px}
+.dropwrap{overflow-x:auto;margin-top:8px}
+.dropoff table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.dropoff th,.dropoff td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line)}
+.dropoff thead th{font-size:12.5px;line-height:1.2;vertical-align:bottom;color:var(--muted)}
+.dropoff th:first-child{text-align:left;min-width:128px;position:sticky;left:0;background:var(--surface)}
+.dropoff .at{background:rgba(20,60,90,.06)}
+.dropoff .none,.dropoff .all th,.dropoff .all td{font-weight:700}
+.dropoff .zero{color:var(--muted);font-weight:400}
